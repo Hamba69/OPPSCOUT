@@ -36,9 +36,16 @@ export interface ScoreFirstCardProps {
   daysLeft: number | null;
 }
 
+/** Up to two initials for the organisation mark ("Makerere University" -> "MU"). */
+export function organizationInitials(name: string): string {
+  const words = name.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((word) => word && !/^(of|the|and|for|de|la)$/i.test(word));
+  const initials = words.slice(0, 2).map((word) => word[0]!.toUpperCase()).join("");
+  return initials || "OS";
+}
+
 /**
- * "Score first" card shared by matches and the Opportunities page: the match percentage sits in a coloured
- * block on the left (green strong, yellow good, neutral fair). A listing with no score has no block.
+ * Card shared by matches and the Opportunities page: the organisation's mark on the left, the details in the
+ * middle and the match as a yellow ring on the right. A listing with no score has no ring.
  */
 export function ScoreFirstCard(props: ScoreFirstCardProps): React.JSX.Element {
   const { score, daysLeft } = props;
@@ -50,10 +57,10 @@ export function ScoreFirstCard(props: ScoreFirstCardProps): React.JSX.Element {
 
   return (
     <article className="opp-card score-card">
-      {score !== null && <div className={`score-block score-${scoreTier(score)}`}><span className="score-value">{score}%</span><span className="text-[11px] font-bold">match</span></div>}
+      <span className="org-mark" aria-hidden="true">{organizationInitials(props.organization)}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-[#8A6400]">{props.categoryLabel}{props.isNew ? <> · <span className="text-[#2F5A0A]">New</span></> : null}</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8A6400]">{props.categoryLabel}{props.isNew ? <> · <span className="text-[#2F5A0A]">New</span></> : null}</span>
           <SaveButton opportunityId={props.opportunityId} />
         </div>
         <h2 className="clamp-2 -mt-1 text-base font-bold leading-snug text-ink">
@@ -62,6 +69,7 @@ export function ScoreFirstCard(props: ScoreFirstCardProps): React.JSX.Element {
         <p className="clamp-1 text-xs text-navy">{props.organization} · {props.location}{workMode ? <> · <span className="capitalize">{workMode}</span></> : null}</p>
         <span className={urgent ? "deadline-urgent" : "deadline-calm"}>{deadline}</span>
       </div>
+      {score !== null && <div className={`score-block score-ring score-${scoreTier(score)}`} style={{ "--score": `${score}%` } as React.CSSProperties}><span className="score-value">{score}%</span><span className="sr-only">match</span></div>}
     </article>
   );
 }

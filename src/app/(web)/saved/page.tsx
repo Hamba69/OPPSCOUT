@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Icon } from "@/components/app-shell";
+import { organizationInitials } from "@/components/score-first-card";
 import { choiceLabel } from "@/services/profile/choices";
 
 import { requirePageAuth } from "@/lib/auth";
@@ -48,14 +49,17 @@ export default async function SavedPage(): Promise<React.JSX.Element> {
           return (
             <article key={item.id} className="opp-card">
               <div className="flex items-center justify-between gap-2">
-                <span className="cat-pill">{choiceLabel(opportunity.category)}</span>
-                <span className={`inline-flex items-center gap-1.5 text-xs font-bold capitalize ${item.status === "applied" ? "text-[#145347]" : "text-[#6B4E00]"}`}>
+                <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8A6400]">{choiceLabel(opportunity.category)}</span>
+                <span className={`status-pill ${item.status === "applied" ? "is-applied" : ""}`}>
                   <Icon name={item.status === "applied" ? "check" : "bookmark"} size={13} strokeWidth={2.4} />{item.status}
                 </span>
               </div>
-              <div className="min-h-0 flex-1">
+              <div className="flex min-h-0 flex-1 items-start gap-3">
+                <span className="org-mark" aria-hidden="true">{organizationInitials(opportunity.organization?.name ?? opportunity.organizationName ?? "Source organization")}</span>
+                <div className="min-w-0 flex-1">
                 <p className="clamp-1 text-xs font-semibold text-navy">{opportunity.organization?.name ?? opportunity.organizationName ?? "Source organization"}</p>
                 <h2 className="clamp-2 mt-1 text-base font-bold leading-snug text-ink"><Link className="stretch focus-visible:underline" href={`/opportunity/${opportunity.id}`}>{listTitle(opportunity.title, opportunity.organization?.name ?? opportunity.organizationName)}</Link></h2>
+                </div>
               </div>
               <div className="opp-card-foot !justify-end">
                 <span aria-hidden="true" className="font-semibold">View details</span>

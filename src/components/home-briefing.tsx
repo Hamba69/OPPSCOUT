@@ -40,8 +40,8 @@ export function TodayCard({ dateLine, salutation, firstName, ready }: { dateLine
 export function ClosingSoon({ items, fromSaved }: { items: ClosingItem[]; fromSaved: boolean }): React.JSX.Element | null {
   if (!items.length) return null;
   return <section className="briefing-panel rise rise-2" aria-labelledby="closing-soon-title">
-    <div className="flex items-baseline justify-between gap-2">
-      <h2 id="closing-soon-title" className="text-base font-bold text-ink">{fromSaved ? "Closing soon" : "Closing soon in your matches"}</h2>
+    <div className="flex items-start justify-between gap-2">
+      <h2 id="closing-soon-title" className="section-label">{fromSaved ? "Closing soon" : "Closing soon in your matches"}</h2>
       {fromSaved && <span className="text-xs font-semibold text-navy">From your saved list</span>}
     </div>
     <ul className="flex flex-col gap-3.5">
@@ -68,8 +68,8 @@ const TILE_TINTS = ["tint-job", "tint-scholarship", "tint-internship", "tint-fel
 export function MostMatched({ rows }: { rows: MostMatchedRow[] }): React.JSX.Element | null {
   if (!rows.length) return null;
   return <section className="rise rise-3 flex flex-col gap-3.5" aria-labelledby="most-matched-title">
-    <div className="flex items-baseline justify-between px-1">
-      <h2 id="most-matched-title" className="text-base font-bold text-ink">Top Opportunities</h2>
+    <div className="flex items-start justify-between px-1">
+      <h2 id="most-matched-title" className="section-label">Top Opportunities</h2>
       <Link href="/opportunities" className="text-[13px] font-bold text-[#6B4E00] hover:text-ink">Browse all</Link>
     </div>
     <nav aria-label="Top opportunities" className="new-tiles">
@@ -89,7 +89,7 @@ export function ProfileStrength({ nudge }: { nudge: ProfileNudge | null }): Reac
       <span>{nudge.completeness}%</span>
     </div>
     <div className="min-w-0 flex-1">
-      <h2 id="profile-strength-title" className="text-sm font-bold text-ink">Strengthen your profile</h2>
+      <h2 id="profile-strength-title" className="text-[15px] font-extrabold text-ink">Strengthen your profile</h2>
       <p className="mt-1 text-xs leading-5 text-navy">{nudge.tip}</p>
     </div>
     <Link href={nudge.href} className="icon-button shrink-0" aria-label={`Add ${nudge.field.toLowerCase()}`}><Icon name="chevron" size={16} /></Link>

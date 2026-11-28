@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BackButton } from "@/components/back-button";
-import { scoreTier } from "@/components/score-first-card";
+import { organizationInitials, scoreTier } from "@/components/score-first-card";
 import { choiceLabel } from "@/services/profile/choices";
 import { OpportunityActions } from "@/components/opportunity-actions";
 import { HowToApply, OpportunityFacts, closingText } from "@/components/opportunity-facts";
@@ -42,8 +42,12 @@ export default async function OpportunityPage({ params, searchParams }: Props): 
   return <main className="animate-in flex flex-col gap-6">
     <BackButton fallbackHref={backHref} label={backLabel} className="self-start" />
     <section className="surface !rounded-[1.75rem] !px-6 !py-7 sm:!px-8">
-      <h1 className="!m-0 !text-left !text-2xl !font-extrabold !leading-tight text-ink sm:!text-[2rem]">{displayTitle(opportunity.title, organizationName)}</h1>
-      <p className="mt-1.5 text-[15px] font-semibold text-navy">{organizationName ?? "Source organization"}</p>
+      <p className="section-label">{choiceLabel(opportunity.category)}</p>
+      <h1 className="!m-0 mt-3 !text-left !text-2xl !font-extrabold !leading-tight text-ink sm:!text-[2rem]">{displayTitle(opportunity.title, organizationName)}</h1>
+      <div className="mt-3 flex items-center gap-3">
+        <span className="org-mark" aria-hidden="true">{organizationInitials(organizationName ?? "Source organization")}</span>
+        <p className="text-[15px] font-semibold text-navy">{organizationName ?? "Source organization"}</p>
+      </div>
       <p className={`mt-1 text-sm font-bold ${closing.urgent ? "text-[#9B1C1C]" : "text-[#6B4E00]"}`}>{closing.label} · {opportunity.location}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {match
