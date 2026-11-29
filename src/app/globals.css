@@ -608,18 +608,10 @@ h1.landing-title-centred { text-align: center !important; }
 }
 
 /* ---------- Publisher tone: navy accents, matching the publishers band on the landing page ---------- */
-/* Only the sidebar and the main buttons turn navy; forms, tables and charts stay light glass for long sessions. */
-.tone-publisher .app-sidebar { color: #fff; }
-@media (min-width: 768px) {
-  .tone-publisher .app-sidebar { align-self: stretch; border-radius: 1.5rem; padding: 1.25rem .5rem; background: #1e293b; box-shadow: 0 18px 40px rgb(30 41 59 / .2); }
-}
-.tone-publisher .seeker-sidebar-drawer { background: #1e293b; border-right-color: #1e293b; }
-.tone-publisher .app-brand { color: #fff; }
-.tone-publisher .app-badge { color: #1e293b; background: #ffd43b; border-color: #ffd43b; }
-.tone-publisher .app-group { color: #94a3b8; }
-.tone-publisher .side-link { color: #cbd5e1; }
-.tone-publisher .side-link:hover { background: rgb(255 255 255 / .08); color: #fff; }
-.tone-publisher .side-link[aria-current="page"] { background: rgb(255 255 255 / .12); color: #fff; box-shadow: none; }
+/* Navy as highlights only: the current page, the badge and the main buttons. Everything else stays light glass. */
+.tone-publisher .app-badge { color: #fff; background: #1e293b; border-color: #1e293b; }
+.tone-publisher .side-link:hover { background: rgb(30 41 59 / .06); color: #1e293b; }
+.tone-publisher .side-link[aria-current="page"] { background: #1e293b; color: #fff; font-weight: 700; box-shadow: 0 6px 16px rgb(30 41 59 / .18); }
 .tone-publisher .side-link[aria-current="page"]::after { content: ""; margin-left: auto; width: .5rem; height: .5rem; flex-shrink: 0; border-radius: 9999px; background: #ffd43b; box-shadow: 0 0 0 3px rgb(255 212 59 / .25); }
 .tone-publisher .app-frame-main .button { color: #fff; background: #1e293b; border-color: #1e293b; box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 6px 16px rgb(30 41 59 / .22); }
 .tone-publisher .app-frame-main .button:hover { filter: brightness(1.2); }
