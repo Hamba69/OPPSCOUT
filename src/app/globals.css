@@ -679,3 +679,65 @@ h1.landing-title-centred { text-align: center !important; }
 @media (prefers-reduced-motion: reduce) {
   .listing-row, .review-journey, .review-track > span, .empty-orb .orb-halo { animation: none; }
 }
+
+/* ---------- Publisher area: a deep navy workspace with warm light, so long forms feel lively ---------- */
+/* The frame turns deep navy with soft yellow and teal glows; form sections stay bright white cards on top,
+   so every field is as easy to read as before. The seeker app is untouched. */
+.tone-publisher .app-frame-inner {
+  position: relative; overflow: hidden; border-radius: 1.75rem; padding: .875rem; border: 1px solid rgb(255 255 255 / .08);
+  background:
+    radial-gradient(45% 35% at 100% 0%, rgb(255 196 40 / .32), transparent 70%),
+    radial-gradient(40% 35% at 0% 100%, rgb(31 126 110 / .35), transparent 70%),
+    radial-gradient(30% 25% at 70% 60%, rgb(255 138 61 / .12), transparent 70%),
+    linear-gradient(160deg, #1b2a44 0%, #14203a 55%, #0f1a2e 100%);
+  box-shadow: 0 24px 60px rgb(15 26 46 / .28);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+@media (min-width: 768px) { .tone-publisher .app-frame-inner { border-radius: 2rem; padding: 1.25rem; } }
+
+/* Sidebar: light text on navy; the current page is a yellow pill. */
+.tone-publisher .app-brand { color: #fff; }
+.tone-publisher .app-group { color: #8fa3c0; }
+.tone-publisher .side-link { color: #c9d5e6; }
+.tone-publisher .side-link:hover { background: rgb(255 255 255 / .08); color: #fff; }
+.tone-publisher .side-link[aria-current="page"] { background: #ffd43b; color: #1e293b; box-shadow: 0 8px 22px rgb(255 196 40 / .3); }
+.tone-publisher .side-link[aria-current="page"]::after { background: #1e293b; box-shadow: none; }
+.tone-publisher .app-badge { color: #1e293b; background: #ffd43b; border-color: #ffd43b; }
+/* Phone menu drawer in the same navy. */
+.tone-publisher .seeker-sidebar-drawer { background: #14203a; border-right-color: rgb(255 255 255 / .08); }
+
+/* Page titles sit straight on the navy in white, with the yellow rule underneath. */
+.tone-publisher .title-card { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .12); box-shadow: none; }
+.tone-publisher .title-card h1 { color: #fff; }
+.tone-publisher .title-card p { color: #c9d5e6; }
+
+/* Form and content sections: solid white cards that stand out on the navy. */
+.tone-publisher .surface { background: #fff; border-color: rgb(255 255 255 / .9); box-shadow: 0 14px 36px rgb(5 12 25 / .28); }
+
+/* Long forms: each section heading gets a numbered yellow badge, so people can see their progress. */
+.tone-publisher .app-frame-main form { counter-reset: form-section; }
+.tone-publisher .app-frame-main form > .surface h2 { display: flex; align-items: center; gap: .625rem; counter-increment: form-section; }
+.tone-publisher .app-frame-main form > .surface h2::before {
+  content: counter(form-section); display: inline-flex; width: 1.75rem; height: 1.75rem; flex-shrink: 0; align-items: center; justify-content: center;
+  border-radius: 9999px; background: var(--orb); color: #1e293b; font-size: .8125rem; font-weight: 800; box-shadow: 0 4px 12px rgb(255 170 0 / .35);
+}
+.tone-publisher .app-frame-main form > .surface h2 + p, .tone-publisher .app-frame-main form > .surface div:has(> h2) > p { padding-left: 2.375rem; }
+
+/* Fields: a warm yellow ring when focused. */
+.tone-publisher .field:focus, .tone-publisher .field:focus-visible { border-color: #ffb800; box-shadow: 0 0 0 4px rgb(255 212 59 / .35); outline: none; }
+
+/* Main buttons turn bright yellow on the dark; secondary buttons stay as they are inside white cards. */
+.tone-publisher .app-frame-main .button { color: #1e293b; background: #ffd43b; border-color: #ffd43b; box-shadow: 0 8px 22px rgb(255 196 40 / .3); }
+.tone-publisher .app-frame-main .button:hover { filter: brightness(1.05); }
+.tone-publisher .app-frame-main .surface .button { background: #1e293b; border-color: #1e293b; color: #fff; box-shadow: 0 6px 16px rgb(30 41 59 / .22); }
+
+/* Text and chips that sit directly on the navy (outside a card). */
+.tone-publisher .app-frame-main > main > p, .tone-publisher .app-frame-main > main > div > h2 { color: #c9d5e6; }
+.tone-publisher .app-frame-main > main > div > h2 { color: #fff; }
+.tone-publisher .app-frame-main > main > p a { color: #fff; }
+.tone-publisher .app-frame-main > main > div .chip { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .16); color: #e2e8f0; }
+.tone-publisher .app-frame-main > main > div .chip[aria-pressed="true"] { background: #ffd43b; border-color: #ffd43b; color: #1e293b; }
+.tone-publisher .back-button { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .16); color: #fff; }
+/* The form's saved / error message sits on the navy, so it gets its own white pill. */
+.tone-publisher .app-frame-main form > div > p[role="status"] { padding: .5rem .875rem; border-radius: 9999px; background: #fff; }
+.tone-publisher .review-journey { background: #fff; }
