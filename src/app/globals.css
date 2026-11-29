@@ -576,11 +576,11 @@ h1.landing-title strong, .landing-heading strong { font-weight: 800; }
 .landing-hero-orb > .landing-glow { inset: 0; }
 h1.landing-title-centred { text-align: center !important; }
 .landing-orb { position: absolute; overflow: hidden; border-radius: 9999px; background: var(--orb);
-  box-shadow: 0 2px 6px rgb(255 255 255 / .9) inset, 0 40px 120px rgb(255 160 0 / .45); animation: landing-heartbeat 1.8s ease-in-out infinite; }
+  box-shadow: 0 2px 6px rgb(255 255 255 / .9) inset, 0 40px 120px rgb(255 160 0 / .45); }
 /* A soft light sweeping slowly round the orb's surface. */
 .landing-orb::after { content: ""; position: absolute; inset: -20%; filter: blur(24px); animation: landing-spin 14s linear infinite;
   background: conic-gradient(from 0deg, transparent 0 30%, rgb(255 255 255 / .45) 40%, transparent 55% 75%, rgb(255 120 60 / .35) 85%, transparent 100%); }
-.landing-glow { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 200 40 / .5), transparent 65%); filter: blur(20px); animation: landing-heartbeat 1.8s ease-in-out infinite; }
+.landing-glow { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 200 40 / .5), transparent 65%); filter: blur(20px); }
 /* Soft radiating rings: thin, faint and slow, so the orb glows outward without strong waves. */
 .landing-ripple { position: absolute; border-radius: 9999px; border: 1px solid rgb(255 184 0 / .3); animation: landing-ripple 6s ease-out infinite; }
 .landing-ripple-late { animation-delay: 3s; }
@@ -598,8 +598,6 @@ h1.landing-title-centred { text-align: center !important; }
 .landing-step-dot { display: flex; width: 2rem; height: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; border: 1.5px solid rgb(30 41 59 / .3); font-size: .8125rem; font-weight: 800; color: #1e293b; }
 .landing-step.is-active .landing-step-dot { border-color: var(--primary); background: var(--primary); }
 .landing-step.is-done .landing-step-dot { border-color: #1f7e6e; background: #1f7e6e; color: #fff; }
-/* Two quick beats, then a rest: lub-dub. */
-@keyframes landing-heartbeat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.07); } 22% { transform: scale(1.01); } 30% { transform: scale(1.05); } }
 @keyframes landing-ripple { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.35); opacity: 0; } }
 @keyframes landing-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
