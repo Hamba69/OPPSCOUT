@@ -6,9 +6,8 @@
 export const REVIEW_CONTACT = {
   email: "reviewers@oppscout.example",
   phone: "+256 700 000 000",
-  whatsapp: "+256 700 000 000",
   hours: "Monday to Friday, 9am to 5pm (EAT)",
 } as const;
 
-/** Digits only, for tel: and wa.me links. */
+/** Digits only, for tel: links. */
 export const contactDigits = (value: string): string => value.replace(/\D/g, "");

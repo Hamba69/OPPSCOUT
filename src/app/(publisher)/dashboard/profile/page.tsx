@@ -37,9 +37,8 @@ export default async function PublisherProfilePage(): Promise<React.JSX.Element>
       <h2 id="publisher-contact" className="surface-title">Contact the reviewers</h2>
       <p className="mt-3 text-[13px] leading-6 text-navy">Questions about a posting in review, or a change you need to make? Get in touch with our review team. {REVIEW_CONTACT.hours}.</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <a href={`mailto:${REVIEW_CONTACT.email}`} className="button-secondary button-tone tone-sky">Email {REVIEW_CONTACT.email}</a>
-        <a href={`tel:+${contactDigits(REVIEW_CONTACT.phone)}`} className="button-secondary button-tone tone-teal">Call {REVIEW_CONTACT.phone}</a>
-        <a href={`https://wa.me/${contactDigits(REVIEW_CONTACT.whatsapp)}`} target="_blank" rel="noopener noreferrer" className="button-secondary button-tone tone-teal">WhatsApp</a>
+        <a href={`mailto:${REVIEW_CONTACT.email}`} className="button-secondary button-tone tone-sky">Email: {REVIEW_CONTACT.email}</a>
+        <a href={`tel:+${contactDigits(REVIEW_CONTACT.phone)}`} className="button-secondary button-tone tone-amber">Contact: {REVIEW_CONTACT.phone}</a>
       </div>
     </section>
     <section className="surface" aria-labelledby="switch-mode">
