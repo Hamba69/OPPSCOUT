@@ -21,7 +21,13 @@ export default async function CategoryMatchesPage({ params }: Props): Promise<Re
   const { category } = await params;
   const { userId } = auth;
   const profile = await getUserProfile(userId);
-  if (!profile) redirect("/profile");
+  // No saved profile yet: say what is needed here rather than sending them to the profile page.
+  if (!profile) {
+    return <main className="animate-in flex flex-col gap-6">
+      <header className="title-card"><h1>Today&apos;s matches</h1></header>
+      <EmptyState title="We need a few more details" description="Add your education, field of study, skills and the opportunity types you want so we can find relevant matches." href="/profile" action="Complete your profile" />
+    </main>;
+  }
 
   const { items, tips } = await loadMatchesWithTips(userId, profile);
   if (!items.length) {

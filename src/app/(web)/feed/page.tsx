@@ -39,14 +39,14 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   if (type.trim()) redirect(`/feed/${encodeURIComponent(type.trim().toLowerCase())}`);
   const { userId } = auth;
   const profile = await getUserProfile(userId);
-  if (!profile) redirect("/profile");
+  // No redirect to /profile: home always opens. Without a saved profile it shows "Complete your profile".
 
   const now = new Date();
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: APP_TIME_ZONE }).format(now));
   const salutation = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const dateLine = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: APP_TIME_ZONE }).format(now);
-  const firstName = profile.name?.trim().split(/\s+/)[0] || undefined;
-  const ready = isProfileCompleteForMatching(profile);
+  const firstName = profile?.name?.trim().split(/\s+/)[0] || undefined;
+  const ready = profile ? isProfileCompleteForMatching(profile) : false;
 
   const savedClosing = await loadSavedClosing(userId, now);
 
@@ -54,9 +54,9 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     <main className="animate-in flex flex-col gap-7">
       <TodayCard dateLine={dateLine} salutation={salutation} firstName={firstName} ready={ready} />
       {savedClosing.length > 0 && <ClosingSoon items={savedClosing} fromSaved />}
-      {!savedClosing.length && ready && <Suspense fallback={null}><MatchClosing userId={userId} profile={profile} now={now} /></Suspense>}
+      {!savedClosing.length && ready && profile && <Suspense fallback={null}><MatchClosing userId={userId} profile={profile} now={now} /></Suspense>}
       <Suspense fallback={null}><MostMatchedSection now={now} /></Suspense>
-      <ProfileStrength nudge={profileNudge(profile)} />
+      <ProfileStrength nudge={profileNudge(profile ?? {})} />
     </main>
   );
 }
