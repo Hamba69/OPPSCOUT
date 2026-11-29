@@ -569,22 +569,18 @@ h1.landing-title strong, .landing-heading strong { font-weight: 800; }
 @keyframes landing-reveal { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Landing page: centred radiating orb (replaces the floating example preview) ---------- */
-.landing-hero-centred { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1.5rem 0 1rem; }
-/* The big orb sits above the headline; the negative margin lets the ripples spread behind the text. */
-.landing-hero-orb { position: relative; width: min(40rem, 100%); aspect-ratio: 1 / 1; margin-bottom: calc(min(40rem, 100%) * -0.2); }
+.landing-hero-centred { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 0 1rem; }
+/* The big orb is the first thing on the page; the negative margin trims the glow's empty edge so the headline sits right under it. */
+.landing-hero-orb { position: relative; width: min(32rem, 100%); aspect-ratio: 1 / 1; margin-top: calc(min(32rem, 100%) * -0.12); margin-bottom: calc(min(32rem, 100%) * -0.2); }
 .landing-hero-orb > span { inset: 20%; }
 .landing-hero-orb > .landing-glow { inset: 0; }
 h1.landing-title-centred { text-align: center !important; }
 .landing-orb { position: absolute; overflow: hidden; border-radius: 9999px; background: var(--orb);
-  box-shadow: 0 2px 6px rgb(255 255 255 / .9) inset, 0 40px 120px rgb(255 160 0 / .45); animation: landing-breathe 6s ease-in-out infinite; }
+  box-shadow: 0 2px 6px rgb(255 255 255 / .9) inset, 0 40px 120px rgb(255 160 0 / .45); animation: landing-heartbeat 1.8s ease-in-out infinite; }
 /* A soft light sweeping slowly round the orb's surface. */
 .landing-orb::after { content: ""; position: absolute; inset: -20%; filter: blur(24px); animation: landing-spin 14s linear infinite;
   background: conic-gradient(from 0deg, transparent 0 30%, rgb(255 255 255 / .45) 40%, transparent 55% 75%, rgb(255 120 60 / .35) 85%, transparent 100%); }
-.landing-glow { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 200 40 / .5), transparent 65%); filter: blur(20px); animation: landing-breathe 6s ease-in-out infinite; }
-.landing-ripple { position: absolute; border-radius: 9999px; border: 2px solid rgb(255 184 0 / .5); animation: landing-ripple 4.8s ease-out infinite; }
-.landing-ripple-2 { animation-delay: 1.6s; }
-.landing-ripple-3 { animation-delay: 3.2s; }
-.landing-ripple-late { animation-delay: 2.4s; }
+.landing-glow { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 200 40 / .5), transparent 65%); filter: blur(20px); animation: landing-heartbeat 1.8s ease-in-out infinite; }
 /* The small working orb in "The OppScout experience": kept small so it never competes with the hero orb. */
 .landing-mini-orb { position: relative; width: 6rem; height: 6rem; }
 .landing-mini-orb > span { inset: 30%; }
@@ -599,11 +595,9 @@ h1.landing-title-centred { text-align: center !important; }
 .landing-step-dot { display: flex; width: 2rem; height: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; border: 1.5px solid rgb(30 41 59 / .3); font-size: .8125rem; font-weight: 800; color: #1e293b; }
 .landing-step.is-active .landing-step-dot { border-color: var(--primary); background: var(--primary); }
 .landing-step.is-done .landing-step-dot { border-color: #1f7e6e; background: #1f7e6e; color: #fff; }
-@keyframes landing-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+/* Two quick beats, then a rest: lub-dub. */
+@keyframes landing-heartbeat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.07); } 22% { transform: scale(1.01); } 30% { transform: scale(1.05); } }
 @keyframes landing-spin { to { rotate: 360deg; } }
-@keyframes landing-ripple { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .landing-orb, .landing-orb::after, .landing-glow, .landing-ripple { animation: none; }
-  .landing-ripple { opacity: 0; }
-  .landing-step.is-active { transform: none; }
+  .landing-orb, .landing-orb::after, .landing-glow,     .landing-step.is-active { transform: none; }
 }

@@ -30,11 +30,12 @@ describe("site header", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("keeps the landing-page login and get-started actions", () => {
+  it("shows only the logo on the landing page, with no login or get-started buttons", () => {
     mocks.pathname = "/";
     render(createElement(SiteHeader));
 
-    expect(screen.getByRole("link", { name: "Log in" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Get started" }).getAttribute("href")).toBe("/login?mode=signup&next=%2Fprofile");
+    expect(screen.getByRole("link", { name: "OppScout home" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Log in" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Get started" })).toBeNull();
   });
 });

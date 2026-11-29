@@ -44,7 +44,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section className="landing-hero-centred">
         <div className="landing-hero-orb" aria-hidden="true">
           <span className="landing-glow" />
-          <span className="landing-ripple" /><span className="landing-ripple landing-ripple-2" /><span className="landing-ripple landing-ripple-3" />
           <span className="landing-orb" />
         </div>
         <div className="relative flex max-w-[46rem] flex-col items-center gap-6 pt-8">

@@ -50,7 +50,6 @@ export function LandingExperience(): React.JSX.Element {
   return <div className="flex flex-col items-center gap-7 text-center">
     <div className="landing-mini-orb" aria-hidden="true">
       <span className="landing-glow" />
-      <span className="landing-ripple" /><span className="landing-ripple landing-ripple-late" />
       <span className="landing-orb" />
     </div>
     <div aria-live="polite" className="flex flex-col items-center gap-1.5">
