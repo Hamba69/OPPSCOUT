@@ -11,12 +11,14 @@
 
 .card {
   display: flex;
-  width: min(22rem, 100%);
+  width: min(36rem, 100%);
+  min-height: min(26rem, 60dvh);
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 2.5rem 2rem;
-  border-radius: 1.75rem;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 4rem 3rem;
+  border-radius: 2.25rem;
   background: rgb(255 255 255 / .85);
   border: 1px solid rgb(255 255 255 / .9);
   box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 10px 30px rgb(146 98 0 / .06);
@@ -26,12 +28,12 @@
 }
 
 .orb {
-  width: 4rem;
-  height: 4rem;
+  width: 7.5rem;
+  height: 7.5rem;
   flex: 0 0 auto;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #fffbe0 0%, #ffe14d 30%, #ffb800 62%, #ff8a3d 100%);
-  box-shadow: 0 1px 2px rgb(255 255 255 / .8) inset, 0 10px 30px rgb(255 170 0 / .4);
+  box-shadow: 0 1px 2px rgb(255 255 255 / .8) inset, 0 16px 44px rgb(255 170 0 / .45);
   animation: orb-breathe 2.4s ease-in-out infinite;
 }
 
@@ -42,7 +44,7 @@
 }
 
 .wordmark {
-  font-size: 1.25rem;
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: #1e293b;
@@ -51,8 +53,8 @@
 /* One quiet motion: a short yellow bar slides along a butter track. */
 .track {
   position: relative;
-  width: 9rem;
-  height: 4px;
+  width: min(16rem, 80%);
+  height: 6px;
   margin-top: .25rem;
   overflow: hidden;
   border-radius: 9999px;
@@ -78,6 +80,11 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
+}
+
+@media (max-width: 639px) {
+  .card { padding: 3rem 1.5rem; gap: 1.25rem; }
+  .orb { width: 5.5rem; height: 5.5rem; }
 }
 
 @media (min-width: 768px) {

@@ -12,7 +12,7 @@ export function PageSkeleton({ section }: { section: "matches" | "provider" | "a
       <div className={styles.card}>
         <div className={styles.orb} aria-hidden="true" />
         {section !== "matches" && <div className={styles.brand} aria-hidden="true">
-          <Logo size={28} />
+          <Logo size={36} />
           <span className={styles.wordmark}>oppscout</span>
         </div>}
         <div className={styles.track} aria-hidden="true"><div className={styles.bar} /></div>
