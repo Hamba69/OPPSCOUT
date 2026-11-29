@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getOptionalAuth, homePathForRole } from "@/lib/auth";
 
 import { AdminPortalTrigger } from "@/components/admin-portal-trigger";
-import { LandingPreview } from "@/components/landing-preview";
+import { LandingExperience } from "@/components/landing-experience";
 
 export const dynamic = "force-dynamic";
 
@@ -41,23 +41,32 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (auth && !unlock) redirect(homePathForRole(auth.role));
   return (
     <main className="mx-auto flex w-full max-w-[74rem] flex-col px-4 pb-10 sm:px-6">
-      <section className="landing-hero">
-        <div className="flex flex-1 basis-[28rem] flex-col gap-6">
-          <span className="landing-pill rise"><span className="orb size-3" aria-hidden="true" />Uganda&apos;s opportunities, matched to you</span>
-          <h1 className="landing-title rise rise-2">The right opportunity is <strong>already out there.</strong></h1>
-          <p className="rise rise-3 max-w-[31rem] text-[17px] leading-relaxed text-navy">Jobs, scholarships, internships, grants and training across Uganda, reviewed by our team and matched to you.</p>
-          <Link href={SIGNUP} className="button rise rise-4 self-start !min-h-[3.25rem] !px-8 !text-base">Get started</Link>
+      <section className="landing-hero-centred">
+        <div className="landing-hero-orb" aria-hidden="true">
+          <span className="landing-glow" />
+          <span className="landing-ripple" /><span className="landing-ripple landing-ripple-2" /><span className="landing-ripple landing-ripple-3" />
+          <span className="landing-orb" />
         </div>
-        <LandingPreview />
+        <div className="relative flex max-w-[46rem] flex-col items-center gap-6 pt-8">
+          <h1 className="landing-title landing-title-centred rise">The right opportunity is <strong>already out there.</strong></h1>
+          <p className="rise rise-2 max-w-[31rem] text-[17px] leading-relaxed text-navy">Jobs, scholarships, internships, grants and so much more, all brought closer to you.</p>
+          <Link href={SIGNUP} className="button rise rise-3 !min-h-[3.25rem] !px-8 !text-base">Get started</Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="experience-title" className="landing-reveal flex flex-col gap-10 pt-24 sm:pt-28">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p className="section-label section-label-centred">The OppScout experience</p>
+          <h2 id="experience-title" className="landing-heading">From every listing to <strong>your best matches.</strong></h2>
+          <p className="max-w-[34rem] text-[15px] leading-relaxed text-navy">How OppScout finds your matches.</p>
+        </div>
+        <LandingExperience />
       </section>
 
       <section aria-labelledby="why-title" className="landing-reveal flex flex-col gap-11 pt-16 sm:pt-24">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex max-w-[32.5rem] flex-col gap-3">
-            <p className="section-label">Why OppScout</p>
-            <h2 id="why-title" className="landing-heading">Everything you need for your <strong>next step.</strong></h2>
-          </div>
-          <p className="max-w-[25rem] text-[15px] leading-relaxed text-navy">One profile, one feed. We do the searching so you can spend your time applying.</p>
+        <div className="flex flex-col gap-3">
+          <p className="section-label">Why OppScout</p>
+          <h2 id="why-title" className="landing-heading">Everything you need for your <strong>next step.</strong></h2>
         </div>
         <ul className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => <li key={feature.title} className="landing-feature flex flex-col gap-3">
@@ -71,7 +80,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section aria-labelledby="orgs-title" className="landing-reveal landing-band mt-16 sm:mt-24">
         <span className="orb landing-band-orb" aria-hidden="true" />
         <div className="relative flex flex-1 basis-[22rem] flex-col gap-4">
-          <p className="section-label section-label-dark">For organisations</p>
+          <p className="section-label section-label-dark">For publishers</p>
           <h2 id="orgs-title" className="landing-heading !text-white">Have an opportunity <strong>to share?</strong></h2>
           <p className="text-[15px] leading-relaxed text-slate-300">Reach qualified candidates across Uganda. Every listing is reviewed before seekers see it.</p>
           <Link href="/login?mode=signup&next=%2Fdashboard%2Fnew" className="button mt-1.5 self-start">Post an opportunity</Link>
@@ -84,14 +93,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </ul>
       </section>
 
-      <section aria-labelledby="cta-title" className="landing-reveal flex flex-col items-center gap-4 py-20 text-center sm:py-24">
-        <span className="orb orb-breathing size-14" aria-hidden="true" />
-        <h2 id="cta-title" className="landing-heading">Find what&apos;s <strong>meant for you.</strong></h2>
-        <p className="text-base text-navy">Build your profile in a minute and see your matches straight away.</p>
-        <Link href={SIGNUP} className="button mt-1.5 !min-h-[3.25rem] !px-8 !text-base">Get started</Link>
-      </section>
-
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-6 text-sm text-navy">
+      <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-6 text-sm text-navy">
         <AdminPortalTrigger initiallyOpen={unlock} />
         <nav aria-label="Legal" className="flex gap-3 text-[11px]"><Link href="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</Link><Link href="/terms" className="underline-offset-4 hover:underline">Terms of Use</Link></nav>
       </footer>
