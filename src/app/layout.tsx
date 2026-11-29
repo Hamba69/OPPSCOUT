@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     images: [{ url: "/logo.png", width: 512, height: 512, alt: "OppScout" }],
   },
   twitter: { card: "summary", title: "OppScout", description, images: ["/logo.png"] },
+  // On iPhone, a home-screen shortcut opens full screen with this title under the icon.
+  appleWebApp: { capable: true, title: "OppScout", statusBarStyle: "default" },
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>): Promise<React.JSX.Element> {
