@@ -77,11 +77,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </ul>
       </section>
 
-      <section aria-labelledby="orgs-title" className="landing-reveal landing-band mt-16 sm:mt-20">
+      <section aria-labelledby="publishers-title" className="landing-reveal landing-band mt-16 sm:mt-20">
         <span className="orb landing-band-orb" aria-hidden="true" />
         <div className="relative flex flex-1 basis-[22rem] flex-col gap-4">
           <p className="section-label section-label-dark">For publishers</p>
-          <h2 id="orgs-title" className="landing-heading !text-white">Have an opportunity <strong>to share?</strong></h2>
+          <h2 id="publishers-title" className="landing-heading !text-white">Have an opportunity <strong>to share?</strong></h2>
           <p className="text-[15px] leading-relaxed text-slate-300">Reach qualified candidates across Uganda. Every listing is reviewed before seekers see it.</p>
           <Link href="/login?mode=signup&next=%2Fdashboard%2Fnew" className="button mt-1.5 self-start">Post an opportunity</Link>
         </div>

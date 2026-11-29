@@ -5,12 +5,15 @@ import { SaveButton } from "@/components/save-button";
 import type { ClosingItem, MostMatchedRow } from "@/lib/home-briefing";
 import type { ProfileNudge } from "@/services/profile/nudge";
 
-/** The breathing orb. While matching runs it turns and sends out a second ripple. */
+/**
+ * The orb, radiating soft halos of light like the landing page. At rest one slow halo; while matching runs
+ * the orb turns and the halos come twice as often.
+ */
 export function BriefingOrb({ working = false }: { working?: boolean }): React.JSX.Element {
-  return <div className="briefing-orb" aria-hidden="true">
-    <span className="orb-ripple" />
-    {working && <span className="orb-ripple orb-ripple-late" />}
-    <span className={`orb ${working ? "orb-working" : "orb-breathing"}`} />
+  return <div className={`briefing-orb ${working ? "is-working" : ""}`} aria-hidden="true">
+    <span className="orb-halo" />
+    {working && <span className="orb-halo orb-halo-late" />}
+    <span className={`orb ${working ? "orb-working" : ""}`} />
   </div>;
 }
 

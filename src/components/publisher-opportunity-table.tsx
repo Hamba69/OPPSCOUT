@@ -39,7 +39,9 @@ const statusDots: Record<Exclude<ListingFilter, "All">, string> = {
 function StatusPill({ status }: { status: Exclude<ListingFilter, "All"> }): React.JSX.Element {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${statusStyles[status]}`}>
-      <span className={`size-1.5 rounded-full ${statusDots[status]}`} aria-hidden="true" />
+      {status === "In review"
+        ? <span className="status-orb" aria-hidden="true" />
+        : <span className={`size-1.5 rounded-full ${statusDots[status]}`} aria-hidden="true" />}
       {status}
     </span>
   );
@@ -97,8 +99,8 @@ export function PublisherOpportunityTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink/[.07] text-sm">
-                {filteredOpportunities.map((item) => (
-                  <tr key={item.id}>
+                {filteredOpportunities.map((item, index) => (
+                  <tr key={item.id} className="listing-row" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
                     <th scope="row" className="max-w-[280px] px-3 py-3.5 text-left font-bold text-ink">{item.title}</th>
                     <td className="px-3 py-3.5"><span className="cat-pill">{choiceLabel(item.category)}</span></td>
                     <td className="px-3 py-3.5"><StatusPill status={listingStatus(item)} /></td>

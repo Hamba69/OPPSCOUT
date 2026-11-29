@@ -2,15 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { MATCHING_STEPS } from "@/components/matching-progress";
-
-/** One plain-language line per OrbitMatch step, in the same order as MATCHING_STEPS. */
-const STEP_DETAILS = [
-  "We look through every reviewed opportunity open today.",
-  "Anything you can't apply for, by level, field or location, is set aside.",
-  "What is left is compared with your studies and skills.",
-  "Your best matches come first, each with a score.",
-] as const;
+import { MATCHING_STEP_DETAILS, MATCHING_STEPS } from "@/components/matching-progress";
 
 const STEP_MS = 2200;
 /** One extra beat after the last step shows "Your matches are ready" before the loop restarts. */
@@ -66,7 +58,7 @@ export function LandingExperience(): React.JSX.Element {
             className={`landing-step ${active ? "is-active" : ""} ${isDone ? "is-done" : ""}`}>
             <span className="landing-step-dot">{isDone ? "✓" : index + 1}</span>
             <span className="text-[15px] font-extrabold text-ink">{title}</span>
-            <span className="text-[13.5px] leading-normal text-navy">{STEP_DETAILS[index]}</span>
+            <span className="text-[13.5px] leading-normal text-navy">{MATCHING_STEP_DETAILS[index]}</span>
           </button>
         </li>;
       })}

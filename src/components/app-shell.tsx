@@ -52,8 +52,8 @@ export function AppSidebar({ id, label, home, badge, groups, signOut = true, pho
 }
 
 /** Glass container with a sidebar on the left and the page on the right. */
-export function AppFrame({ sidebar, children }: { sidebar: React.ReactNode; children: React.ReactNode }): React.JSX.Element {
-  return <div className="app-frame">
+export function AppFrame({ sidebar, children, tone }: { sidebar: React.ReactNode; children: React.ReactNode; tone?: "publisher" }): React.JSX.Element {
+  return <div className={`app-frame ${tone === "publisher" ? "tone-publisher" : ""}`}>
     <div className="app-frame-inner">
       {sidebar}
       <div className="app-frame-main">{children}</div>
@@ -79,7 +79,7 @@ const seekerGroups: SideGroup[] = [
  * The signed-in menu: a sidebar on wide screens and a "Menu" drawer on phones. The seeker app and the
  * publisher area both use it, each with their own links, so they look and work the same.
  */
-export function DrawerFrame({ id, label, home, groups, children }: { id: string; label: string; home: string; groups: SideGroup[]; children: React.ReactNode }): React.JSX.Element {
+export function DrawerFrame({ id, label, home, groups, children, tone, badge }: { id: string; label: string; home: string; groups: SideGroup[]; children: React.ReactNode; tone?: "publisher"; badge?: { text: string; dark?: boolean } }): React.JSX.Element {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -129,7 +129,7 @@ export function DrawerFrame({ id, label, home, groups, children }: { id: string;
       </button>
     </div>
     {mobileOpen && <button type="button" className="seeker-sidebar-backdrop md:hidden" aria-label="Close navigation" onClick={closeMobileNav} />}
-    <AppFrame sidebar={<AppSidebar id={id} label={label} home={home} groups={groups} phone="drawer" mobileOpen={mobileOpen} onMobileClose={closeMobileNav} />}>{children}</AppFrame>
+    <AppFrame tone={tone} sidebar={<AppSidebar id={id} label={label} home={home} badge={badge} groups={groups} phone="drawer" mobileOpen={mobileOpen} onMobileClose={closeMobileNav} />}>{children}</AppFrame>
   </>;
 }
 

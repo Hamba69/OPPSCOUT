@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
 import { PublisherOpportunityTable } from "@/components/publisher-opportunity-table";
+import { ReviewJourney } from "@/components/review-journey";
 import { requirePageAuth } from "@/lib/auth";
 import { getRepository } from "@/lib/repository";
 import { listOwnListings } from "@/services/ingestion/member-submission";
@@ -18,9 +19,7 @@ export default async function MyPostingsPage({ searchParams }: { searchParams: P
       <header className="title-card"><h1>My postings</h1></header>
       {listings.length > 0 && <Link href="/dashboard/new" className="button">Post an opportunity</Link>}
     </div>
-    {(posted || updated) && <p role="status" className="rounded-2xl glass-notice p-4 text-sm font-semibold text-ink">
-      {posted ? "Thanks, your opportunity was submitted." : "Your changes were saved."} A reviewer will check it, and may call, email or WhatsApp you, before it goes live. This usually takes up to 2 working days.
-    </p>}
+    {(posted || updated) && <ReviewJourney edited={!posted} />}
     {listings.length ? <>
       <PublisherOpportunityTable opportunities={listings} title="Your listings" filterable />
       <section className="surface text-sm text-navy" aria-label="What the statuses mean">

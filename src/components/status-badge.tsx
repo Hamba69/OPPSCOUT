@@ -6,5 +6,8 @@ const tones: Record<string, string> = {
 const labels: Record<string, string> = { pending: "Awaiting review", closing_soon: "Closing soon", unverified: "Not verified" };
 
 export function StatusBadge({ value }: { value: string }): React.JSX.Element {
-  return <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold capitalize ${tones[value] ?? "bg-ink/10 text-navy"}`}>{labels[value] ?? value.replace("_", " ")}</span>;
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold capitalize ${tones[value] ?? "bg-ink/10 text-navy"}`}>
+    {value === "pending" && <span className="status-orb" aria-hidden="true" />}
+    {labels[value] ?? value.replace("_", " ")}
+  </span>;
 }

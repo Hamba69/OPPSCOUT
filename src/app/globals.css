@@ -603,3 +603,68 @@ h1.landing-title-centred { text-align: center !important; }
 @media (prefers-reduced-motion: reduce) {
   .landing-orb, .landing-orb::after, .landing-glow,     .landing-step.is-active { transform: none; }
 }
+
+/* ---------- Publisher tone: navy accents, matching the publishers band on the landing page ---------- */
+/* Only the sidebar and the main buttons turn navy; forms, tables and charts stay light glass for long sessions. */
+.tone-publisher .app-sidebar { color: #fff; }
+@media (min-width: 768px) {
+  .tone-publisher .app-sidebar { align-self: stretch; border-radius: 1.5rem; padding: 1.25rem .5rem; background: #1e293b; box-shadow: 0 18px 40px rgb(30 41 59 / .2); }
+}
+.tone-publisher .seeker-sidebar-drawer { background: #1e293b; border-right-color: #1e293b; }
+.tone-publisher .app-brand { color: #fff; }
+.tone-publisher .app-badge { color: #1e293b; background: #ffd43b; border-color: #ffd43b; }
+.tone-publisher .app-group { color: #94a3b8; }
+.tone-publisher .side-link { color: #cbd5e1; }
+.tone-publisher .side-link:hover { background: rgb(255 255 255 / .08); color: #fff; }
+.tone-publisher .side-link[aria-current="page"] { background: rgb(255 255 255 / .12); color: #fff; box-shadow: none; }
+.tone-publisher .side-link[aria-current="page"]::after { content: ""; margin-left: auto; width: .5rem; height: .5rem; flex-shrink: 0; border-radius: 9999px; background: #ffd43b; box-shadow: 0 0 0 3px rgb(255 212 59 / .25); }
+.tone-publisher .app-frame-main .button { color: #fff; background: #1e293b; border-color: #1e293b; box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 6px 16px rgb(30 41 59 / .22); }
+.tone-publisher .app-frame-main .button:hover { filter: brightness(1.2); }
+/* "Awaiting review": a tiny orb that glows softly while the team reviews the listing. */
+.status-orb { position: relative; width: .5rem; height: .5rem; flex-shrink: 0; border-radius: 9999px; background: var(--orb); box-shadow: 0 0 0 0 rgb(255 184 0 / .5); animation: status-glow 2.4s ease-out infinite; }
+@keyframes status-glow { 0% { box-shadow: 0 0 0 0 rgb(255 184 0 / .55); } 100% { box-shadow: 0 0 0 7px rgb(255 184 0 / 0); } }
+
+/* ---------- Seeker app: the landing page's calm motion, carried into the app ---------- */
+/* The briefing and matching orb radiates soft halos instead of hard rings, like the landing page. */
+.briefing-orb .orb-halo { position: absolute; inset: -10%; border-radius: 9999px; background: radial-gradient(circle, rgb(255 190 40 / .45) 45%, rgb(255 190 40 / 0) 70%); filter: blur(6px); animation: landing-ripple 6s ease-out infinite; }
+.briefing-orb.is-working .orb-halo { animation-duration: 3s; }
+.briefing-orb .orb-halo-late { animation-delay: 1.5s; }
+.matching-detail { font-size: .8125rem; font-weight: 500; line-height: 1.4; color: var(--slate); }
+.matching-step { align-items: flex-start; }
+.matching-step .matching-dot { margin-top: .0625rem; }
+/* Scores and profile strength fill up once when they first appear, then stay still. */
+@property --score { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --progress { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.score-ring { animation: ring-fill-score 900ms cubic-bezier(.2, .7, .2, 1) 150ms both; }
+.profile-ring { animation: ring-fill-progress 1100ms cubic-bezier(.2, .7, .2, 1) 300ms both; }
+@keyframes ring-fill-score { from { --score: 0%; } }
+@keyframes ring-fill-progress { from { --progress: 0%; } }
+/* Deadlines within five days glow slowly: noticed, never alarming. */
+.days-badge-urgent, .deadline-urgent { animation: urgent-glow 3.2s ease-in-out infinite; }
+@keyframes urgent-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(240 120 100 / 0); } 50% { box-shadow: 0 0 0 5px rgb(240 120 100 / .16); } }
+/* Every page opens the way the landing page does: its title rises in. */
+.title-card, .app-frame-main .page-header > div:first-child { animation: rise 500ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .status-orb, .briefing-orb .orb-halo, .score-ring, .profile-ring, .days-badge-urgent, .deadline-urgent, .title-card, .app-frame-main .page-header > div:first-child { animation: none; }
+}
+
+/* ---------- Publisher area: life without noise ---------- */
+/* Listing rows rise in one after another when the table appears. */
+.listing-row { animation: rise 420ms ease-out both; }
+/* After posting: Submitted → In review → Live, with the track filling to the step under review. */
+.review-journey { display: flex; flex-direction: column; gap: 1.25rem; border-radius: 1.5rem; padding: 1.25rem 1.5rem; background: var(--glass-strong); border: 1px solid var(--primary-soft-border); box-shadow: var(--glass-shadow); animation: rise 500ms ease-out both; }
+.review-steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.review-track { position: absolute; left: calc(100% / 6); right: calc(100% / 6); top: .875rem; height: 3px; border-radius: 9999px; background: rgb(30 41 59 / .1); overflow: hidden; }
+.review-track > span { display: block; width: 50%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1f7e6e, #ffb800); transform-origin: left; animation: review-fill 900ms cubic-bezier(.2, .7, .2, 1) 300ms both; }
+@keyframes review-fill { from { transform: scaleX(0); } }
+.review-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: .5rem; color: var(--slate); }
+.review-step.is-done, .review-step.is-active { color: #1e293b; }
+.review-dot { display: flex; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; border-radius: 9999px; background: #fff; border: 1.5px solid rgb(30 41 59 / .2); }
+.review-step.is-done .review-dot { background: #1f7e6e; border-color: #1f7e6e; color: #fff; }
+.review-step.is-active .review-dot { border-color: #ffb800; background: #fffbe8; }
+/* Empty states: their single orb radiates softly, as the one focus on the screen. */
+.empty-orb { position: relative; display: block; width: 3.5rem; height: 3.5rem; }
+.empty-orb .orb-halo { position: absolute; inset: -10%; border-radius: 9999px; background: radial-gradient(circle, rgb(255 190 40 / .45) 45%, rgb(255 190 40 / 0) 70%); filter: blur(6px); animation: landing-ripple 6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .listing-row, .review-journey, .review-track > span, .empty-orb .orb-halo { animation: none; }
+}
