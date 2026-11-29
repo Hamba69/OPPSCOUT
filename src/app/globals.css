@@ -582,8 +582,9 @@ h1.landing-title-centred { text-align: center !important; }
   background: conic-gradient(from 0deg, transparent 0 30%, rgb(255 255 255 / .45) 40%, transparent 55% 75%, rgb(255 120 60 / .35) 85%, transparent 100%); }
 .landing-glow { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 200 40 / .5), transparent 65%); filter: blur(20px); }
 /* Radiance without lines: soft halos of warm light that swell out from the orb and fade, one after another. */
-.landing-ripple { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 190 40 / .45) 45%, rgb(255 190 40 / 0) 70%); filter: blur(12px); animation: landing-ripple 6s ease-out infinite; }
-.landing-ripple-late { animation-delay: 3s; }
+.landing-ripple { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 184 0 / .7) 40%, rgb(255 150 40 / .25) 58%, rgb(255 150 40 / 0) 72%); filter: blur(10px); animation: landing-radiate 6s ease-out infinite; }
+.landing-ripple-late { animation-delay: 2s; }
+.landing-ripple-last { animation-delay: 4s; }
 /* The small working orb in "The OppScout experience": kept small so it never competes with the hero orb. */
 .landing-mini-orb { position: relative; width: 6rem; height: 6rem; }
 .landing-mini-orb > span { inset: 30%; }
@@ -599,6 +600,8 @@ h1.landing-title-centred { text-align: center !important; }
 .landing-step.is-active .landing-step-dot { border-color: var(--primary); background: var(--primary); }
 .landing-step.is-done .landing-step-dot { border-color: #1f7e6e; background: #1f7e6e; color: #fff; }
 @keyframes landing-ripple { 0% { transform: scale(.9); opacity: 0; } 15% { opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
+/* The hero's stronger radiance: brighter halos that travel further before they fade. */
+@keyframes landing-radiate { 0% { transform: scale(.95); opacity: 0; } 12% { opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes landing-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .landing-orb, .landing-orb::after, .landing-glow,     .landing-step.is-active { transform: none; }
