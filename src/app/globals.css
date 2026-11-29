@@ -581,8 +581,8 @@ h1.landing-title-centred { text-align: center !important; }
 .landing-orb::after { content: ""; position: absolute; inset: -20%; filter: blur(24px); animation: landing-spin 14s linear infinite;
   background: conic-gradient(from 0deg, transparent 0 30%, rgb(255 255 255 / .45) 40%, transparent 55% 75%, rgb(255 120 60 / .35) 85%, transparent 100%); }
 .landing-glow { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 200 40 / .5), transparent 65%); filter: blur(20px); }
-/* Soft radiating rings: thin, faint and slow, so the orb glows outward without strong waves. */
-.landing-ripple { position: absolute; border-radius: 9999px; border: 1px solid rgb(255 184 0 / .3); animation: landing-ripple 6s ease-out infinite; }
+/* Radiance without lines: soft halos of warm light that swell out from the orb and fade, one after another. */
+.landing-ripple { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 190 40 / .45) 45%, rgb(255 190 40 / 0) 70%); filter: blur(12px); animation: landing-ripple 6s ease-out infinite; }
 .landing-ripple-late { animation-delay: 3s; }
 /* The small working orb in "The OppScout experience": kept small so it never competes with the hero orb. */
 .landing-mini-orb { position: relative; width: 6rem; height: 6rem; }
@@ -598,7 +598,7 @@ h1.landing-title-centred { text-align: center !important; }
 .landing-step-dot { display: flex; width: 2rem; height: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; border: 1.5px solid rgb(30 41 59 / .3); font-size: .8125rem; font-weight: 800; color: #1e293b; }
 .landing-step.is-active .landing-step-dot { border-color: var(--primary); background: var(--primary); }
 .landing-step.is-done .landing-step-dot { border-color: #1f7e6e; background: #1f7e6e; color: #fff; }
-@keyframes landing-ripple { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes landing-ripple { 0% { transform: scale(.9); opacity: 0; } 15% { opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
 @keyframes landing-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .landing-orb, .landing-orb::after, .landing-glow,     .landing-step.is-active { transform: none; }
