@@ -581,6 +581,9 @@ h1.landing-title-centred { text-align: center !important; }
 .landing-orb::after { content: ""; position: absolute; inset: -20%; filter: blur(24px); animation: landing-spin 14s linear infinite;
   background: conic-gradient(from 0deg, transparent 0 30%, rgb(255 255 255 / .45) 40%, transparent 55% 75%, rgb(255 120 60 / .35) 85%, transparent 100%); }
 .landing-glow { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgb(255 200 40 / .5), transparent 65%); filter: blur(20px); animation: landing-heartbeat 1.8s ease-in-out infinite; }
+/* Soft radiating rings: thin, faint and slow, so the orb glows outward without strong waves. */
+.landing-ripple { position: absolute; border-radius: 9999px; border: 1px solid rgb(255 184 0 / .3); animation: landing-ripple 6s ease-out infinite; }
+.landing-ripple-late { animation-delay: 3s; }
 /* The small working orb in "The OppScout experience": kept small so it never competes with the hero orb. */
 .landing-mini-orb { position: relative; width: 6rem; height: 6rem; }
 .landing-mini-orb > span { inset: 30%; }
@@ -597,6 +600,7 @@ h1.landing-title-centred { text-align: center !important; }
 .landing-step.is-done .landing-step-dot { border-color: #1f7e6e; background: #1f7e6e; color: #fff; }
 /* Two quick beats, then a rest: lub-dub. */
 @keyframes landing-heartbeat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.07); } 22% { transform: scale(1.01); } 30% { transform: scale(1.05); } }
+@keyframes landing-ripple { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.35); opacity: 0; } }
 @keyframes landing-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .landing-orb, .landing-orb::after, .landing-glow,     .landing-step.is-active { transform: none; }
