@@ -22,12 +22,12 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
           <h2 id="account-settings" className="surface-title">Account</h2>
           <p className="mt-3 text-sm font-semibold text-ink">{profile?.email ?? "Your signed-in account"}</p>
           <p className="mt-1 text-[13px] text-navy">Signed in with email and password</p>
-          <form action="/auth/logout" method="post" className="mt-4"><button className="button-secondary"><Icon name="signOut" size={15} strokeWidth={2.2} />Sign out</button></form>
+          <form action="/auth/logout" method="post" className="mt-4"><button className="button-secondary button-tone tone-coral"><Icon name="signOut" size={15} strokeWidth={2.2} />Sign out</button></form>
         </section>
         <section className="surface" aria-labelledby="security-settings">
           <h2 id="security-settings" className="surface-title">Sign-in and security</h2>
           <p className="mt-3 text-[13px] leading-6 text-navy">Use a strong password you don&apos;t use anywhere else.</p>
-          <Link href="/reset-password?returnTo=%2Fsettings" className="button-secondary mt-4">Change password</Link>
+          <Link href="/reset-password?returnTo=%2Fsettings" className="button-secondary button-tone tone-teal mt-4">Change password</Link>
         </section>
       </div>
       <section aria-labelledby="notification-settings">
@@ -43,7 +43,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
       <section className="surface" aria-labelledby="switch-to-publishing">
         <h2 id="switch-to-publishing" className="surface-title">Have an opportunity to share?</h2>
         <p className="mt-3 text-[13px] leading-6 text-navy">Use the same account to post jobs, scholarships and other opportunities for others. Our team reviews every post before it goes live.</p>
-        <Link href="/dashboard" className="button-secondary mt-4">Switch to publishing</Link>
+        <Link href="/dashboard" className="button-secondary button-tone tone-violet mt-4">Switch to publishing</Link>
       </section>
     </ProfileArea>
   </main>;

@@ -741,3 +741,19 @@ h1.landing-title-centred { text-align: center !important; }
 /* The form's saved / error message sits on the navy, so it gets its own white pill. */
 .tone-publisher .app-frame-main form > div > p[role="status"] { padding: .5rem .875rem; border-radius: 9999px; background: #fff; }
 .tone-publisher .review-journey { background: #fff; }
+
+/* ---------- Coloured account buttons (profile and settings, seekers and publishers) ---------- */
+/* Each button is a soft tinted pill matching what it does. Text colours keep at least 4.5:1 contrast on the tint. */
+.button-tone { border-width: 1px; border-style: solid; box-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, 0 4px 12px rgb(30 41 59 / .06); }
+.button-tone:hover { filter: brightness(.97); }
+.button-tone .custom-icon, .button-tone svg { color: currentColor; }
+.tone-teal   { background: #dff3ee; border-color: #9fd6c9; color: #0f5e51; } /* Change password, Add */
+.tone-sky    { background: #e0efff; border-color: #a9cdf5; color: #1d4f91; } /* Download my data */
+.tone-violet { background: #ece6ff; border-color: #c6b8f5; color: #4a2fa0; } /* Switch mode */
+.tone-coral  { background: #ffe6df; border-color: #f5b6a6; color: #9a3412; } /* Sign out */
+.tone-danger { background: #fde4e2; border-color: #f2aaa4; color: #a11d16; } /* Delete my account */
+.tone-teal:hover   { background: #cfede5; }
+.tone-sky:hover    { background: #d0e6ff; }
+.tone-violet:hover { background: #e1d8ff; }
+.tone-coral:hover  { background: #ffd9ce; }
+.tone-danger:hover { background: #fbd3cf; }

@@ -24,12 +24,12 @@ export function AccountDataActions(): React.JSX.Element {
   return <div className="flex flex-col gap-4">
     <div>
       <p className="text-[13px] leading-6 text-navy">Download a copy of your profile, saved opportunities, matches, notifications, activity and feedback as a file.</p>
-      <a className="button-secondary mt-3" href="/api/v1/account/export" download>Download my data</a>
+      <a className="button-secondary button-tone tone-sky mt-3" href="/api/v1/account/export" download>Download my data</a>
     </div>
     <div className="border-t border-ink/10 pt-4">
       <p className="text-[13px] leading-6 text-navy">Deleting your account removes your profile, matches, saved list, uploaded documents and sign-in. This cannot be undone.</p>
       {!confirming
-        ? <button type="button" className="button-secondary mt-3 !text-[#B3261E]" onClick={() => setConfirming(true)}>Delete my account</button>
+        ? <button type="button" className="button-secondary button-tone tone-danger mt-3" onClick={() => setConfirming(true)}>Delete my account</button>
         : <div className="mt-3 flex flex-col gap-2 rounded-2xl glass-inset p-3">
             <label className="text-sm font-semibold text-ink">Type DELETE to confirm
               <input className="field mt-1" value={typed} autoComplete="off" onChange={(event) => setTyped(event.target.value)} />

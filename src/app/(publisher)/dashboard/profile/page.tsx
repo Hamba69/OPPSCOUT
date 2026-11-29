@@ -24,12 +24,12 @@ export default async function PublisherProfilePage(): Promise<React.JSX.Element>
         <h2 id="publisher-account" className="surface-title">Account</h2>
         <p className="mt-3 text-sm font-semibold text-ink">{email ?? "Your signed-in account"}</p>
         <p className="mt-1 text-[13px] text-navy">{postings.length} posting{postings.length === 1 ? "" : "s"} · {live} live · {waiting} in review</p>
-        <form action="/auth/logout" method="post" className="mt-4"><button className="button-secondary"><Icon name="signOut" size={15} strokeWidth={2.2} />Sign out</button></form>
+        <form action="/auth/logout" method="post" className="mt-4"><button className="button-secondary button-tone tone-coral"><Icon name="signOut" size={15} strokeWidth={2.2} />Sign out</button></form>
       </section>
       <section className="surface" aria-labelledby="publisher-security">
         <h2 id="publisher-security" className="surface-title">Sign-in and security</h2>
         <p className="mt-3 text-[13px] leading-6 text-navy">Use a strong password you don&apos;t use anywhere else.</p>
-        <Link href="/reset-password?returnTo=%2Fdashboard%2Fprofile" className="button-secondary mt-4">Change password</Link>
+        <Link href="/reset-password?returnTo=%2Fdashboard%2Fprofile" className="button-secondary button-tone tone-teal mt-4">Change password</Link>
       </section>
     </div>
     <section className="surface" aria-labelledby="publisher-contact">
@@ -39,7 +39,7 @@ export default async function PublisherProfilePage(): Promise<React.JSX.Element>
     <section className="surface" aria-labelledby="switch-mode">
       <h2 id="switch-mode" className="surface-title">Looking for opportunities yourself?</h2>
       <p className="mt-3 text-[13px] leading-6 text-navy">Use the same account to get matched to jobs, scholarships and more.</p>
-      <Link href="/feed" className="button-secondary mt-4">Switch to finding opportunities</Link>
+      <Link href="/feed" className="button-secondary button-tone tone-violet mt-4">Switch to finding opportunities</Link>
     </section>
     <p className="text-xs text-navy">How we use your data: <Link className="underline" href="/privacy">Privacy Policy</Link> · <Link className="underline" href="/terms">Terms of Use</Link></p>
   </main>;
