@@ -47,7 +47,7 @@ export function LandingExperience(): React.JSX.Element {
     if (!still) start();
   }
 
-  return <div className="flex flex-col items-center gap-7 text-center">
+  return <div className="flex flex-col items-center gap-5 text-center">
     <div className="landing-mini-orb" aria-hidden="true">
       <span className="landing-glow" />
       <span className="landing-orb" />
@@ -57,7 +57,7 @@ export function LandingExperience(): React.JSX.Element {
       <span className="text-[15px] text-navy">{done ? "Best fit first, every listing reviewed." : MATCHING_STEPS[step]}</span>
     </div>
     <div className="matching-track w-full max-w-[28rem]" aria-hidden="true"><div style={{ width: `${progress}%` }} /></div>
-    <ol className="mt-2 grid w-full max-w-[64rem] gap-3 [grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))]">
+    <ol className="mt-1 grid w-full max-w-[64rem] gap-3 [grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))]">
       {MATCHING_STEPS.map((title, index) => {
         const isDone = step > index;
         const active = step === index;

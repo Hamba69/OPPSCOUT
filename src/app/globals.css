@@ -571,7 +571,7 @@ h1.landing-title strong, .landing-heading strong { font-weight: 800; }
 /* ---------- Landing page: centred radiating orb (replaces the floating example preview) ---------- */
 .landing-hero-centred { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 0 1rem; }
 /* The big orb is the first thing on the page; the negative margin trims the glow's empty edge so the headline sits right under it. */
-.landing-hero-orb { position: relative; width: min(32rem, 100%); aspect-ratio: 1 / 1; margin-top: calc(min(32rem, 100%) * -0.12); margin-bottom: calc(min(32rem, 100%) * -0.2); }
+.landing-hero-orb { position: relative; width: min(32rem, 100%); aspect-ratio: 1 / 1; margin-top: calc(min(32rem, 100%) * -0.12); margin-bottom: calc(min(32rem, 100%) * -0.22); }
 .landing-hero-orb > span { inset: 20%; }
 .landing-hero-orb > .landing-glow { inset: 0; }
 h1.landing-title-centred { text-align: center !important; }

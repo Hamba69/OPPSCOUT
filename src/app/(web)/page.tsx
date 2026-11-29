@@ -47,14 +47,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <span className="landing-ripple" /><span className="landing-ripple landing-ripple-late" />
           <span className="landing-orb" />
         </div>
-        <div className="relative flex max-w-[46rem] flex-col items-center gap-6 pt-8">
+        <div className="relative flex max-w-[46rem] flex-col items-center gap-5 pt-6">
           <h1 className="landing-title landing-title-centred rise">The right opportunity is <strong>already out there.</strong></h1>
           <p className="rise rise-2 max-w-[31rem] text-[17px] leading-relaxed text-navy">Jobs, scholarships, internships, grants and so much more, all brought closer to you.</p>
           <Link href={SIGNUP} className="button rise rise-3 !min-h-[3.25rem] !px-8 !text-base">Get started</Link>
         </div>
       </section>
 
-      <section aria-labelledby="experience-title" className="landing-reveal flex flex-col gap-10 pt-24 sm:pt-28">
+      <section aria-labelledby="experience-title" className="landing-reveal flex flex-col gap-8 pt-16 sm:pt-20">
         <div className="flex flex-col items-center gap-3 text-center">
           <p className="section-label section-label-centred">The OppScout experience</p>
           <h2 id="experience-title" className="landing-heading">From every listing to <strong>your best matches.</strong></h2>
@@ -63,12 +63,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <LandingExperience />
       </section>
 
-      <section aria-labelledby="why-title" className="landing-reveal flex flex-col gap-11 pt-16 sm:pt-24">
+      <section aria-labelledby="why-title" className="landing-reveal flex flex-col gap-9 pt-16 sm:pt-20">
         <div className="flex flex-col gap-3">
           <p className="section-label">Why OppScout</p>
           <h2 id="why-title" className="landing-heading">Everything you need for your <strong>next step.</strong></h2>
         </div>
-        <ul className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => <li key={feature.title} className="landing-feature flex flex-col gap-3">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B26A00" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{featureIcons[feature.icon]}</svg>
             <h3 className="text-[17px] font-bold text-ink">{feature.title}</h3>
@@ -77,7 +77,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </ul>
       </section>
 
-      <section aria-labelledby="orgs-title" className="landing-reveal landing-band mt-16 sm:mt-24">
+      <section aria-labelledby="orgs-title" className="landing-reveal landing-band mt-16 sm:mt-20">
         <span className="orb landing-band-orb" aria-hidden="true" />
         <div className="relative flex flex-1 basis-[22rem] flex-col gap-4">
           <p className="section-label section-label-dark">For publishers</p>
@@ -93,7 +93,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </ul>
       </section>
 
-      <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-6 text-sm text-navy">
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-6 text-sm text-navy">
         <AdminPortalTrigger initiallyOpen={unlock} />
         <nav aria-label="Legal" className="flex gap-3 text-[11px]"><Link href="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</Link><Link href="/terms" className="underline-offset-4 hover:underline">Terms of Use</Link></nav>
       </footer>
