@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Icon } from "@/components/app-shell";
+import { REVIEW_CONTACT, contactDigits } from "@/config/review-contact";
 import { getPageUserEmail, requirePageAuth } from "@/lib/auth";
 import { getRepository } from "@/lib/repository";
 
@@ -33,8 +34,13 @@ export default async function PublisherProfilePage(): Promise<React.JSX.Element>
       </section>
     </div>
     <section className="surface" aria-labelledby="publisher-contact">
-      <h2 id="publisher-contact" className="surface-title">How reviewers reach you</h2>
-      <p className="mt-3 text-[13px] leading-6 text-navy">Each posting carries the name, phone number and email you enter on it. Our review team may call, email or WhatsApp you on those before publishing. Only the review team sees them.</p>
+      <h2 id="publisher-contact" className="surface-title">Contact the reviewers</h2>
+      <p className="mt-3 text-[13px] leading-6 text-navy">Questions about a posting in review, or a change you need to make? Get in touch with our review team. {REVIEW_CONTACT.hours}.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <a href={`mailto:${REVIEW_CONTACT.email}`} className="button-secondary button-tone tone-sky">Email {REVIEW_CONTACT.email}</a>
+        <a href={`tel:+${contactDigits(REVIEW_CONTACT.phone)}`} className="button-secondary button-tone tone-teal">Call {REVIEW_CONTACT.phone}</a>
+        <a href={`https://wa.me/${contactDigits(REVIEW_CONTACT.whatsapp)}`} target="_blank" rel="noopener noreferrer" className="button-secondary button-tone tone-teal">WhatsApp</a>
+      </div>
     </section>
     <section className="surface" aria-labelledby="switch-mode">
       <h2 id="switch-mode" className="surface-title">Looking for opportunities yourself?</h2>
