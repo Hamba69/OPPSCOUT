@@ -82,17 +82,11 @@ export function OpportunityForm({ choices, initial, defaultContact }: { choices:
       <h2 id="op-basics" className="text-[17px] font-bold text-ink md:col-span-2">Opportunity details</h2>
       <label className="md:col-span-2"><span className="label">Title</span><input className="field" name="title" required maxLength={160} defaultValue={initial?.title} placeholder="e.g. Programme Officer, Monitoring and Evaluation" /></label>
       <label className="md:col-span-2"><span className="label">Organisation offering it</span><input className="field" name="organizationName" required maxLength={180} defaultValue={initial?.organization?.name ?? initial?.organizationName ?? ""} placeholder="e.g. Makerere University, UNICEF Uganda, Kampala Capital City Authority" /><span className="mt-1 block text-xs text-navy">The employer, funder or school, as applicants will see it.</span></label>
-      <fieldset className="md:col-span-2">
-        <legend className="label">Type</legend>
-        <div className="flex flex-wrap gap-2">
-          {OPPORTUNITY_TYPES.map(([value, label]) => (
-            <label key={value} className="chip cursor-pointer">
-              <input className="sr-only" type="radio" name="category" value={value} defaultChecked={selectedType === value} />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <label><span className="label">Type</span>
+        <select className="field" name="category" defaultValue={selectedType} required>
+          {OPPORTUNITY_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
       <ProfileSelect name="location" label="Location" options={locationOptions(choices)} value={location} onChange={setLocation} allowCustom />
       <label><span className="label">Work arrangement</span><select className="field" name="workMode" defaultValue={initial?.workMode ?? "onsite"}><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
       <label className="md:col-span-2"><span className="label">Description</span><textarea className="field min-h-32" name="description" required defaultValue={initial?.description} placeholder="Describe the role or programme, responsibilities and benefits." /></label>
