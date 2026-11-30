@@ -1,15 +1,9 @@
 import Link from "next/link";
+import { PageTitle } from "@/components/page-title";
 
-/** Admin page header: "ADMIN PORTAL" eyebrow, title, one-line subtitle and optional controls on the right. */
+/** Admin page header: the shared back button and title, a one-line subtitle and optional controls on the right. */
 export function AdminHeader({ title, subtitle, children }: { title: string; subtitle?: React.ReactNode; children?: React.ReactNode }): React.JSX.Element {
-  return <header className="surface flex flex-wrap items-center justify-between gap-5 !rounded-[1.75rem] !px-6 !py-7 sm:!px-8">
-    <div className="min-w-0">
-      <p className="text-xs font-bold tracking-[.08em] text-[#8A6400]">ADMIN PORTAL</p>
-      <h1 className="!m-0 !mt-1.5 !text-left !text-[1.875rem] !font-extrabold !leading-tight text-ink">{title}</h1>
-      {subtitle && <p className="mt-1.5 text-sm text-navy">{subtitle}</p>}
-    </div>
-    {children}
-  </header>;
+  return <header><PageTitle title={title} backHref="/admin/kpis" description={subtitle}>{children}</PageTitle></header>;
 }
 
 /** Chip links that keep the other query parameters; the current option is shown as selected. */

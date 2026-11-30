@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageTitle } from "@/components/page-title";
 
 import { EmptyState } from "@/components/empty-state";
 import { PublisherOpportunityTable } from "@/components/publisher-opportunity-table";
@@ -9,14 +10,14 @@ import { getRepository } from "@/lib/repository";
 import { listOwnListings } from "@/services/ingestion/member-submission";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My postings" };
+export const metadata: Metadata = { title: "Postings" };
 
 export default async function MyPostingsPage({ searchParams }: { searchParams: Promise<{ posted?: string; updated?: string }> }): Promise<React.JSX.Element> {
   const auth = await requirePageAuth(["user", "organization", "admin"]);
   const [{ posted, updated }, listings] = await Promise.all([searchParams, listOwnListings(await getRepository(), auth)]);
   return <main className="animate-in flex flex-col gap-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <header className="title-card"><h1>My postings</h1></header>
+      <PageTitle title="Postings" backHref="/dashboard" />
       {listings.length > 0 && <Link href="/dashboard/new" className="button">Post an opportunity</Link>}
     </div>
     {(posted || updated) && <ReviewJourney edited={!posted} />}

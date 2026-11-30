@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageTitle } from "@/components/page-title";
 
 import { Icon } from "@/components/app-shell";
 import { REVIEW_CONTACT, contactDigits } from "@/config/review-contact";
@@ -7,7 +8,7 @@ import { getPageUserEmail, requirePageAuth } from "@/lib/auth";
 import { getRepository } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Publisher profile" };
+export const metadata: Metadata = { title: "Profile" };
 
 /** The publisher's account page. Switching to finding opportunities is here, not in the menu. */
 export default async function PublisherProfilePage(): Promise<React.JSX.Element> {
@@ -19,7 +20,7 @@ export default async function PublisherProfilePage(): Promise<React.JSX.Element>
   const live = postings.filter((item) => item.verificationStatus === "verified" && (item.status === "open" || item.status === "closing_soon")).length;
   const waiting = postings.filter((item) => item.verificationStatus === "pending").length;
   return <main className="animate-in flex flex-col gap-6">
-    <header className="title-card"><h1>Publisher profile</h1></header>
+    <PageTitle title="Profile" backHref="/dashboard" backLabel="Back to postings" />
     <div className="grid gap-4 md:grid-cols-2">
       <section className="surface" aria-labelledby="publisher-account">
         <h2 id="publisher-account" className="surface-title">Account</h2>

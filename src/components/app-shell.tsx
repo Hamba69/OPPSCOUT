@@ -14,7 +14,7 @@ export type SideGroup = { title?: string; ariaLabel?: string; links: SideLink[] 
 
 function isActive(pathname: string, link: SideLink): boolean {
   const paths = [link.href, ...(link.match ?? [])];
-  // "/dashboard" is My postings: it covers editing a posting, but not the other publisher pages below it.
+  // "/dashboard" is Postings: it covers editing a posting, but not the other publisher pages below it.
   if (link.href === "/dashboard") return pathname === "/dashboard" || /^\/dashboard\/[^/]+\/edit$/.test(pathname);
   return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }

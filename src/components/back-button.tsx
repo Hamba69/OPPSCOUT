@@ -19,10 +19,10 @@ export function NavigationTracker(): null {
 /**
  * Round back arrow for the top-left of a page. Returns to the previous in-app screen (so a match opened from a
  * category page goes back to that category); opened directly from a link, it goes to `fallbackHref` instead.
- * `label` is the accessible name, e.g. "Back to matches".
+ * `label` is read out by screen readers only (no visible text or hover tooltip), e.g. "Back to matches".
  */
 export function BackButton({ fallbackHref, label, className = "" }: { fallbackHref: string; label: string; className?: string }): React.JSX.Element {
-  return <Link href={fallbackHref} title={label} className={`icon-button back-button ${className}`}
+  return <Link href={fallbackHref} className={`icon-button back-button ${className}`}
     onClick={(event) => {
       if (inAppVisits > 1 && !event.metaKey && !event.ctrlKey && !event.shiftKey) { event.preventDefault(); window.history.back(); }
     }}>

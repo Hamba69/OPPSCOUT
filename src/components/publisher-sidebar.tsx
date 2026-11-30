@@ -10,10 +10,10 @@ import { DrawerFrame, type SideGroup } from "@/components/app-shell";
 const publisherGroups: SideGroup[] = [
   { title: "PUBLISH", links: [
     { label: "Post an opportunity", href: "/dashboard/new", icon: "plus" },
-    { label: "My postings", href: "/dashboard", icon: "opportunities" },
+    { label: "Postings", href: "/dashboard", icon: "opportunities" },
   ] },
   { title: "ACCOUNT", links: [
-    { label: "Publisher profile", href: "/dashboard/profile", icon: "profile" },
+    { label: "Profile", href: "/dashboard/profile", icon: "profile" },
   ] },
 ];
 

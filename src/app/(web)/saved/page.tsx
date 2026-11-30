@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageTitle } from "@/components/page-title";
 
 import { SavedList, type SavedListItem } from "@/components/saved-list";
 import { choiceLabel } from "@/services/profile/choices";
@@ -42,7 +43,7 @@ export default async function SavedPage(): Promise<React.JSX.Element> {
 
   return (
     <main className="animate-in flex flex-col gap-6">
-      <h1 className="page-title">Saved</h1>
+      <PageTitle title="Saved" backLabel="Back to matches" />
       {items.length ? <SavedList items={items} /> : (
         <section className="surface py-10 text-center">
           <div className="flex justify-center"><span className="orb block size-14" aria-hidden="true" /></div>

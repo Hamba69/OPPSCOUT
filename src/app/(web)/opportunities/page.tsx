@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle } from "@/components/page-title";
 
 import { OpportunitiesBrowser } from "@/components/opportunities-browser";
 import { requirePageAuth } from "@/lib/auth";
@@ -22,7 +23,7 @@ export default async function OpportunitiesPage({
 
   return (
     <main className="animate-in flex flex-col gap-6">
-      <h1 className="page-title">Opportunities</h1>
+      <PageTitle title="Opportunities" backLabel="Back to matches" />
       {/* Keyed by the URL filters so opening /opportunities from another link starts fresh instead of keeping the old filter. */}
       <OpportunitiesBrowser key={`${type}|${q.trim()}`} items={items} categories={categories} now={now} initialType={type} initialQuery={q.trim()} />
     </main>

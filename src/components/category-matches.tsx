@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { PageTitle } from "@/components/page-title";
 
 import { Icon } from "@/components/app-shell";
-import { BackButton } from "@/components/back-button";
 import { PAGE, SortSelect, feedCategories, searchAndSort, type FeedItem, type Sort } from "@/components/feed-browser";
 import { MatchCard } from "@/components/match-card";
 
@@ -30,10 +30,7 @@ export function CategoryMatches({ items, category }: { items: FeedItem[]; catego
   const pick = (value: string): void => { setType(value); setLimit(PAGE); };
 
   return <>
-    <div className="flex items-center gap-3">
-      <BackButton fallbackHref="/feed" label="Back to matches" />
-      <h1 className="!m-0 min-w-0 !text-left !text-[1.375rem] !font-extrabold !leading-tight text-ink">Today&#8217;s matches</h1>
-    </div>
+    <PageTitle title="Today’s matches" backLabel="Back to matches" />
 
     <div role="group" aria-label="Filter matches by type" className="chip-row">
       <button type="button" className="chip" aria-pressed={all} onClick={() => pick("all")}>All</button>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { PageTitle } from "@/components/page-title";
 
 import { FeedbackForm } from "@/components/feedback-form";
 import { getOptionalAuth } from "@/lib/auth";
@@ -30,5 +31,5 @@ async function initialFeedbackState(): Promise<"ready" | "already" | undefined> 
 }
 
 export default async function FeedbackPage(): Promise<React.JSX.Element> {
-  return <main className="animate-in flex flex-col gap-6"><header className="title-card"><h1>Share feedback</h1></header><FeedbackForm initialState={await initialFeedbackState()} /></main>;
+  return <main className="animate-in flex flex-col gap-6"><PageTitle title="Share feedback" /><FeedbackForm initialState={await initialFeedbackState()} /></main>;
 }

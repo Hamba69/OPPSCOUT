@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageTitle } from "@/components/page-title";
 
-import { BackButton } from "@/components/back-button";
 import { DeletePostingButton } from "@/components/delete-posting-button";
 import { OpportunityForm } from "@/components/opportunity-form";
 import { requirePageAuth } from "@/lib/auth";
@@ -20,11 +20,8 @@ export default async function EditPostingPage({ params }: { params: Promise<{ id
   if (!opportunity || !ownsListing(auth, opportunity)) notFound();
   const [choices, contact] = await Promise.all([getProfileChoices(), defaultPosterContact(auth.userId)]);
   return <main className="animate-in flex flex-col gap-5">
-    <BackButton fallbackHref="/dashboard" label="Back to my postings" className="self-start" />
-    <header className="title-card">
-      <h1>Edit posting</h1>
-      <p>Saving sends it back to our team for review before it is shown again.</p>
-    </header>
+    <PageTitle title="Edit posting" backHref="/dashboard" backLabel="Back to postings"
+      description="Saving sends it back to our team for review before it is shown again." />
     <OpportunityForm choices={choices} initial={opportunity} defaultContact={contact} />
     <section className="surface flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-navy">No longer available? Remove it so nobody applies.</p>

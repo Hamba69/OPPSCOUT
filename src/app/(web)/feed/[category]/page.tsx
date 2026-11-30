@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { PageTitle } from "@/components/page-title";
 
 import { CategoryMatches } from "@/components/category-matches";
 import { EmptyState } from "@/components/empty-state";
@@ -24,7 +25,7 @@ export default async function CategoryMatchesPage({ params }: Props): Promise<Re
   // No saved profile yet: say what is needed here rather than sending them to the profile page.
   if (!profile) {
     return <main className="animate-in flex flex-col gap-6">
-      <header className="title-card"><h1>Today&apos;s matches</h1></header>
+      <PageTitle title="Today’s matches" backLabel="Back to matches" />
       <EmptyState title="We need a few more details" description="Add your education, field of study, skills and the opportunity types you want so we can find relevant matches." href="/profile" action="Complete your profile" />
     </main>;
   }
@@ -32,7 +33,7 @@ export default async function CategoryMatchesPage({ params }: Props): Promise<Re
   const { items, tips } = await loadMatchesWithTips(userId, profile);
   if (!items.length) {
     return <main className="animate-in flex flex-col gap-6">
-      <header className="title-card"><h1>Today&apos;s matches</h1></header>
+      <PageTitle title="Today’s matches" backLabel="Back to matches" />
       {isProfileCompleteForMatching(profile)
         ? tips.length
           ? <MatchTips tips={tips} hasMatches={false} />

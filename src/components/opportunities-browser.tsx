@@ -100,7 +100,7 @@ export function OpportunitiesBrowser({
         )}
         {visible.length > limit && (
           <button type="button" className="button-secondary self-center" onClick={() => setLimit((current) => current + PAGE)}>
-            Show more ({visible.length - limit} more)
+            Show more
           </button>
         )}
       </section>
