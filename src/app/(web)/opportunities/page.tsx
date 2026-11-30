@@ -22,9 +22,7 @@ export default async function OpportunitiesPage({
 
   return (
     <main className="animate-in flex flex-col gap-6">
-      <header className="title-card">
-        <h1>Opportunities</h1>
-      </header>
+      <h1 className="page-title">Opportunities</h1>
       {/* Keyed by the URL filters so opening /opportunities from another link starts fresh instead of keeping the old filter. */}
       <OpportunitiesBrowser key={`${type}|${q.trim()}`} items={items} categories={categories} now={now} initialType={type} initialQuery={q.trim()} />
     </main>

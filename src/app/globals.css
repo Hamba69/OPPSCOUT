@@ -759,3 +759,8 @@ h1.landing-title-centred { text-align: center !important; }
 .tone-danger:hover { background: #fbd3cf; }
 .tone-amber { background: #fff1cc; border-color: #f2cf73; color: #7a4f00; } /* Contact the reviewers by phone */
 .tone-amber:hover { background: #ffe8ad; }
+
+/* Seeker list pages (Saved, Opportunities): a plain title on the page, no box. */
+.page-title { margin: 0 !important; text-align: left !important; font-size: 1.625rem !important; font-weight: 800 !important; line-height: 1.2 !important; letter-spacing: -0.01em; color: #1e293b; animation: rise 500ms ease-out both; }
+@media (min-width: 640px) { .page-title { font-size: 1.875rem !important; } }
+@media (prefers-reduced-motion: reduce) { .page-title { animation: none; } }

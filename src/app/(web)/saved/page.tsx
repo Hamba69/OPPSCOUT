@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Icon } from "@/components/app-shell";
-import { organizationInitials } from "@/components/score-first-card";
+import { SavedList, type SavedListItem } from "@/components/saved-list";
 import { choiceLabel } from "@/services/profile/choices";
 
 import { requirePageAuth } from "@/lib/auth";
+import { formatDate } from "@/lib/dates";
+import { NO_DEADLINE_LABEL } from "@/lib/deadline-label";
 import { getRepository } from "@/lib/repository";
 import { listTitle } from "@/lib/opportunity-title";
 import { isUserVisibleOpportunity } from "@/services/trust/user-publication-policy";
@@ -19,55 +20,30 @@ export default async function SavedPage(): Promise<React.JSX.Element> {
   const { userId } = auth;
   const saved = await repository.listSaved(userId);
   const opportunities = new Map((await repository.listOpportunities({ opportunityIds: saved.map((item) => item.opportunityId) })).map((opportunity) => [opportunity.id, opportunity]));
-  const items = saved.flatMap((item) => {
-    const opportunity = opportunities.get(item.opportunityId);
-    return opportunity && isUserVisibleOpportunity(opportunity) ? [{ item, opportunity }] : [];
-  });
-  const now = new Date().getTime();
+  const now = Date.now();
   const daysUntil = (deadline: Date | null | undefined): number | null => deadline ? Math.ceil((deadline.getTime() - now) / 86_400_000) : null;
-  const next = items
-    .filter(({ opportunity }) => { const days = daysUntil(opportunity.deadline); return days !== null && days > 0; })
-    .sort((a, b) => a.opportunity.deadline!.getTime() - b.opportunity.deadline!.getTime())[0];
-  const nextDays = next ? daysUntil(next.opportunity.deadline)! : null;
+
+  // Soonest deadline first; closed ones and those with no deadline go last.
+  const rank = (days: number | null): number => days === null ? Number.MAX_SAFE_INTEGER - 1 : days <= 0 ? Number.MAX_SAFE_INTEGER : days;
+  const items: SavedListItem[] = saved.flatMap((item) => {
+    const opportunity = opportunities.get(item.opportunityId);
+    if (!opportunity || !isUserVisibleOpportunity(opportunity)) return [];
+    const organization = opportunity.organization?.name ?? opportunity.organizationName ?? "Source organization";
+    const days = daysUntil(opportunity.deadline);
+    const deadlineLabel = days === null ? NO_DEADLINE_LABEL
+      : days <= 0 ? "Closed"
+      : days <= 7 ? `${days} ${days === 1 ? "day" : "days"} left`
+      : `Closes ${formatDate(opportunity.deadline!, { day: "numeric", month: "short" })}`;
+    return [{ days, entry: {
+      id: item.id, opportunityId: opportunity.id, status: item.status, category: choiceLabel(opportunity.category),
+      organization, title: listTitle(opportunity.title, organization), deadlineLabel, urgent: days !== null && days > 0 && days <= 3,
+    } }];
+  }).sort((a, b) => rank(a.days) - rank(b.days)).map(({ entry }) => entry);
+
   return (
     <main className="animate-in flex flex-col gap-6">
-      <header className="title-card">
-        <h1>Saved opportunities</h1>
-      </header>
-      {next && nextDays !== null && (
-        <section aria-label="Next deadline" className="surface flex flex-wrap items-center gap-4 !rounded-3xl !border-[1.5px] !border-[#F5D76E] !px-5 !py-4">
-          <span className="icon-chip !size-11 !rounded-[14px]"><Icon name="clock" size={20} /></span>
-          <div className="min-w-[200px] flex-1">
-            <p className="text-xs font-bold text-[#9B1C1C]">{nextDays} {nextDays === 1 ? "day" : "days"} left</p>
-            <p className="mt-0.5 text-base font-bold text-ink">{listTitle(next.opportunity.title, next.opportunity.organization?.name ?? next.opportunity.organizationName)} · {next.opportunity.organization?.name ?? next.opportunity.organizationName ?? "Source organization"}</p>
-          </div>
-          <Link className="button !min-h-11" href={`/opportunity/${next.opportunity.id}`}><Icon name="chevron" size={15} strokeWidth={2.2} />View details</Link>
-        </section>
-      )}
-      {items.length ? <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-        {items.map(({ item, opportunity }) => {
-          return (
-            <article key={item.id} className="opp-card">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8A6400]">{choiceLabel(opportunity.category)}</span>
-                <span className={`status-pill ${item.status === "applied" ? "is-applied" : ""}`}>
-                  <Icon name={item.status === "applied" ? "check" : "bookmark"} size={13} strokeWidth={2.4} />{item.status}
-                </span>
-              </div>
-              <div className="flex min-h-0 flex-1 items-start gap-3">
-                <span className="org-mark" aria-hidden="true">{organizationInitials(opportunity.organization?.name ?? opportunity.organizationName ?? "Source organization")}</span>
-                <div className="min-w-0 flex-1">
-                <p className="clamp-1 text-xs font-semibold text-navy">{opportunity.organization?.name ?? opportunity.organizationName ?? "Source organization"}</p>
-                <h2 className="clamp-2 mt-1 text-base font-bold leading-snug text-ink"><Link className="stretch focus-visible:underline" href={`/opportunity/${opportunity.id}`}>{listTitle(opportunity.title, opportunity.organization?.name ?? opportunity.organizationName)}</Link></h2>
-                </div>
-              </div>
-              <div className="opp-card-foot !justify-end">
-                <span aria-hidden="true" className="font-semibold">View details</span>
-              </div>
-            </article>
-          );
-        })}
-      </div> : (
+      <h1 className="page-title">Saved</h1>
+      {items.length ? <SavedList items={items} /> : (
         <section className="surface py-10 text-center">
           <div className="flex justify-center"><span className="orb block size-14" aria-hidden="true" /></div>
           <h2 className="mt-4 text-xl font-extrabold text-ink">Your shortlist is empty</h2>
