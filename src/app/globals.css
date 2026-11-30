@@ -766,17 +766,17 @@ h1.landing-title-centred { text-align: center !important; }
 .tone-publisher .page-title-row h1 { color: #fff; }
 .tone-publisher .page-title-row p { color: #c9d5e6; }
 
-/* Saved: solid white cards with a thicker outline in the orb's colours (yellow to amber to soft orange)
-   and a warm glow around the outside. */
+/* Saved: solid white cards with a light outline in the orb's colours (pale yellow to soft amber to peach)
+   and a faint warm glow around the outside. */
 .opp-card.saved-card {
-  border: 2.5px solid transparent;
+  border: 1.5px solid transparent;
   background:
     linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(135deg, #ffe14d 0%, #ffb800 55%, #ff8a3d 100%) border-box;
-  box-shadow: 0 0 0 3px rgb(255 212 59 / .18), 0 0 18px rgb(255 184 0 / .35), 0 8px 24px rgb(255 138 61 / .18);
+    linear-gradient(135deg, #fff0a0 0%, #ffd66b 55%, #ffbe94 100%) border-box;
+  box-shadow: 0 0 12px rgb(255 184 0 / .16), 0 6px 18px rgb(255 138 61 / .08);
 }
 @media (hover: hover) {
-  .opp-card.saved-card:hover { box-shadow: 0 0 0 4px rgb(255 212 59 / .24), 0 0 24px rgb(255 184 0 / .45), 0 14px 30px rgb(255 138 61 / .22); }
+  .opp-card.saved-card:hover { box-shadow: 0 0 16px rgb(255 184 0 / .24), 0 10px 24px rgb(255 138 61 / .12); }
 }
-.opp-card.saved-card:focus-within { box-shadow: 0 0 0 4px #ffb800, 0 0 18px rgb(255 184 0 / .35); }
+.opp-card.saved-card:focus-within { box-shadow: 0 0 0 3px #ffb800, 0 0 12px rgb(255 184 0 / .16); }
 @media (forced-colors: active) { .opp-card.saved-card { border-color: CanvasText; } }
