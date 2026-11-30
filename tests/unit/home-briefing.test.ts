@@ -38,7 +38,7 @@ describe("Matches home briefing", () => {
     render(createElement(ClosingSoon, { fromSaved: true, items: [{ opportunityId: "a", title: "Data Trainee", detail: "Example · closes 26 Nov", daysLeft: 4 }] }));
 
     expect(screen.getByRole("heading", { name: "Closing soon" })).toBeTruthy();
-    expect(screen.getByText("From your saved list")).toBeTruthy();
+    expect(screen.queryByText("From your saved list")).toBeNull();
     expect(screen.getByRole("link", { name: "Data Trainee" }).getAttribute("href")).toBe("/opportunity/a");
     expect(screen.queryByRole("button")).toBeNull();
   });

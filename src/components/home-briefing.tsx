@@ -43,10 +43,7 @@ export function TodayCard({ dateLine, salutation, firstName, ready }: { dateLine
 export function ClosingSoon({ items, fromSaved }: { items: ClosingItem[]; fromSaved: boolean }): React.JSX.Element | null {
   if (!items.length) return null;
   return <section className="briefing-panel rise rise-2" aria-labelledby="closing-soon-title">
-    <div className="flex items-start justify-between gap-2">
-      <h2 id="closing-soon-title" className="section-label">{fromSaved ? "Closing soon" : "Closing soon in your matches"}</h2>
-      {fromSaved && <span className="text-xs font-semibold text-navy">From your saved list</span>}
-    </div>
+    <h2 id="closing-soon-title" className="section-label">{fromSaved ? "Closing soon" : "Closing soon in your matches"}</h2>
     <ul className="flex flex-col gap-3.5">
       {items.map((item) => <li key={item.opportunityId} className="relative flex items-center gap-3">
         <span className={`days-badge ${item.daysLeft <= 5 ? "days-badge-urgent" : ""}`}>
