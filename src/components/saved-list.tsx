@@ -26,7 +26,6 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  const applied = items.filter((item) => item.status === "applied").length;
   const needle = query.trim().toLowerCase();
   const visible = items.filter((item) => (!appliedOnly || item.status === "applied")
     && (!needle || `${item.title} ${item.organization} ${item.category}`.toLowerCase().includes(needle)));
@@ -49,8 +48,8 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
 
   return <>
     <div role="group" aria-label="Filter saved opportunities" className="chip-row">
-      <button type="button" className="chip" aria-pressed={!appliedOnly} onClick={() => setAppliedOnly(false)}>All {items.length}</button>
-      <button type="button" className="chip" aria-pressed={appliedOnly} onClick={() => setAppliedOnly(true)}>Applied {applied}</button>
+      <button type="button" className="chip" aria-pressed={!appliedOnly} onClick={() => setAppliedOnly(false)}>All</button>
+      <button type="button" className="chip" aria-pressed={appliedOnly} onClick={() => setAppliedOnly(true)}>Applied</button>
     </div>
 
     <label className="search-pill !max-w-[26.25rem]">
