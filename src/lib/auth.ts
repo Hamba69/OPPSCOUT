@@ -74,9 +74,11 @@ export async function requirePageAuth(roles: AppRole[] = ["user"]): Promise<Auth
   return context;
 }
 
-export function homePathForRole(role: AppRole): string {
-  // People who held publisher access land in the publisher area, where they manage their postings.
-  return role === "organization" ? "/dashboard" : "/feed";
+export { AREA_COOKIE } from "@/lib/auth-area";
+
+export function homePathForRole(role: AppRole, area?: string | null): string {
+  // Organisation accounts, and anyone who was last using the publisher side, land on their postings.
+  return role === "organization" || area === "publisher" ? "/dashboard" : "/feed";
 }
 
 /** Returns the signed-in user's context, or null for visitors. Never throws for signed-out visitors. */

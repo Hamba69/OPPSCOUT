@@ -17,7 +17,8 @@ function MailIcon(): React.JSX.Element { return <Icon name="mail" size={20} />; 
 function LockIcon(): React.JSX.Element { return <Icon name="lock" size={20} />; }
 
 /** `reason` explains why the person was asked to log in or sign up (e.g. they tapped "Jobs" on the home page). */
-export function AuthForm({ nextPath, initialMode = "signin", reason = null }: { nextPath: string; initialMode?: "signin" | "signup"; reason?: string | null }): React.JSX.Element {
+/** `nextPath` is where signing in leads; `signupPath` is where a new account leads (the profile, unless a page asked for one). */
+export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signin", reason = null }: { nextPath: string; signupPath?: string; initialMode?: "signin" | "signup"; reason?: string | null }): React.JSX.Element {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [message, setMessage] = useState("");
@@ -88,7 +89,7 @@ export function AuthForm({ nextPath, initialMode = "signin", reason = null }: { 
       setMessage(passwordError);
       return;
     }
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(signupPath)}`;
     const { data: result, error } = await supabase.auth.signUp({
       email,
       password,
@@ -109,7 +110,7 @@ export function AuthForm({ nextPath, initialMode = "signin", reason = null }: { 
       return;
     }
     if (result.session) {
-      router.push(nextPath);
+      router.push(signupPath);
       router.refresh();
     } else {
       setConfirmationPending(true);
@@ -126,7 +127,7 @@ export function AuthForm({ nextPath, initialMode = "signin", reason = null }: { 
         type: "signup",
         email: emailInput.current.value.trim(),
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(signupPath)}`,
         },
       });
       setMessage(error ? error.message : "Confirmation email resent. Check your inbox and spam folder.");

@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getOptionalAuth, homePathForRole } from "@/lib/auth";
+import { AREA_COOKIE, getOptionalAuth, homePathForRole } from "@/lib/auth";
 
 import { AdminPortalTrigger } from "@/components/admin-portal-trigger";
 import { LandingExperience } from "@/components/landing-experience";
 
 export const dynamic = "force-dynamic";
 
-const SIGNUP = "/login?mode=signup&next=%2Fprofile";
+const SIGNUP = "/login?mode=signup";
 
 /** Thin line icons for the "Why OppScout" grid, drawn in the brand's deep amber. */
 const featureIcons = {
@@ -38,7 +39,7 @@ const promises = [
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ unlock?: string }> }): Promise<React.JSX.Element> {
   const unlock = (await searchParams).unlock === "1";
   const auth = await getOptionalAuth();
-  if (auth && !unlock) redirect(homePathForRole(auth.role));
+  if (auth && !unlock) redirect(homePathForRole(auth.role, (await cookies()).get(AREA_COOKIE)?.value));
   return (
     <main className="mx-auto flex w-full max-w-[74rem] flex-col px-4 pb-10 sm:px-6">
       <section className="landing-hero-centred">

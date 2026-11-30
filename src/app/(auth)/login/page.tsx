@@ -13,7 +13,11 @@ interface LoginPageProps { searchParams: Promise<{ next?: string; error?: string
 export default async function LoginPage({ searchParams }: LoginPageProps): Promise<React.JSX.Element> {
   const { next: requested, error, mode } = await searchParams;
   const auth = await getOptionalAuth();
-  const nextPath = requested?.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : "/feed";
+  const safeRequested = requested?.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
+  // Signing in goes back to the page that asked for it, or else to "/", which sends seekers home and
+  // publishers to their postings. Signing up goes to the profile to fill in.
+  const nextPath = safeRequested ?? "/";
+  const signupPath = safeRequested ?? "/profile";
   if (auth) redirect(nextPath);
 
   return (
@@ -30,7 +34,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps): Promi
         )}
 
         <div className="flex flex-1 flex-col justify-center">
-          <AuthForm nextPath={nextPath} initialMode={mode === "signup" ? "signup" : "signin"} reason={loginReason(nextPath, Boolean(requested))} />
+          <AuthForm nextPath={nextPath} signupPath={signupPath} initialMode={mode === "signup" ? "signup" : "signin"} reason={loginReason(nextPath, Boolean(requested))} />
         </div>
       </div>
     </main>

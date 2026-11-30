@@ -552,6 +552,8 @@ h1.hero-title, .greeting h1, .briefing-greeting { hyphens: manual; -webkit-hyphe
 .score-block.score-badge::before { content: ""; width: 1.125rem; height: 1.125rem; flex-shrink: 0; border-radius: 9999px; background: var(--orb); box-shadow: 0 2px 8px rgb(255 170 0 / .45); }
 .status-pill { display: inline-flex; align-items: center; gap: .375rem; border-radius: 9999px; padding: .3125rem .625rem; font-size: .75rem; font-weight: 800; text-transform: capitalize; background: var(--primary-soft); color: #6b4e00; }
 .status-pill.is-applied { background: #e3f3ef; color: #145347; }
+/* Saved > the "Apply" tick before it is ticked: plain, no colour. */
+.status-pill.is-unticked { background: #fff; border: 1px solid rgb(30 41 59 / .14); color: var(--slate); }
 
 /* ---------- Landing page (Finpay-style layout in OppScout colours) ---------- */
 .landing-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 3.5rem; padding: 2rem 0 1rem; }
