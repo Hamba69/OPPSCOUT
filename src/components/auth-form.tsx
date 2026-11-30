@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { LEGAL } from "@/config/legal";
+import { homeSideForSignup } from "@/lib/auth-area";
 import { dateOfBirthProblem } from "@/lib/date-of-birth";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, validateSignupPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
@@ -101,6 +102,8 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
         termsAcceptedAt: new Date().toISOString(),
         adultConfirmedAt: new Date().toISOString(),
         consentToStorageOutsideUganda: true,
+        // The side this account is set up as; every sign-in opens it.
+        homeSide: homeSideForSignup(signupPath),
       },
       },
     });

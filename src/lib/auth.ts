@@ -74,11 +74,17 @@ export async function requirePageAuth(roles: AppRole[] = ["user"]): Promise<Auth
   return context;
 }
 
-export { AREA_COOKIE } from "@/lib/auth-area";
-
-export function homePathForRole(role: AppRole, area?: string | null): string {
-  // Organisation accounts, and anyone who was last using the publisher side, land on their postings.
-  return role === "organization" || area === "publisher" ? "/dashboard" : "/feed";
+/**
+ * Where signing in lands: the account's home side (see auth-area.ts). Accounts made before the home side was
+ * saved fall back to their role: organisation accounts land on their postings, everyone else on Home.
+ */
+export async function getPageHomePath(): Promise<string> {
+  const { user } = await getPageUser();
+  const side = user?.user_metadata?.homeSide;
+  if (side === "publisher") return "/dashboard";
+  if (side === "seeker") return "/feed";
+  const context = (await getPageContext()).context;
+  return context?.role === "organization" ? "/dashboard" : "/feed";
 }
 
 /** Returns the signed-in user's context, or null for visitors. Never throws for signed-out visitors. */

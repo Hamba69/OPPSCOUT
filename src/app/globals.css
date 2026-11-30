@@ -766,17 +766,37 @@ h1.landing-title-centred { text-align: center !important; }
 .tone-publisher .page-title-row h1 { color: #fff; }
 .tone-publisher .page-title-row p { color: #c9d5e6; }
 
-/* Saved: solid white cards with a light outline in the orb's colours (pale yellow to soft amber to peach)
-   and a faint warm glow around the outside. */
-.opp-card.saved-card {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(135deg, #fff0a0 0%, #ffd66b 55%, #ffbe94 100%) border-box;
-  box-shadow: 0 0 12px rgb(255 184 0 / .16), 0 6px 18px rgb(255 138 61 / .08);
-}
-@media (hover: hover) {
-  .opp-card.saved-card:hover { box-shadow: 0 0 16px rgb(255 184 0 / .24), 0 10px 24px rgb(255 138 61 / .12); }
-}
-.opp-card.saved-card:focus-within { box-shadow: 0 0 0 3px #ffb800, 0 0 12px rgb(255 184 0 / .16); }
-@media (forced-colors: active) { .opp-card.saved-card { border-color: CanvasText; } }
+/* ---------- Seeker app: calm, with more yellow ----------
+   White cards and navy text on a faint warm tint. Yellow marks the brand (orb, greeting, main button) and anything
+   selected, saved or under the pointer. Scoped to .tone-seeker, so the landing page and publisher area are unchanged. */
+body:has(.tone-seeker)::before { background: #fffcf3; }
+.tone-seeker .app-frame-inner { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tone-seeker :is(.surface, .card, .opp-card, .briefing-panel, .tile, .glass-card) { background: #fff; border: 1px solid #ebe9e4; box-shadow: 0 4px 14px rgb(30 41 59 / .05); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tone-seeker .glass-inset { background: #fffdf7; border-color: #f1ece0; box-shadow: none; }
+.tone-seeker .button-secondary { background: #fff; border-color: #e4e2dc; box-shadow: none; }
+.tone-seeker .button-secondary:hover { background: #fffaf0; }
+/* The greeting is the one sunny card. */
+.tone-seeker .briefing-card { background: linear-gradient(160deg, #fff3c4 0%, #fff9e6 55%, #fff 100%); border: 1px solid #fbe7a1; box-shadow: 0 10px 26px rgb(230 170 0 / .12); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Section labels: navy-grey with a small orb dot. */
+.tone-seeker .section-label { color: #3f4d62; }
+.tone-seeker .section-label::after { display: none; }
+.tone-seeker .section-label::before { content: ""; display: inline-block; width: .5625rem; height: .5625rem; margin-right: .5rem; vertical-align: .0625rem; border-radius: 9999px; background: var(--orb); }
+/* Organisation tiles in butter with amber letters. */
+.tone-seeker .org-mark { background: #fff6d6; border-color: #fbe7a1; color: #8a6400; }
+/* Pills, search and icon buttons stay white; the selected or saved one gets a yellow highlight. */
+.tone-seeker .chip { background: #fff; border: 1px solid #e4e2dc; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tone-seeker .chip:hover { background: #fffaf0; }
+.tone-seeker .chip[aria-pressed="true"], .tone-seeker .chip[aria-current="page"], .tone-seeker .chip:has(input:checked) { background: #fff; border-color: #ffd43b; color: #1e293b; font-weight: 700; box-shadow: 0 0 0 1px #ffd43b, 0 0 0 5px rgb(255 212 59 / .28); }
+.tone-seeker .search-pill { background: #fff; border: 1px solid #e4e2dc; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tone-seeker .search-pill:focus-within { border-color: #ffd43b; box-shadow: 0 0 0 4px rgb(255 212 59 / .28); }
+.tone-seeker .icon-button { background: #fff; border-color: #e4e2dc; box-shadow: none; }
+.tone-seeker .icon-button:hover { background: #fffaf0; }
+.tone-seeker .icon-button[aria-pressed="true"] { background: #fff; border-color: #ffd43b; box-shadow: 0 0 0 1px #ffd43b, 0 0 0 5px rgb(255 212 59 / .28); }
+/* Every opportunity card lights up with the same yellow highlight on hover or keyboard focus. */
+.tone-seeker .opp-card { transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out; }
+.tone-seeker .opp-card:hover, .tone-seeker .opp-card:focus-within { border-color: #ffd43b; box-shadow: 0 0 0 1px #ffd43b, 0 0 0 5px rgb(255 212 59 / .28), 0 12px 26px rgb(255 170 0 / .14); }
+/* Menu: the current page is white with a yellow highlight, like a selected pill. */
+.tone-seeker .side-link[aria-current="page"] { background: #fff; box-shadow: 0 0 0 1px #ffd43b, 0 0 0 4px rgb(255 212 59 / .22); }
+.tone-seeker .seeker-sidebar-drawer { background: #fffcf3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(.tone-seeker) .seeker-mobile-nav > button { background: #fff; border: 1px solid #e4e2dc; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (forced-colors: active) { .tone-seeker .opp-card:hover, .tone-seeker .opp-card:focus-within, .tone-seeker .chip[aria-pressed="true"] { outline: 2px solid Highlight; } }

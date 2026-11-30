@@ -60,7 +60,7 @@ export function ScoreFirstCard(props: ScoreFirstCardProps): React.JSX.Element {
       <span className="org-mark" aria-hidden="true">{organizationInitials(props.organization)}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8A6400]">{props.categoryLabel}{props.isNew ? <> · <span className="text-[#2F5A0A]">New</span></> : null}</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#5B6576]">{props.categoryLabel}{props.isNew ? <> · <span className="text-[#2F5A0A]">New</span></> : null}</span>
           <SaveButton opportunityId={props.opportunityId} />
         </div>
         <h2 className="clamp-2 -mt-1 text-base font-bold leading-snug text-ink">

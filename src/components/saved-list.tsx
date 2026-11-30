@@ -66,9 +66,9 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
         ? <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((item) => {
               const isApplied = item.status === "applied";
-              return <article key={item.id} className="opp-card saved-card">
+              return <article key={item.id} className="opp-card">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8A6400]">{item.category}</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#5B6576]">{item.category}</span>
                   <label className={`status-pill relative z-10 cursor-pointer select-none ${isApplied ? "is-applied" : "is-unticked"} has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber/40`}>
                     <input type="checkbox" className="sr-only" checked={isApplied} disabled={busy === item.id} onChange={() => void toggleApplied(item)} aria-label={`Applied to ${item.title}`} />
                     <span aria-hidden="true" className={`flex size-3.5 items-center justify-center rounded-[4px] border-[1.5px] ${isApplied ? "border-[#145347] bg-[#145347] text-white" : "border-ink/35 bg-white"}`}>{isApplied ? <Icon name="check" size={11} strokeWidth={3} /> : null}</span>

@@ -52,8 +52,8 @@ export function AppSidebar({ id, label, home, badge, groups, signOut = true, pho
 }
 
 /** Glass container with a sidebar on the left and the page on the right. */
-export function AppFrame({ sidebar, children, tone }: { sidebar: React.ReactNode; children: React.ReactNode; tone?: "publisher" }): React.JSX.Element {
-  return <div className={`app-frame ${tone === "publisher" ? "tone-publisher" : ""}`}>
+export function AppFrame({ sidebar, children, tone }: { sidebar: React.ReactNode; children: React.ReactNode; tone?: "publisher" | "seeker" }): React.JSX.Element {
+  return <div className={`app-frame ${tone ? `tone-${tone}` : ""}`}>
     <div className="app-frame-inner">
       {sidebar}
       <div className="app-frame-main">{children}</div>
@@ -79,7 +79,7 @@ const seekerGroups: SideGroup[] = [
  * The signed-in menu: a sidebar on wide screens and a "Menu" drawer on phones. The seeker app and the
  * publisher area both use it, each with their own links, so they look and work the same.
  */
-export function DrawerFrame({ id, label, home, groups, children, tone, badge }: { id: string; label: string; home: string; groups: SideGroup[]; children: React.ReactNode; tone?: "publisher"; badge?: { text: string; dark?: boolean } }): React.JSX.Element {
+export function DrawerFrame({ id, label, home, groups, children, tone, badge }: { id: string; label: string; home: string; groups: SideGroup[]; children: React.ReactNode; tone?: "publisher" | "seeker"; badge?: { text: string; dark?: boolean } }): React.JSX.Element {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -138,5 +138,5 @@ export function SeekerFrame({ children }: { children: React.ReactNode }): React.
   const pathname = usePathname();
   const seeker = SEEKER_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   if (!seeker) return <>{children}</>;
-  return <DrawerFrame id="seeker-sidebar" label="Main navigation" home="/feed" groups={seekerGroups}>{children}</DrawerFrame>;
+  return <DrawerFrame id="seeker-sidebar" label="Main navigation" home="/feed" groups={seekerGroups} tone="seeker">{children}</DrawerFrame>;
 }
