@@ -766,18 +766,17 @@ h1.landing-title-centred { text-align: center !important; }
 .tone-publisher .page-title-row h1 { color: #fff; }
 .tone-publisher .page-title-row p { color: #c9d5e6; }
 
-/* Saved: each card is outlined in the orb's colours (pale cream, yellow, amber, soft orange) with a matching glow,
-   and a light cream-to-yellow wash at the top, so the shortlist feels alive. */
+/* Saved: the inside stays plain white; the orb's colours sit only outside the card, as a thin yellow-to-orange
+   outline and a soft warm glow. Lively, not loud. */
 .opp-card.saved-card {
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   background:
-    linear-gradient(180deg, rgb(255 251 224 / .95) 0%, rgb(255 241 168 / .45) 30%, rgb(255 255 255 / .86) 55%, rgb(255 255 255 / .86) 100%) padding-box,
+    linear-gradient(rgb(255 255 255 / .86), rgb(255 255 255 / .86)) padding-box,
     linear-gradient(135deg, #ffe14d 0%, #ffb800 55%, #ff8a3d 100%) border-box;
-  box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 0 0 4px rgb(255 184 0 / .12), 0 10px 26px rgb(255 138 61 / .16);
+  box-shadow: 0 6px 20px rgb(255 170 0 / .14), 0 2px 6px rgb(255 138 61 / .08);
 }
-.opp-card.saved-card .opp-card-foot { border-top-color: rgb(255 184 0 / .35); }
 @media (hover: hover) {
-  .opp-card.saved-card:hover { box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 0 0 5px rgb(255 184 0 / .2), 0 16px 34px rgb(255 138 61 / .24); }
+  .opp-card.saved-card:hover { box-shadow: 0 12px 28px rgb(255 170 0 / .2), 0 3px 8px rgb(255 138 61 / .1); }
 }
-.opp-card.saved-card:focus-within { box-shadow: 0 0 0 3px #ffb800, 0 10px 26px rgb(255 138 61 / .16); }
+.opp-card.saved-card:focus-within { box-shadow: 0 0 0 3px #ffb800, 0 6px 20px rgb(255 170 0 / .14); }
 @media (forced-colors: active) { .opp-card.saved-card { border-color: CanvasText; } }
