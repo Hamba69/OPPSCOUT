@@ -8,16 +8,18 @@ export const metadata: Metadata = { title: "Log in" };
 
 export const dynamic = "force-dynamic";
 
-interface LoginPageProps { searchParams: Promise<{ next?: string; error?: string; mode?: string }> }
+interface LoginPageProps { searchParams: Promise<{ next?: string; error?: string; mode?: string; side?: string }> }
 
 export default async function LoginPage({ searchParams }: LoginPageProps): Promise<React.JSX.Element> {
-  const { next: requested, error, mode } = await searchParams;
+  const { next: requested, error, mode, side: rawSide } = await searchParams;
   const auth = await getOptionalAuth();
   const safeRequested = requested?.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
-  // Signing in goes back to the page that asked for it, or else to "/", which sends seekers home and
-  // publishers to their postings. Signing up goes to the profile to fill in.
-  const nextPath = safeRequested ?? "/";
-  const signupPath = safeRequested ?? "/profile";
+  // Which button brought them here decides where they go: "Get started" (side=seeker) always opens the seeker
+  // app, "Post an opportunity" (side=publisher) always opens the publisher area. With neither, signing in opens
+  // the account's home side (via "/") and signing up goes to the profile to fill in.
+  const side = rawSide === "seeker" || rawSide === "publisher" ? rawSide : null;
+  const nextPath = safeRequested ?? (side === "seeker" ? "/feed" : side === "publisher" ? "/dashboard" : "/");
+  const signupPath = safeRequested ?? (side === "publisher" ? "/dashboard/new" : "/profile");
   if (auth) redirect(nextPath);
 
   return (

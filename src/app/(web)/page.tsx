@@ -8,7 +8,7 @@ import { LandingExperience } from "@/components/landing-experience";
 
 export const dynamic = "force-dynamic";
 
-const SIGNUP = "/login?mode=signup";
+const SIGNUP = "/login?mode=signup&side=seeker";
 
 /** Thin line icons for the "Why OppScout" grid, drawn in the brand's deep amber. */
 const featureIcons = {
@@ -83,7 +83,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <p className="section-label section-label-dark">For publishers</p>
           <h2 id="publishers-title" className="landing-heading !text-white">Have an opportunity <strong>to share?</strong></h2>
           <p className="text-[15px] leading-relaxed text-slate-300">Reach qualified candidates across Uganda. Every listing is reviewed before seekers see it.</p>
-          <Link href="/login?mode=signup&next=%2Fdashboard%2Fnew" className="button mt-1.5 self-start">Post an opportunity</Link>
+          <Link href="/login?mode=signup&side=publisher&next=%2Fdashboard%2Fnew" className="button mt-1.5 self-start">Post an opportunity</Link>
         </div>
         <ul className="relative grid flex-1 basis-[22rem] gap-3.5">
           {promises.map(([title, text]) => <li key={title} className="rounded-[1.25rem] border border-white/10 bg-white/[.06] px-5 py-4">
