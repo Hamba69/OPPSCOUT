@@ -44,6 +44,17 @@ const ATS_HOSTS = [
   "greenhouse.io", "lever.co", "workable.com", "ashbyhq.com", "smartrecruiters.com", "myworkdayjobs.com", "icims.com",
   "bamboohr.com", "recruitee.com", "breezy.hr", "teamtailor.com", "pinpointhq.com", "jobvite.com", "taleo.net",
 ];
+/**
+ * Employer job boards on hiring systems whose web address does not carry the employer's name (Oracle Cloud
+ * tenants such as eoin.fa.em3.oraclecloud.com). Each entry was checked by hand: the board is branded as that
+ * employer and its own careers page links to it. A board counts only for the official domain it belongs to.
+ */
+export const KNOWN_EMPLOYER_BOARDS: Record<string, string> = {
+  "eoin.fa.em3.oraclecloud.com": "kcbgroup.com", // KCB Group Careers (KCB Bank Uganda)
+  "erey.fa.em3.oraclecloud.com": "airtel.africa", // Airtel Africa Careers (Airtel Uganda)
+  "fa-emqf-saasfaprod1.fa.ocs.oraclecloud.com": "ecobank.com", // Ecobank careers
+  "hcri.fa.em2.oraclecloud.com": "savethechildren.net", // Save the Children careers
+};
 const GENERIC_NAME_WORDS = new Set(["the", "and", "for", "foundation", "international", "organisation", "organization", "africa", "african", "uganda", "united", "global", "fund", "trust", "programme", "program", "commission", "secretariat", "centre", "center", "institute", "university"]);
 
 const compact = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -102,6 +113,9 @@ export function classifySource(url: string, declaredOfficialDomain?: string | nu
   const declaredIsUsable = declared !== null && !matchesAny(declared, SOCIAL_HOSTS) && !matchesAny(declared, AGGREGATOR_HOSTS);
   if (declaredIsUsable && hostMatches(host, declared)) {
     return { tier: "A", host, basis: hasOfficialSuffix(host) ? "known-official-suffix" : "declared-official-domain", homepageOnly, reason: "Host matches the organisation's official domain." };
+  }
+  if (declaredIsUsable && KNOWN_EMPLOYER_BOARDS[host] !== undefined && hostMatches(KNOWN_EMPLOYER_BOARDS[host]!, declared)) {
+    return { tier: "A", host, basis: "employer-ats-board", homepageOnly, reason: "Employer's own board on a hiring system (checked by hand)." };
   }
   if (matchesAny(host, ATS_HOSTS) && organizationName && urlNamesOrganization(url, organizationName)) {
     return { tier: "A", host, basis: "employer-ats-board", homepageOnly, reason: "Employer's own board on a hiring system." };
