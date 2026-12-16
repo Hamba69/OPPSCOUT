@@ -1,0 +1,42 @@
+name: Notifications
+# Sends match alerts, deadline reminders (7 days, 3 days and 24 hours before) and daily/weekly digests through each
+# person's chosen channels: push to their phone, email and SMS. The scheduler caps daily alerts and skips anything
+# already sent, so running it often is safe. Every 3 hours, at minute 35 (East Africa Time is UTC+3).
+on:
+  schedule:
+    - cron: "35 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: notifications
+  cancel-in-progress: false
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run worker:notifications
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPPSCOUT_APP_URL: ${{ vars.OPPSCOUT_APP_URL || 'https://oppscout-delta.vercel.app' }}
+          OPPSCOUT_MATCH_ENGINE: ${{ vars.OPPSCOUT_MATCH_ENGINE }}
+          NOTIFICATION_DAILY_CAP: ${{ vars.NOTIFICATION_DAILY_CAP || '3' }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OPPSCOUT_EMAIL_FROM: ${{ secrets.OPPSCOUT_EMAIL_FROM }}
+          AFRICASTALKING_USERNAME: ${{ secrets.AFRICASTALKING_USERNAME }}
+          AFRICASTALKING_API_KEY: ${{ secrets.AFRICASTALKING_API_KEY }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}

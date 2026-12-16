@@ -6,7 +6,8 @@ import { RecordingNotificationChannel } from "@/services/notifications/recording
 import { ResendEmailChannel } from "@/services/notifications/email/resend-email-channel";
 import { AfricasTalkingSmsChannel } from "@/services/notifications/sms/africas-talking-sms-channel";
 import { runNotificationScheduler } from "@/services/notifications/scheduler";
-import { InAppNotificationChannel } from "@/services/notifications/in-app-channel";
+import { WebPushChannel } from "@/services/notifications/web-push-channel";
+import { appUrl } from "@/config/app";
 import { MemoryUssdInbox, RedisUssdInbox, UssdNotificationChannel } from "@/services/notifications/ussd/ussd-notification-channel";
 
 export async function POST(request: Request): Promise<Response> {
@@ -18,7 +19,7 @@ export async function POST(request: Request): Promise<Response> {
     const channel = new RecordingNotificationChannel();
     const channels = isMemoryDataMode()
       ? { app: channel, email: channel, sms: channel, ussd: new UssdNotificationChannel(new MemoryUssdInbox()) }
-      : { app: new InAppNotificationChannel(), email: new ResendEmailChannel(resolveEmail), sms: new AfricasTalkingSmsChannel(resolvePhone), ussd: new UssdNotificationChannel(new RedisUssdInbox()) };
+      : { app: new WebPushChannel(repository, undefined, undefined, appUrl()), email: new ResendEmailChannel(resolveEmail), sms: new AfricasTalkingSmsChannel(resolvePhone), ussd: new UssdNotificationChannel(new RedisUssdInbox()) };
     const userId = new URL(request.url).searchParams.get("userId");
     if (!userId) throw new AppError("Choose a user to run notifications.", 400, "USER_REQUIRED");
     return success(await runNotificationScheduler(repository, channels, userId));

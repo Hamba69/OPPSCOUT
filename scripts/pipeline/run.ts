@@ -5,7 +5,7 @@
  *
  *   npm run seed:run [-- <candidates.json|folder>] [--apply] [--offline] [--out dir]
  *        [--allow-aggregators-for-review] [--include-evidence-held-for-review]
- *        [--min-lead-days 14] [--min-matches 3] [--require-coverage] [--now ISO]
+ *        [--min-lead-days N (default: 7 for jobs, 14 for the rest)] [--min-matches 3] [--require-coverage] [--now ISO]
  *   Without an input path, all JSON files in imports/seeding-runs/inbox are processed.
  */
 import { randomUUID } from "node:crypto";
@@ -46,7 +46,8 @@ async function main(): Promise<void> {
   const result = runSeedingPipeline(raw, {
     now,
     existing: catalogue.existing,
-    minLeadDays: numberFlag(flags, "min-lead-days", 14),
+    // Unset: jobs, internships and consultancies need 7 days, everything else 14 (RESEARCH_GUIDE section 3).
+    minLeadDays: flags.has("min-lead-days") ? numberFlag(flags, "min-lead-days", 14) : undefined,
     allowAggregatorLinksForReview: flags.has("allow-aggregators-for-review"),
     includeEvidenceHoldsForReview: flags.has("include-evidence-held-for-review"),
   });

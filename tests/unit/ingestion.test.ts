@@ -50,14 +50,15 @@ describe("ingestion quality", () => {
     expect((await repository.listOpportunities({ organizationId: DEMO_ORG_ID })).filter((item) => item.id === first.id)).toHaveLength(1);
   });
 
-  it("removes deadline-passed listings from active feeds and review", async () => {
+  it("deletes deadline-passed listings from the database", async () => {
     const repository = new MemoryRepository();
     const opportunities = await repository.listOpportunities();
+    const expiredIds = opportunities.filter((item) => item.deadline).map((item) => item.id);
     const afterLatestDeadline = new Date(Math.max(...opportunities.map((item) => item.deadline?.getTime() ?? Number.NEGATIVE_INFINITY)) + 1);
     const result = await refreshOpportunityLifecycle(repository, afterLatestDeadline);
     expect(result.expired).toBeGreaterThan(0);
-    expect(result.removed).toBeGreaterThan(0);
-    expect((await repository.listOpportunities()).every((item) => item.status === "removed")).toBe(true);
+    expect(result.deleted).toBe(expiredIds.length);
+    for (const id of expiredIds) expect(await repository.getOpportunity(id)).toBeFalsy();
     expect(await repository.listOpportunities({ statuses: ["open", "closing_soon"] })).toHaveLength(0);
     expect(await repository.listReviewQueue()).toHaveLength(0);
   });
@@ -77,5 +78,16 @@ describe("ingestion quality", () => {
     expect(first.removed).toBeGreaterThan(0);
     expect(second.changed).toBe(0);
     expect((await repository.getOpportunity(opportunity.id))?.status).toBe("removed");
+  });
+
+  it("also deletes expired listings that an earlier sweep only hid", async () => {
+    const repository = new MemoryRepository();
+    const opportunity = (await repository.listOpportunities())[0];
+    await repository.updateOpportunity(opportunity.id, { status: "removed", deadline: new Date(Date.now() - 86_400_000) });
+
+    const result = await refreshOpportunityLifecycle(repository);
+
+    expect(result.deleted).toBeGreaterThanOrEqual(1);
+    expect(await repository.getOpportunity(opportunity.id)).toBeFalsy();
   });
 });

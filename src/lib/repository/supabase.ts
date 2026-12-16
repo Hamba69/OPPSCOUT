@@ -23,6 +23,8 @@ import type {
   Repository,
   StoredMatchResult,
   StoredNotification,
+  StoredPushSubscription,
+  PushSubscriptionInput,
 } from "@/lib/repository/types";
 
 type DbRow = Record<string, unknown>;
@@ -78,6 +80,14 @@ function savedFromRow(row: DbRow): SavedOpportunity {
     createdAt: asDate(row.createdAt)!,
     updatedAt: asDate(row.updatedAt)!,
   } as SavedOpportunity;
+}
+
+function pushSubscriptionFromRow(row: DbRow): StoredPushSubscription {
+  return {
+    ...row,
+    createdAt: asDate(row.createdAt)!,
+    lastUsedAt: asDate(row.lastUsedAt),
+  } as StoredPushSubscription;
 }
 
 function notificationFromRow(row: DbRow): StoredNotification {
@@ -420,6 +430,31 @@ export class SupabaseRepository extends AdminDataRepository implements Repositor
       deliveredAt: status === "delivered" ? new Date().toISOString() : undefined,
     }).eq("id", id).select("*").maybeSingle();
     return notificationFromRow(checked(data, error, "Notification"));
+  }
+
+  public async savePushSubscription(input: PushSubscriptionInput): Promise<StoredPushSubscription> {
+    const { data, error } = await this.client.from("PushSubscription")
+      .upsert(input, { onConflict: "endpoint", ignoreDuplicates: false })
+      .select("*")
+      .single();
+    return pushSubscriptionFromRow(checked(data, error, "Could not save push subscription"));
+  }
+
+  public async listPushSubscriptions(userId: string): Promise<StoredPushSubscription[]> {
+    const { data, error } = await this.client.from("PushSubscription").select("*").eq("userId", userId);
+    return checked(data, error, "Could not list push subscriptions").map(pushSubscriptionFromRow);
+  }
+
+  public async deletePushSubscription(endpoint: string, userId?: string): Promise<void> {
+    let query = this.client.from("PushSubscription").delete().eq("endpoint", endpoint);
+    if (userId) query = query.eq("userId", userId);
+    const { error } = await query;
+    if (error) throw new Error(`Could not remove push subscription: ${error.message}`);
+  }
+
+  public async markPushSubscriptionUsed(id: string): Promise<void> {
+    const { error } = await this.client.from("PushSubscription").update({ lastUsedAt: new Date().toISOString() }).eq("id", id);
+    if (error) throw new Error(`Could not update push subscription: ${error.message}`);
   }
 
   public async listRecentNotifications(userId: string, since: Date): Promise<StoredNotification[]> {

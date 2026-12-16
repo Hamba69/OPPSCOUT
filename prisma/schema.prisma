@@ -145,6 +145,7 @@ model UserProfile {
   matchRuns                MatchRun[]
   matches                  MatchResult[]
   notifications            Notification[]
+  pushSubscriptions        PushSubscription[]
   savedOpportunities       SavedOpportunity[]
   events                   EventLog[]
 
@@ -249,6 +250,21 @@ model Notification {
 
   @@index([userId, sentAt])
   @@index([userId, triggerKey, sentAt])
+}
+
+/// One browser or installed app that agreed to receive push notifications. A person can have several devices.
+model PushSubscription {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  endpoint    String      @unique
+  p256dh      String
+  auth        String
+  userAgent   String?
+  createdAt   DateTime    @default(now())
+  lastUsedAt  DateTime?
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model SavedOpportunity {

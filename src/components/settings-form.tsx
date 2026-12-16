@@ -18,7 +18,7 @@ export function SettingsForm({
   async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const secondary = ["email", "sms"].filter(
+    const secondary = ["web", "email", "sms"].filter(
       (value) => data.get(`secondary-${value}`) === "on" && value !== data.get("preferredChannel"),
     );
     try {
@@ -47,7 +47,7 @@ export function SettingsForm({
         <select name="preferredChannel" defaultValue={["email", "sms", "web"].includes(channel) ? channel : "web"} className="field">
           <option value="email">Email</option>
           <option value="sms">SMS</option>
-          <option value="web">In-app only</option>
+          <option value="web">In the app and on my phone</option>
         </select>
       </label>
 
@@ -56,6 +56,7 @@ export function SettingsForm({
         <div className="mt-1 flex flex-wrap gap-2">
           {(
             [
+              ["web", "App notifications"],
               ["email", "Email"],
               ["sms", "SMS"],
             ] as const

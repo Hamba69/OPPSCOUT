@@ -49,8 +49,7 @@ Sized for one person at about 10 approvals a day. The numbers live in `src/confi
 | `fill` | Weeks 3-4 | 150 live, no seeker group short | about 96 | 80 |
 | `steady` | After that | hold about 150 | about 57 | 110 |
 
-Set the GitHub repository variable `OPPSCOUT_CATALOGUE_PHASE` to the current phase. `npm run seed:check`
-(or the nightly workflow's `catalogue-plan` artifact) shows live counts against these targets and how many of
+Pass the current phase to `npm run seed:check -- --phase <phase>`; it shows live counts against these targets and how many of
 each type to research this week, assuming 60% of what you research gets approved.
 
 ## Weekly focus

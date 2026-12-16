@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AdminHeader, ChipLinks } from "@/components/admin-header";
 import { OrganizationReviewCard } from "@/components/organization-review-card";
 import { PublicationActions } from "@/components/publication-actions";
+import { AdminDeleteOpportunity } from "@/components/admin-delete-opportunity";
 import { ReviewCard } from "@/components/review-card";
 import { requireAdminPortal } from "@/lib/admin-portal";
 import { getRepository } from "@/lib/repository";
@@ -159,7 +160,7 @@ export default async function ReviewQueuePage({searchParams}:{searchParams:Promi
           <td className={td}><span className="cat-pill">{choiceLabel(item.category)}</span></td>
           <td className={td}><StatusPill status={item.verificationStatus === "flagged" ? "flagged" : item.status === "removed" ? "removed" : item.status.replace("_", " ")} /></td>
           <td className={td}>{item.deadline ? day(item.deadline) : "Rolling"}</td>
-          <td className={td}>{canWithdraw(item) ? <PublicationActions id={item.id} title={item.title} mode="withdraw" /> : canReadmit(item) ? <PublicationActions id={item.id} title={item.title} mode="readmit" /> : null}</td>
+          <td className={td}><div className="flex flex-wrap items-start gap-2">{canWithdraw(item) ? <PublicationActions id={item.id} title={item.title} mode="withdraw" /> : canReadmit(item) ? <PublicationActions id={item.id} title={item.title} mode="readmit" /> : null}<AdminDeleteOpportunity id={item.id} title={item.title} /></div></td>
         </tr>)}</tbody>
       </table></div> : <QueueClear title={tab === "verified" ? "No verified listings" : "Nothing flagged"} text={tab === "verified" ? "Approved listings will appear here." : "Listings you reject or withdraw will appear here so you can re-admit them later."} />}
     </section> : tab === "opportunities" ? <section aria-labelledby="review-opportunities" className="surface">
@@ -172,7 +173,7 @@ export default async function ReviewQueuePage({searchParams}:{searchParams:Promi
           <td className={td}><span className="cat-pill">{choiceLabel(item.category)}</span></td>
           <td className={td}><FlagPill flag={flag} /></td>
           <td className={td}>Submitted {day(item.publicationDate)}</td>
-          <td className={td}><Link href={href({ review: item.id })} className="button !min-h-10 !px-5" aria-label={`Review ${item.title}`}>Review</Link></td>
+          <td className={td}><div className="flex flex-wrap items-start gap-2"><Link href={href({ review: item.id })} className="button !min-h-10 !px-5" aria-label={`Review ${item.title}`}>Review</Link><AdminDeleteOpportunity id={item.id} title={item.title} /></div></td>
         </tr>)}</tbody>
       </table></div> : <QueueClear title="Opportunity queue clear" text="Every current listing has a decision. New submissions will appear here for your next review." />}
     </section> : <section aria-labelledby="review-organizations" className="surface">

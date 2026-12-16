@@ -114,7 +114,8 @@ export function readCandidates(path: string): unknown[] {
 }
 
 export function runIdFor(now: Date): string {
-  return `run-${now.toISOString().replace(/[-:]/g, "").slice(0, 13)}`;
+  // Seconds plus a short random suffix: several files run back to back in one minute must each get their own folder.
+  return `run-${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
 export function ensureDir(path: string): void {

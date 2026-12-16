@@ -18,6 +18,7 @@
     "seed:run": "tsx scripts/pipeline/run.ts",
     "seed:publish": "tsx scripts/pipeline/publish.ts",
     "seed:check": "tsx scripts/pipeline/check.ts",
+    "push:keys": "tsx scripts/push/generate-vapid-keys.ts",
     "worker:notifications": "tsx --conditions=react-server scripts/worker/notifications.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "worker:freshness": "tsx --conditions=react-server scripts/worker/freshness.ts",
@@ -41,6 +42,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "0.0.1",
+    "web-push": "^4.0.0",
     "zod": "3.25.76"
   },
   "devDependencies": {

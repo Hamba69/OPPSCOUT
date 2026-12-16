@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Icon } from "@/components/app-shell";
 import { SettingsForm } from "@/components/settings-form";
+import { PushNotificationsToggle } from "@/components/push-notifications-toggle";
 import { AccountDataActions } from "@/components/account-data-actions";
 import { ProfileArea } from "@/components/profile-area";
 import { requirePageAuth } from "@/lib/auth";
@@ -33,6 +34,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
       <section aria-labelledby="notification-settings">
         <h2 id="notification-settings" className="section-title">Notifications</h2>
         <p className="mt-1 text-[13px] text-navy">Choose how and when we notify you about new matches and closing dates.</p>
+        <PushNotificationsToggle />
         <SettingsForm channel={profile?.preferredChannel ?? "email"} secondaryChannels={profile?.secondaryChannels ?? []} frequency={profile?.notificationFrequency ?? "instant"} enabled={profile?.notificationsEnabled ?? true} />
       </section>
       <section className="surface" aria-labelledby="your-data">

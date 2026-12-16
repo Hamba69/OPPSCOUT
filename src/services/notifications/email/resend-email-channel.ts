@@ -16,7 +16,7 @@ export class ResendEmailChannel implements NotificationChannel {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [recipient], subject: "A helpful OppScout reminder", text: payload.message }),
+      body: JSON.stringify({ from, to: [recipient], subject: payload.title ?? "A helpful OppScout reminder", text: payload.message }),
     });
     if (!response.ok) {
       const detail = await response.text();

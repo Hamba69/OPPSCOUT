@@ -8,6 +8,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SeekerFrame } from "@/components/app-shell";
 import { SiteHeader } from "@/components/site-header";
 import { NavigationTracker } from "@/components/back-button";
+import { InstallPrompt } from "@/components/install-prompt";
 
 import "./globals.css";
 
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteHeader />
         <NavigationTracker />
         <SeekerFrame>{children}</SeekerFrame>
+        <InstallPrompt />
         <WebVitals />
         <Analytics />
         <SpeedInsights />

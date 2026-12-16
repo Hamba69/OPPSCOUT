@@ -113,8 +113,7 @@ but it ranks low for everyone and cannot explain why it fits. `npm run seed:run`
 
 ### How many and which kinds: `research-plan.json`
 
-Each night the Catalogue maintenance workflow writes `research-plan.json` (download it from the run's
-artifacts, or run `npm run seed:check` yourself). `candidatesThisWeek` says how many of each type to find
+Run `npm run seed:check` to write `research-plan.json` (the nightly workflow no longer runs it). `candidatesThisWeek` says how many of each type to find
 this week to reach and hold the targets. Fill the type furthest behind first.
 
 ### Coverage: what the catalogue needs most

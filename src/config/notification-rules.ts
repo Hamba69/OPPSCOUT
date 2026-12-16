@@ -5,6 +5,10 @@ export const NOTIFICATION_RULES = {
   deduplicationWindowHours: 48,
   defaultDailyCap: 3,
   digestInactiveDays: 7,
+  /** A newly published listing scoring at least this for someone triggers a "new match" alert (instant alerts only). */
+  newMatchScore: 60,
+  /** How far back "new" reaches when someone has had no new-listings notice yet. */
+  newListingWindowHours: 72,
 } as const;
 
 export function notificationDailyCap(): number {

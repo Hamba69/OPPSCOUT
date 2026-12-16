@@ -46,6 +46,20 @@ export interface StoredMatchResult {
   opportunity?: Opportunity;
 }
 
+/** A device that agreed to receive push notifications (the browser's PushSubscription, flattened). */
+export interface StoredPushSubscription {
+  id: string;
+  userId: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  userAgent: string | null;
+  createdAt: Date;
+  lastUsedAt: Date | null;
+}
+
+export type PushSubscriptionInput = Pick<StoredPushSubscription, "userId" | "endpoint" | "p256dh" | "auth" | "userAgent">;
+
 export interface StoredNotification {
   id: string;
   userId: string;
@@ -150,6 +164,12 @@ export interface Repository extends AdminRepository {
   createNotification(input: Omit<StoredNotification, "id" | "sentAt" | "deliveredAt">): Promise<StoredNotification>;
   updateNotificationStatus(id: string, status: DeliveryStatus): Promise<StoredNotification>;
   listRecentNotifications(userId: string, since: Date): Promise<StoredNotification[]>;
+  /** Saves a device for push. The endpoint is unique: re-subscribing a device moves it to the signed-in person. */
+  savePushSubscription(input: PushSubscriptionInput): Promise<StoredPushSubscription>;
+  listPushSubscriptions(userId: string): Promise<StoredPushSubscription[]>;
+  /** Removes a device. With a userId, only that person's device is removed. */
+  deletePushSubscription(endpoint: string, userId?: string): Promise<void>;
+  markPushSubscriptionUsed(id: string): Promise<void>;
   writeEvent(input: { eventType: EventType; userId: string; opportunityId: string | null; metadata?: Record<string, unknown> }): Promise<EventLog>;
   listEvents(filters?: { eventType?: EventType; since?: Date }): Promise<EventLog[]>;
   listReviewQueue(): Promise<Opportunity[]>;

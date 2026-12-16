@@ -18,6 +18,8 @@ import type {
   Repository,
   StoredMatchResult,
   StoredNotification,
+  StoredPushSubscription,
+  PushSubscriptionInput,
 } from "@/lib/repository/types";
 
 export const DEMO_USER_ID = "11111111-1111-4111-8111-111111111111";
@@ -100,6 +102,7 @@ export class MemoryRepository extends AdminDataRepository implements Repository 
   private readonly matches = new Map<string, StoredMatchResult>();
   private readonly saved = new Map<string, SavedOpportunity>();
   private readonly notifications = new Map<string, StoredNotification>();
+  private readonly pushSubscriptions = new Map<string, StoredPushSubscription>();
   private readonly events = new Map<string, import("@/core/entities/domain").EventLog>();
 
   public async getProfile(userId: string): Promise<UserProfile | null> {
@@ -165,6 +168,7 @@ export class MemoryRepository extends AdminDataRepository implements Repository 
     for (const [id, match] of this.matches) if (match.userId === userId) this.matches.delete(id);
     for (const [id, item] of this.saved) if (item.userId === userId) this.saved.delete(id);
     for (const [id, item] of this.notifications) if (item.userId === userId) this.notifications.delete(id);
+    for (const [endpoint, item] of this.pushSubscriptions) if (item.userId === userId) this.pushSubscriptions.delete(endpoint);
   }
 
   public async listOpportunities(filters: OpportunityFilters = {}): Promise<Opportunity[]> {
@@ -329,6 +333,26 @@ export class MemoryRepository extends AdminDataRepository implements Repository 
     const item = { ...current, status, deliveredAt: status === "delivered" ? new Date() : current.deliveredAt };
     this.notifications.set(id, item);
     return copy(item);
+  }
+
+  public async savePushSubscription(input: PushSubscriptionInput): Promise<StoredPushSubscription> {
+    const current = this.pushSubscriptions.get(input.endpoint);
+    const item: StoredPushSubscription = { id: current?.id ?? randomUUID(), createdAt: current?.createdAt ?? new Date(), lastUsedAt: current?.lastUsedAt ?? null, ...copy(input) };
+    this.pushSubscriptions.set(item.endpoint, item);
+    return copy(item);
+  }
+
+  public async listPushSubscriptions(userId: string): Promise<StoredPushSubscription[]> {
+    return copy([...this.pushSubscriptions.values()].filter((item) => item.userId === userId));
+  }
+
+  public async deletePushSubscription(endpoint: string, userId?: string): Promise<void> {
+    const current = this.pushSubscriptions.get(endpoint);
+    if (current && (!userId || current.userId === userId)) this.pushSubscriptions.delete(endpoint);
+  }
+
+  public async markPushSubscriptionUsed(id: string): Promise<void> {
+    for (const item of this.pushSubscriptions.values()) if (item.id === id) item.lastUsedAt = new Date();
   }
 
   public async listRecentNotifications(userId: string, since: Date): Promise<StoredNotification[]> {

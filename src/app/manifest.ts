@@ -6,14 +6,17 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "OppScout",
     short_name: "OppScout",
     description: "Jobs, scholarships, grants and internships in Uganda, reviewed by our team and matched to you.",
-    start_url: "/",
+    id: "/",
+    start_url: "/feed",
     scope: "/",
     display: "standalone",
+    orientation: "portrait",
+    categories: ["education", "business", "productivity"],
     background_color: "#fffaf0",
     theme_color: "#fffaf0",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/logo.png", sizes: "512x512", type: "image/png" },
+      { src: "/logo.png", sizes: "512x512", type: "image/png", purpose: "any" },
     ],
   };
 }
