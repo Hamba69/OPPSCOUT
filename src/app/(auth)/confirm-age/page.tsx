@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ConfirmAgeForm } from "@/components/confirm-age-form";
 import { getOptionalAuth, getPageUserBirthDate } from "@/lib/auth";
 import { getUserProfile } from "@/lib/profile-store";
+import { localRedirectPath } from "@/lib/local-redirect";
 
 export const metadata: Metadata = { title: "Confirm your age" };
 
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 /** The one-time age check for accounts without a confirmed 18+ date of birth. See isConfirmedAdult. */
 export default async function ConfirmAgePage({ searchParams }: { searchParams: Promise<{ next?: string }> }): Promise<React.JSX.Element> {
   const { next } = await searchParams;
-  const nextPath = next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/feed";
+  const nextPath = localRedirectPath(next) ?? "/feed";
   const auth = await getOptionalAuth();
   if (!auth) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   if (auth.adult) redirect(nextPath);

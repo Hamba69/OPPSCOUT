@@ -7,6 +7,13 @@ const vapid = { subject: "mailto:test@example.com", publicKey: "public", private
 const device = (endpoint: string) => ({ userId: DEMO_USER_ID, endpoint, p256dh: "p256dh-key-0000000000", auth: "auth-secret", userAgent: null });
 
 describe("web push channel", () => {
+  it.each(["https://127.0.0.1/private", "https://[::1]/private", "https://localhost/private", "https://user:pass@push.example/a"])("never sends to an unsafe stored endpoint %s", async (endpoint) => {
+    const repository = new MemoryRepository();
+    await repository.savePushSubscription(device(endpoint));
+    const sender = vi.fn<PushSender>().mockResolvedValue({ statusCode: 201 });
+    await expect(new WebPushChannel(repository, vapid, sender).send({ userId: DEMO_USER_ID, message: "Hello", priority: "normal" })).rejects.toThrow();
+    expect(sender).not.toHaveBeenCalled();
+  });
   it("turns email-style text into a short push that opens the opportunity", () => {
     const message = pushMessage({
       userId: DEMO_USER_ID,

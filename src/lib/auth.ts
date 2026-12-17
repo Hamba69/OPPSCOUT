@@ -5,6 +5,7 @@ import { AppError, ForbiddenError } from "@/core/errors/app-error";
 import { accountBirthDate, isConfirmedAdult } from "@/lib/adult";
 import { findOrganizationIdForDashboardUser } from "@/lib/profile-store";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { requireBrowserMutationOrigin } from "@/lib/request-origin";
 import { createBearerClient, createClient } from "@/lib/supabase/server";
 
 export type AppRole = "user" | "organization" | "admin";
@@ -53,9 +54,9 @@ export async function requireAuth(request: Request, { allowUnconfirmedAge = fals
   catch { throw new AppError("Authentication is not configured.", 503, "AUTH_NOT_CONFIGURED"); }
   const { data, error } = await authClient.auth.getUser(bearer);
   if (error || !data.user) throw new AppError("Authentication is required.", 401, "UNAUTHENTICATED");
+  if (!bearer) requireBrowserMutationOrigin(request);
   const context = await contextFromUser(data.user);
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  await enforceRateLimit(context.role, `${context.userId}:${forwarded ?? "unknown"}`);
+  await enforceRateLimit(context.role, context.userId);
   if (!context.adult && !allowUnconfirmedAge) throw new AppError("OppScout is for adults aged 18 and over. Confirm your date of birth to continue.", 403, "AGE_NOT_CONFIRMED");
   return context;
 }

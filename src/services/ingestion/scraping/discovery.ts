@@ -1,5 +1,6 @@
 import { SCRAPING_RULES, SUPPORTED_SCRAPING_HOSTS } from "@/config/scraping-rules";
 import { AppError } from "@/core/errors/app-error";
+import { readLimitedText } from "@/lib/http-body";
 import type { Repository } from "@/lib/repository/types";
 import type { OpportunityTextExtractor } from "@/services/ai/types";
 import { runShadowDiscovery } from "@/services/ingestion/scraping/pipeline";
@@ -128,11 +129,7 @@ async function fetchPermittedText(
       continue;
     }
     if (!response.ok) throw new AppError(`Source returned ${response.status}.`, 502, "SCRAPE_SOURCE_ERROR");
-    const text = await response.text();
-    if (text.length > maximumBytes) {
-      throw new AppError("The source document exceeds the configured size limit.", 413, "SCRAPE_DOCUMENT_TOO_LARGE");
-    }
-    return text;
+    return readLimitedText(response, maximumBytes, () => new AppError("The source document exceeds the configured size limit.", 413, "SCRAPE_DOCUMENT_TOO_LARGE"));
   }
   throw new AppError("Too many source redirects.", 502, "SCRAPE_REDIRECT_ERROR");
 }
@@ -153,7 +150,7 @@ export async function runPermittedSourceDiscovery(
     headers: { "user-agent": "OppScoutBot/1.0 (+opportunity-discovery)" },
   });
   if (!robotsResponse.ok) throw new AppError("Could not read the source robots.txt; discovery is disabled.", 403, "ROBOTS_UNAVAILABLE");
-  const policy = parseRobotsTxt(await robotsResponse.text());
+  const policy = parseRobotsTxt(await readLimitedText(robotsResponse, 524_288, () => new AppError("The robots document exceeds the configured size limit.", 413, "SCRAPE_DOCUMENT_TOO_LARGE")));
   const seedSitemaps = isSitemapUrl(sourceUrl)
     ? [sourceUrl.toString()]
     : policy.sitemaps;

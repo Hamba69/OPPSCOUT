@@ -4,12 +4,12 @@ import { getRepository } from "@/lib/repository";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { requestIpHash } from "@/lib/privacy-hash";
 import { deferTelemetry } from "@/lib/telemetry";
+import { readLimitedText } from "@/lib/http-body";
 
 const vitalSchema=z.object({route:z.string().refine(value=>ROUTE_TEMPLATES.includes(value)),metric:z.enum(["LCP","INP","CLS","FCP","TTFB"]),value:z.number().finite().min(0).max(300000),rating:z.enum(["good","needs-improvement","poor"]),deviceClass:z.enum(["mobile","tablet","desktop"])}).strict().refine(sample=>sample.metric!=="CLS" || sample.value<=100);
 export async function POST(request: Request): Promise<Response> {
   try {
-    if(Number(request.headers.get("content-length"))>8192) return new Response(null,{status:204});
-    const text=await request.text(); if(text.length>8192) return new Response(null,{status:204});
+    const text=await readLimitedText(request,8192);
     const samples=z.array(vitalSchema).min(1).max(20).parse(JSON.parse(text));
     const ipHash=requestIpHash(request);
     deferTelemetry(async()=>{ await enforceRateLimit("public",ipHash);await (await getRepository()).writeWebVitals(samples.map(s=>({...s,rating:ratingFor(s.metric,s.value)}))); });

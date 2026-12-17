@@ -9,7 +9,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     requireRole(auth, ["user"]);
     const { id } = await context.params;
     const db = createServiceRoleClient();
-    const { data: row, error } = await db.from("StoredDocument").select("*").eq("id", id).eq("ownerId", auth.userId).maybeSingle();
+    const { data: row, error } = await db.from("StoredDocument").select("*").eq("id", id).eq("ownerType", "user").eq("ownerId", auth.userId).maybeSingle();
     if (error) throw new Error(`Could not read document: ${error.message}`);
     if (!row) return Response.json({ error: { code: "NOT_FOUND", message: "Document not found." } }, { status: 404 });
     const object = await storageClient().download(row.storagePath);

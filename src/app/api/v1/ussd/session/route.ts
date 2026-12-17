@@ -8,6 +8,7 @@ import { formatUssdScreen } from "@/ussd/character-budget";
 import { UssdMenuService } from "@/ussd/menu-tree";
 import { recordUssdOutcome } from "@/ussd/metrics";
 import { getUssdCredentialStore, getUssdSessionStore } from "@/ussd/stores";
+import { readLimitedText } from "@/lib/http-body";
 
 export async function POST(request: Request): Promise<Response> {
   const startedAt = performance.now();
@@ -18,9 +19,9 @@ export async function POST(request: Request): Promise<Response> {
     const querySecret = process.env.OPPSCOUT_USSD_ALLOW_QUERY_SECRET === "true" ? new URL(request.url).searchParams.get("secret") : null;
     const supplied = request.headers.get("x-oppscout-ussd-secret") ?? basicSecret ?? querySecret;
     if (!isMemoryDataMode() && (!expected || supplied !== expected)) throw new AppError("Invalid USSD gateway signature.", 401, "USSD_GATEWAY_UNAUTHORIZED");
-    const body = await request.formData(); const sessionId = body.get("sessionId"); const phoneNumber = body.get("phoneNumber"); const text = body.get("text");
+    const body = await new Response(await readLimitedText(request, 65_536), { headers: { "content-type": request.headers.get("content-type") ?? "" } }).formData(); const sessionId = body.get("sessionId"); const phoneNumber = body.get("phoneNumber"); const text = body.get("text");
     if (typeof sessionId !== "string" || typeof phoneNumber !== "string" || typeof text !== "string") throw new ValidationError("sessionId, phoneNumber and text are required.");
-    await enforceRateLimit("ussd", `${phoneNumber}:${sessionId}`);
+    await enforceRateLimit("ussd", phoneNumber);
     const repository = await getRepository(); const sms = isMemoryDataMode() ? new RecordingNotificationChannel() : new AfricasTalkingSmsChannel(async (userId) => (await repository.getProfile(userId))?.phone ?? null);
     const result = await new UssdMenuService(repository, getUssdSessionStore(), getUssdCredentialStore(), sms).handle({ sessionId, phoneNumber, text });
     if (!result.continueSession) recordUssdOutcome(Boolean(result.completed), performance.now() - startedAt);
