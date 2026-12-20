@@ -61,17 +61,14 @@ Docs: [ROUTINE.md](docs/catalogue/ROUTINE.md) (daily routine and targets),
 [RESEARCH_GUIDE.md](docs/catalogue/RESEARCH_GUIDE.md) (how to research and record a listing),
 [PIPELINE.md](docs/catalogue/PIPELINE.md) (what each check does).
 
-## Scheduled jobs (GitHub Actions)
+## Scheduled jobs
 
-| Workflow | When | What |
-|---|---|---|
-| Catalogue maintenance | Nightly, 03:00 Kampala | Removes expired and stale listings, checks catalogue health, writes the research plan |
-| Telemetry retention | Scheduled | Trims old request and web-vitals samples |
+None. The GitHub Actions schedules (catalogue maintenance, notifications, telemetry retention) were removed
+because they kept failing. Run the jobs by hand when needed:
 
-Secrets: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Variable: `OPPSCOUT_CATALOGUE_PHASE`.
-
-`npm run worker:notifications` sends alerts and needs a scheduler of your choice once notification providers
-are configured.
+- `npm run worker:freshness` deletes expired listings and hides stale ones.
+- `npm run worker:notifications` sends alerts and digests.
+- `npm run worker:telemetry-retention` trims old request and web-vitals samples.
 
 ## Gated features
 
