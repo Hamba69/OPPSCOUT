@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppError } from "@/core/errors/app-error";
 import { validPasswordHash, verifyHash } from "@/lib/admin-password";
+import { requireBrowserMutationOrigin } from "@/lib/request-origin";
 
 let reported=false;
 export async function verifyPortalPassword(password: string): Promise<boolean> {
@@ -24,7 +25,7 @@ export function portalCookieName(): string {return process.env.NODE_ENV==="devel
 export function portalCookieOptions() {return {httpOnly:true,secure:process.env.NODE_ENV!=="development",sameSite:"strict" as const,path:"/",maxAge:7200};}
 export function cookieValue(request: Request,name: string): string | undefined {return request.headers.get("cookie")?.split(";").map(c=>c.trim()).find(c=>c.startsWith(`${name}=`))?.slice(name.length+1);}
 export async function requireAdminPortal(): Promise<void> {if(!verifyPortalSession((await cookies()).get(portalCookieName())?.value)) redirect("/?unlock=1");}
-export function requireAdminPortalApi(request: Request): void {if(!verifyPortalSession(cookieValue(request,portalCookieName()))) throw new AppError("Admin access required.",401,"ADMIN_REQUIRED");}
+export function requireAdminPortalApi(request: Request): void {if(!verifyPortalSession(cookieValue(request,portalCookieName()))) throw new AppError("Admin access required.",401,"ADMIN_REQUIRED");requireBrowserMutationOrigin(request);}
 export function requireSameOrigin(request: Request): void {
   const requestOrigin = new URL(request.url).origin;
   if (request.headers.get("origin") !== requestOrigin) throw new AppError("Request origin is not allowed.",403,"ORIGIN_REQUIRED");

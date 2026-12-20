@@ -6,10 +6,11 @@ import { apiHandler, success } from "@/lib/api";
 import { requireAuth } from "@/lib/auth";
 import { getRepository } from "@/lib/repository";
 import { parseJson } from "@/lib/validation";
+import { isPushEndpoint } from "@/lib/push-endpoint";
 
 // The JSON a browser's PushSubscription turns into. Push services only ever hand out https endpoints.
 const subscriptionSchema = z.object({
-  endpoint: z.string().url().max(1000).refine((value) => value.startsWith("https://"), "Push endpoints use https."),
+  endpoint: z.string().url().max(1000).refine(isPushEndpoint, "Use a public HTTPS push service endpoint."),
   expirationTime: z.number().nullable().optional(),
   keys: z.object({ p256dh: z.string().min(16).max(200), auth: z.string().min(8).max(100) }),
 });

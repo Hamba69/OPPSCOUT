@@ -6,6 +6,7 @@ import { ADMIN_HEADERS, createPortalSession, portalCookieName, portalCookieOptio
 import { requestIpHash } from "@/lib/privacy-hash";
 import { reserveUnlock } from "@/lib/admin-unlock-limit";
 import { getRepository } from "@/lib/repository";
+import { readJsonBody } from "@/lib/http-body";
 
 export async function POST(request: Request): Promise<Response> {
   const response=await apiHandler(request,async()=>{
@@ -13,7 +14,7 @@ export async function POST(request: Request): Promise<Response> {
     const ipHash=requestIpHash(request),repository=await getRepository();const started=Date.now();let unlocked=false;
     try {
       const release=await reserveUnlock(ipHash);
-      const {password}=z.object({password:z.string().max(200)}).strict().parse(await request.json());
+      const {password}=z.object({password:z.string().max(200)}).strict().parse(await readJsonBody(request));
       if(!await verifyPortalPassword(password)) throw new AppError("Incorrect password.",401,"INCORRECT_PASSWORD");
       const session=createPortalSession();await release();unlocked=true;
       const result=new NextResponse(null,{status:204,headers:ADMIN_HEADERS});result.cookies.set(portalCookieName(),session,portalCookieOptions());return result;

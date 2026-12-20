@@ -26,5 +26,6 @@ declare module "web-push" {
   }
 
   export function sendNotification(subscription: PushSubscriptionJson, payload?: string | Buffer, options?: RequestOptions): Promise<SendResult>;
+  export function generateRequestDetails(subscription: PushSubscriptionJson, payload: string | Buffer, options?: RequestOptions): { endpoint: string; method: string; headers: Record<string, string | number>; body: Buffer | null };
   export function generateVAPIDKeys(): { publicKey: string; privateKey: string };
 }

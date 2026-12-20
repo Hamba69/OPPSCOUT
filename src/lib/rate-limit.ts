@@ -23,8 +23,12 @@ export async function enforceRateLimit(client: RateLimitClient, principal: strin
     body: JSON.stringify([["INCR", key], ["EXPIRE", key, "120", "NX"]]),
   });
   if (!response.ok) throw new AppError("Rate limiting storage failed.", 502, "RATE_LIMIT_STORE_ERROR");
-  const result = await response.json() as Array<{ result: unknown }>;
-  const count = Number(result[0]?.result);
-  if (!Number.isFinite(count)) throw new AppError("Rate limiting storage returned an invalid response.", 502, "RATE_LIMIT_STORE_ERROR");
+  const result: unknown = await response.json();
+  const count: unknown = Array.isArray(result) ? result[0]?.result : undefined;
+  if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 1 ||
+      !Array.isArray(result) || result.length !== 2 || result.some((item) => !item || item.error) ||
+      ![0, 1].includes(result[1]?.result)) {
+    throw new AppError("Rate limiting storage returned an invalid response.", 502, "RATE_LIMIT_STORE_ERROR");
+  }
   if (count > configuredLimit(client)) throw new AppError("Too many requests. Please retry shortly.", 429, "RATE_LIMITED", { retryAfterSeconds: 60 });
 }

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { SCRAPING_RULES } from "@/config/scraping-rules";
 import { AppError } from "@/core/errors/app-error";
 import { isPublicHttpsUrl } from "@/lib/validation";
+import { readLimitedText } from "@/lib/http-body";
 import type { Repository } from "@/lib/repository/types";
 import type { OpportunityTextExtractor } from "@/services/ai/types";
 import type { ShadowCandidate, ShadowOpportunityStore } from "@/services/ingestion/scraping/types";
@@ -22,7 +23,7 @@ export async function runShadowDiscovery(input: { sourceUrl: string; organizatio
   const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), SCRAPING_RULES.requestTimeoutMs);
   try {
     const response = await fetcher(url, { signal: controller.signal, headers: { "user-agent": "OppScoutBot/1.0 (+data-quality-shadow-mode)" } }); if (!response.ok) throw new AppError(`Source returned ${response.status}.`, 502, "SCRAPE_SOURCE_ERROR");
-    const html = (await response.text()).slice(0, SCRAPING_RULES.maximumDocumentBytes);
+    const html = await readLimitedText(response, SCRAPING_RULES.maximumDocumentBytes, () => new AppError("The source document exceeds the configured size limit.", 413, "SCRAPE_DOCUMENT_TOO_LARGE"));
     const content = pageContent(html, url);
     const extracted = await extractor.extract(url.toString(), content.text);
     if (!extracted.isOpportunity) throw new AppError("The page does not contain an active opportunity listing.", 422, "NOT_AN_OPPORTUNITY");

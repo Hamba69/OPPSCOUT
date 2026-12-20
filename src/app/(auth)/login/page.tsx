@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getOptionalAuth } from "@/lib/auth";
 import { AuthForm } from "@/components/auth-form";
 import { loginReason } from "@/lib/login-reason";
+import { localRedirectPath } from "@/lib/local-redirect";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -13,7 +14,7 @@ interface LoginPageProps { searchParams: Promise<{ next?: string; error?: string
 export default async function LoginPage({ searchParams }: LoginPageProps): Promise<React.JSX.Element> {
   const { next: requested, error, mode, side: rawSide } = await searchParams;
   const auth = await getOptionalAuth();
-  const safeRequested = requested?.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : null;
+  const safeRequested = localRedirectPath(requested);
   // Which button brought them here decides where they go: "Get started" (side=seeker) always opens the seeker
   // app, "Post an opportunity" (side=publisher) always opens the publisher area. With neither, signing in opens
   // the account's home side (via "/") and signing up goes to the profile to fill in.

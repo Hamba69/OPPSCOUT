@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ValidationError } from "@/core/errors/app-error";
 import { canonicalPreferredLocation, canonicalUgandaLocation } from "@/data/uganda-locations";
 import { dateOfBirthProblem } from "@/lib/date-of-birth";
+import { readJsonBody } from "@/lib/http-body";
 
 export const ORG_SHARING_CONSENT_VERSION = "2026-10-v1";
 
@@ -234,12 +235,7 @@ export const memberOpportunitySchema = z.object({
 }).strict();
 
 export async function parseJson<TSchema extends z.ZodTypeAny>(request: Request, schema: TSchema): Promise<z.output<TSchema>> {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    throw new ValidationError("Request body must be valid JSON.");
-  }
+  const body = await readJsonBody(request);
   const result = schema.safeParse(body);
   if (!result.success) throw new ValidationError("Request validation failed.", result.error.flatten());
   return result.data;

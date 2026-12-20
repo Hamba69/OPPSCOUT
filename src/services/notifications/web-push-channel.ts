@@ -1,8 +1,10 @@
-import { sendNotification, type PushSubscriptionJson, type RequestOptions } from "web-push";
+import type { PushSubscriptionJson, RequestOptions } from "web-push";
 
 import { vapidDetails, type VapidDetails } from "@/config/push";
 import type { DeliveryStatus, NotificationChannel, NotificationPayload, NotificationPriority } from "@/core/interfaces/notification-channel";
 import type { Repository } from "@/lib/repository/types";
+import { isPushEndpoint } from "@/lib/push-endpoint";
+import { sendPushNotification } from "@/services/notifications/push-transport";
 
 export type PushSender = (subscription: PushSubscriptionJson, payload: string, options: RequestOptions) => Promise<{ statusCode: number }>;
 
@@ -51,7 +53,7 @@ export class WebPushChannel implements NotificationChannel {
   public constructor(
     private readonly repository: Pick<Repository, "listPushSubscriptions" | "deletePushSubscription" | "markPushSubscriptionUsed">,
     private readonly vapid: VapidDetails | null = vapidDetails(),
-    private readonly sender: PushSender = sendNotification,
+    private readonly sender: PushSender = sendPushNotification,
     private readonly appUrl?: string,
   ) {}
 
@@ -63,6 +65,7 @@ export class WebPushChannel implements NotificationChannel {
     const options: RequestOptions = { vapidDetails: this.vapid, TTL: TTL_SECONDS, urgency: URGENCY[payload.priority], timeout: 10_000 };
     const results = await Promise.all(devices.map(async (device) => {
       try {
+        if (!isPushEndpoint(device.endpoint)) throw new Error("Invalid push endpoint.");
         await this.sender({ endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } }, body, options);
         await this.repository.markPushSubscriptionUsed(device.id).catch(() => undefined);
         return "sent" as const;

@@ -22,8 +22,6 @@ export function apiHandler(request: Request, handler: () => Promise<Response>): 
   return handler()
     .then((response) => {
       recordApiSample({ kind: "api", route: routeTemplate(new URL(request.url).pathname), method: request.method, status: response.status, ok: response.status < 500, durationMs: Math.round(performance.now() - startedAt) });
-      response.headers.set("Cache-Control", "no-store");
-      response.headers.set("X-Robots-Tag", "noindex, nofollow");
       return response;
     })
     .catch((error: unknown) => {
@@ -38,5 +36,10 @@ export function apiHandler(request: Request, handler: () => Promise<Response>): 
       }
       console.error("API request failed.", { route: routeTemplate(new URL(request.url).pathname), status });
       return Response.json({ error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred." } }, { status: 500 });
+    })
+    .then((response) => {
+      response.headers.set("Cache-Control", "no-store");
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return response;
     });
 }

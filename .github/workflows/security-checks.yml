@@ -1,0 +1,32 @@
+name: Security regression checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgresql://test:test@127.0.0.1:5432/oppscout_test
+      DIRECT_URL: postgresql://test:test@127.0.0.1:5432/oppscout_test
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run prisma:generate
+      - run: npm run typecheck
+      - run: npx --no-install eslint src/lib/http-body.ts src/lib/request-origin.ts src/lib/local-redirect.ts src/lib/push-endpoint.ts src/services/notifications/push-transport.ts
+      - run: npm run test -- --maxWorkers=2
