@@ -14,7 +14,8 @@ export function AccountDataActions(): React.JSX.Element {
   const remove = (): void => {
     setMessage("");
     startTransition(async () => {
-      const response = await fetch("/api/v1/account", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: "DELETE" }) });
+      const response = await fetch("/api/v1/account", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: "DELETE" }) }).catch(() => null);
+      if (!response) { setMessage("Could not connect. Your account was not deleted. Check your connection and try again."); return; }
       if (response.ok) { router.replace("/"); router.refresh(); return; }
       const payload = await response.json().catch(() => null) as { error?: { message?: string } } | null;
       setMessage(payload?.error?.message ?? "Your account could not be deleted. Please try again.");

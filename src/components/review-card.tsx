@@ -64,7 +64,8 @@ export function ReviewCard({ id, title, organization, sourceUrl, status, descrip
     const requirementsChecked = data.get("requirementsChecked") === "on";
     if (approved && !requirementsChecked) { setMessage("Tick the confirmation box before approving."); return; }
     const checklist = Object.fromEntries(checks.map((name) => [name, approved && requirementsChecked]));
-    const response = await fetch(`/api/v1/reports/review/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ checklist, approved, notes: String(data.get("notes") ?? "") }) });
+    const response = await fetch(`/api/v1/reports/review/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ checklist, approved, notes: String(data.get("notes") ?? "") }) }).catch(() => null);
+    if (!response) { setMessage("Could not connect. Nothing was changed. Check your connection and try again."); return; }
     const emailed = response.ok ? Boolean((await response.json().catch(() => null) as { data?: { posterEmailed?: boolean } } | null)?.data?.posterEmailed) : false;
     setMessage(response.ok ? `${approved ? "Approved. It is now live for matching." : "Flagged and removed from the queue."}${submitterContact ? (emailed ? " The poster has been emailed." : " The poster could not be emailed; contact them directly.") : ""}` : "Review could not be saved. Approval requires a future closing date (or a rolling listing), a safe application link and every check.");
     if (response.ok) {

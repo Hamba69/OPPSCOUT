@@ -8,6 +8,7 @@ export interface OpportunityListItem {
   publicationDate?: Date | null;
   /** Lower-case text used for in-browser search. */
   search?: string;
+  savedId?: string | null;
 }
 
 export function OpportunityListCard({ item, now }: { item: OpportunityListItem; now: Date }): React.JSX.Element {
@@ -15,5 +16,5 @@ export function OpportunityListCard({ item, now }: { item: OpportunityListItem; 
   return <ScoreFirstCard opportunityId={item.id} href={`/opportunity/${item.id}`} linkLabel={item.title}
     title={item.title} organization={item.organization} location={item.location} workMode={item.workMode}
     category={item.category} categoryLabel={choiceLabel(item.category)} isNew={isNewListing(item.publicationDate, now)}
-    score={item.matchScore} deadline={item.deadline} daysLeft={daysLeft} />;
+    score={item.matchScore} deadline={item.deadline} daysLeft={daysLeft} savedId={item.savedId} />;
 }

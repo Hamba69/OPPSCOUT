@@ -8,6 +8,7 @@ import { requirePageAuth } from "@/lib/auth";
 import { loadMatchesWithTips } from "@/lib/feed-items";
 import { MatchTips } from "@/components/match-tips";
 import { getUserProfile } from "@/lib/profile-store";
+import { hasOpenOpportunities } from "@/lib/opportunity-browse";
 import { isProfileCompleteForMatching } from "@/services/profile/completeness";
 
 export const dynamic = "force-dynamic";
@@ -31,13 +32,19 @@ export default async function CategoryMatchesPage({ params }: Props): Promise<Re
   }
 
   const { items, tips } = await loadMatchesWithTips(userId, profile);
+  if (!items.length && isProfileCompleteForMatching(profile) && !(await hasOpenOpportunities())) {
+    return <main className="animate-in flex flex-col gap-6">
+      <PageTitle title="Today’s matches" backLabel="Back to matches" />
+      <EmptyState title="New opportunities are on the way" description="Your profile is ready. There is nothing open right now, so check back soon for your matches." href="/profile" action="Review my profile" />
+    </main>;
+  }
   if (!items.length) {
     return <main className="animate-in flex flex-col gap-6">
       <PageTitle title="Today’s matches" backLabel="Back to matches" />
       {isProfileCompleteForMatching(profile)
         ? tips.length
           ? <MatchTips tips={tips} hasMatches={false} />
-          : <EmptyState title="No matches available right now" description="Nothing fits your profile today. New opportunities are added often, and we'll let you know when one fits." href="/opportunities" action="Browse all opportunities" />
+          : <EmptyState title="No matches available right now" description="Nothing fits your profile today. New opportunities are added often, so check back soon." href="/opportunities" action="Browse all opportunities" />
         : <EmptyState title="We need a few more details" description="Add your education, field of study, skills and the opportunity types you want so we can find relevant matches." href="/profile" action="Complete your profile" />}
     </main>;
   }

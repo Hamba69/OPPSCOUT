@@ -14,7 +14,8 @@ export function AdminDeleteOpportunity({ id, title }: { id: string; title: strin
   const remove = (): void => {
     setMessage("");
     startTransition(async () => {
-      const response = await fetch(`/api/v1/admin/opportunities/${id}`, { method: "DELETE" });
+      const response = await fetch(`/api/v1/admin/opportunities/${id}`, { method: "DELETE" }).catch(() => null);
+      if (!response) { setMessage("Could not connect. Check your connection and try again."); return; }
       if (response.ok) { setOpen(false); router.refresh(); return; }
       const payload = await response.json().catch(() => null) as { error?: { message?: string } } | null;
       setMessage(payload?.error?.message ?? "It could not be deleted. Refresh and try again.");

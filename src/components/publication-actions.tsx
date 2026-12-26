@@ -23,7 +23,8 @@ export function PublicationActions({ id, title, mode }: { id: string; title: str
     setMessage("");
     startTransition(async () => {
       const body = withdraw ? { action: "withdraw", reason: text.trim() } : { action: "readmit", confirmed: true, ...(text.trim() ? { note: text.trim() } : {}) };
-      const response = await fetch(`/api/v1/admin/opportunities/${id}/publication`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch(`/api/v1/admin/opportunities/${id}/publication`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+      if (!response) { setMessage("Could not connect. Check your connection and try again."); return; }
       if (response.ok) { setOpen(false); setText(""); setConfirmed(false); router.refresh(); return; }
       const payload = await response.json().catch(() => null) as { error?: { message?: string } } | null;
       setMessage(payload?.error?.message ?? "That did not work. Refresh and try again.");

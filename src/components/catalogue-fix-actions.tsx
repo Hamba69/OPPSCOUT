@@ -17,8 +17,8 @@ const HINT: Record<FixAction, string> = {
 };
 
 async function post(id: string, action: FixAction): Promise<boolean> {
-  const response = await fetch(`/api/v1/admin/opportunities/${id}/fix`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
-  return response.ok;
+  const response = await fetch(`/api/v1/admin/opportunities/${id}/fix`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) }).catch(() => null);
+  return response?.ok ?? false;
 }
 
 export function CatalogueFixActions({ id, actions }: { id: string; actions: FixAction[] }): React.JSX.Element {

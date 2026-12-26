@@ -13,7 +13,7 @@ export const CLOSING_WINDOW_DAYS = 14;
 /** The home page shows at most this many closing-soon rows. */
 const CLOSING_ROWS = 2;
 
-export interface ClosingItem { opportunityId: string; title: string; detail: string; daysLeft: number }
+export interface ClosingItem { opportunityId: string; title: string; detail: string; daysLeft: number; savedId?: string | null }
 export interface MostMatchedRow { opportunityId: string; title: string; shortTitle: string; organization: string; detail: string; category: string; seekers: number }
 
 const daysUntil = (deadline: Date, now: Date): number => Math.ceil((deadline.getTime() - now.getTime()) / 86_400_000);
@@ -46,7 +46,7 @@ export function matchClosing(items: FeedItem[]): ClosingItem[] {
     .filter((item) => item.deadline && item.daysLeft !== null && item.daysLeft > 0 && item.daysLeft <= CLOSING_WINDOW_DAYS)
     .sort((a, b) => a.daysLeft! - b.daysLeft!)
     .slice(0, CLOSING_ROWS)
-    .map((item) => ({ opportunityId: item.opportunityId, title: item.title, detail: `${item.score}% match · closes ${closesOn(item.deadline!)}`, daysLeft: item.daysLeft! }));
+    .map((item) => ({ opportunityId: item.opportunityId, title: item.title, detail: `${item.score}% match · closes ${closesOn(item.deadline!)}`, daysLeft: item.daysLeft!, savedId: item.savedId ?? null }));
 }
 
 /** How many listings the "Most matched this week" section shows. */
@@ -58,8 +58,17 @@ let mostMatchedCache: { at: number; value: Promise<MostMatchedRow[]> } | null = 
 /**
  * The opportunities matched to the most people across OppScout: the same list for everyone, refreshed every
  * few hours. Shows counts only, never who matched.
+ * The list is kept for hours, so listings closed or removed since then are left out each time it is shown.
  */
 export async function loadMostMatched(now = new Date()): Promise<MostMatchedRow[]> {
+  const rows = await cachedMostMatched(now);
+  if (!rows.length) return rows;
+  const live = await (await getRepository()).listOpportunities({ opportunityIds: rows.map((row) => row.opportunityId) });
+  const visible = new Set(live.filter((item) => isUserVisibleOpportunity(item, now)).map((item) => item.id));
+  return rows.filter((row) => visible.has(row.opportunityId));
+}
+
+async function cachedMostMatched(now: Date): Promise<MostMatchedRow[]> {
   if (mostMatchedCache && now.getTime() - mostMatchedCache.at < MOST_MATCHED_TTL_MS) return mostMatchedCache.value;
   const value = (async () => {
     const ranked = await mostMatchedOpportunities(await getRepository(), now, MOST_MATCHED_ROWS);

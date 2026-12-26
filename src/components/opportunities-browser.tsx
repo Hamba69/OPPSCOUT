@@ -3,7 +3,9 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 
 import { Icon } from "@/components/app-shell";
+import { EmptyState } from "@/components/empty-state";
 import { OpportunityListCard, type OpportunityListItem } from "@/components/opportunity-list-card";
+import { matchesSearch } from "@/lib/text-search";
 import { choiceLabel } from "@/services/profile/choices";
 
 type Sort = "best" | "closing";
@@ -45,9 +47,8 @@ export function OpportunitiesBrowser({
   }, [type, deferredQuery]);
 
   const visible = useMemo(() => {
-    const needle = deferredQuery.trim().toLowerCase();
     const filtered = items.filter((item) => (!type || item.category === type)
-      && (!needle || (item.search ?? `${item.title} ${item.organization} ${item.location} ${item.category}`.toLowerCase()).includes(needle)));
+      && matchesSearch(deferredQuery, `${item.title} ${item.organization} ${item.location} ${item.category}`, item.search));
     return filtered.sort((a, b) => {
       if (sort === "closing") return deadlineTime(a) - deadlineTime(b);
       const scoreDifference = (b.matchScore ?? -1) - (a.matchScore ?? -1);
@@ -56,6 +57,10 @@ export function OpportunitiesBrowser({
   }, [items, type, deferredQuery, sort]);
 
   const pick = (value: string): void => { setType(value); setLimit(PAGE); };
+
+  if (!items.length && !categories.length) {
+    return <EmptyState title="New opportunities are on the way" description="There is nothing open right now. While you wait, complete your profile so your matches are ready as soon as new opportunities arrive." href="/profile" action="Go to my profile" />;
+  }
 
   return (
     <>
@@ -87,7 +92,7 @@ export function OpportunitiesBrowser({
       </div>
 
       <section aria-label="Opportunities" className="flex flex-col gap-4">
-        <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? "opportunity" : "opportunities"} found</p>
+        <p className="text-sm font-semibold text-navy" role="status">{visible.length} {visible.length === 1 ? "opportunity" : "opportunities"} found</p>
         {visible.length ? (
           <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {visible.slice(0, limit).map((item) => <OpportunityListCard key={item.id} item={item} now={now} />)}
@@ -100,7 +105,7 @@ export function OpportunitiesBrowser({
         )}
         {visible.length > limit && (
           <button type="button" className="button-secondary self-center" onClick={() => setLimit((current) => current + PAGE)}>
-            Show more
+            Show more ({visible.length - limit} more)
           </button>
         )}
       </section>

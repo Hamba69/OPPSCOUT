@@ -34,6 +34,8 @@ export interface ScoreFirstCardProps {
   score: number | null;
   deadline: Date | string | null;
   daysLeft: number | null;
+  /** The person's existing save of this listing, if any. */
+  savedId?: string | null;
 }
 
 /** Up to two initials for the organisation mark ("Makerere University" -> "MU"). */
@@ -61,7 +63,7 @@ export function ScoreFirstCard(props: ScoreFirstCardProps): React.JSX.Element {
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#5B6576]">{props.categoryLabel}{props.isNew ? <> · <span className="text-[#2F5A0A]">New</span></> : null}</span>
-          <SaveButton opportunityId={props.opportunityId} />
+          <SaveButton opportunityId={props.opportunityId} savedId={props.savedId} />
         </div>
         <h2 className="clamp-2 -mt-1 text-base font-bold leading-snug text-ink">
           <Link className="stretch focus-visible:underline" href={props.href} aria-label={props.linkLabel}>{listTitle(props.title, props.organization)}</Link>

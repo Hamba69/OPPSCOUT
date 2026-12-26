@@ -2,6 +2,9 @@
 const FIELD_LABELS: Record<string, string> = {
   title: "Title", description: "Description", applicationMethod: "Application instructions", sourceUrl: "Official link",
   deadline: "Closing date", location: "Location", category: "Opportunity type", workMode: "Work arrangement",
+  organizationName: "Organisation", submitterContact: "Your contact details", requiredSkills: "Required skills", skills: "Skills",
+  githubUrl: "GitHub profile", portfolioUrl: "Portfolio website", otherLinks: "Other links", projects: "Projects",
+  workExperience: "Work experience", internshipExperience: "Internships", phone: "Phone number", email: "Email address",
   name: "Organization name", sector: "Sector", officialEmail: "Official email", officialLinks: "Official website",
   registrationProof: "URSB registration number", accountableContacts: "Accountable contacts",
 };

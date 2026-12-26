@@ -54,7 +54,7 @@ export function ClosingSoon({ items, fromSaved }: { items: ClosingItem[]; fromSa
           <Link href={`/opportunity/${item.opportunityId}`} className="stretch clamp-1 block text-sm font-bold text-ink focus-visible:underline">{item.title}</Link>
           <span className="mt-0.5 block text-xs text-navy">{item.detail}</span>
         </span>
-        {fromSaved ? <Icon name="chevron" size={16} className="shrink-0 text-navy" /> : <SaveButton opportunityId={item.opportunityId} />}
+        {fromSaved ? <Icon name="chevron" size={16} className="shrink-0 text-navy" /> : <SaveButton opportunityId={item.opportunityId} savedId={item.savedId} />}
       </li>)}
     </ul>
   </section>;

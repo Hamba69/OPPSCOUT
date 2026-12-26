@@ -48,7 +48,7 @@ export function CategoryMatches({ items, category }: { items: FeedItem[]; catego
     </div>
 
     <section aria-label="Matches" className="flex flex-col gap-4">
-      <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? "match" : "matches"}</p>
+      <p className="text-sm font-semibold text-navy" role="status">{visible.length} {visible.length === 1 ? "match" : "matches"}</p>
       {visible.length
         ? <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">{visible.slice(0, limit).map((item) => <MatchCard key={item.opportunityId} {...item} />)}</div>
         : !inCategory.length

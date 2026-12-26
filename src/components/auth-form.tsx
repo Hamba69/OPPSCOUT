@@ -9,6 +9,7 @@ import Link from "next/link";
 
 import { LEGAL } from "@/config/legal";
 import { homeSideForSignup } from "@/lib/auth-area";
+import { authErrorMessage, isUnconfirmedEmail } from "@/lib/auth-message";
 import { dateOfBirthProblem } from "@/lib/date-of-birth";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, validateSignupPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
@@ -26,6 +27,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
   const [busy, setBusy] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [recoverySent, setRecoverySent] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
 
   async function recoverPassword(): Promise<void> {
@@ -37,7 +39,8 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
       const { error } = await supabase.auth.resetPasswordForEmail(emailInput.current.value.trim(), {
         redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       });
-      setMessage(error ? error.message : "Check your email for a link to reset your password.");
+      setMessage(error ? authErrorMessage(error) : "Check your email for a link to reset your password.");
+      setRecoverySent(true);
     } catch {
       setMessage("Unable to send a reset email. Please try again.");
     } finally {
@@ -64,7 +67,8 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) {
-        setMessage(error.message);
+        setMessage(authErrorMessage(error));
+        setConfirmationPending(isUnconfirmedEmail(error));
         return;
       }
       router.push(nextPath);
@@ -109,7 +113,13 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
     });
     setBusy(false);
     if (error) {
-      setMessage(error.message);
+      setMessage(authErrorMessage(error));
+      return;
+    }
+    // With email confirmation on, Supabase answers a sign-up for an existing account as if it worked, with no
+    // identities, and sends nothing. Say so, or the person waits for an email that never comes.
+    if (!result.session && result.user?.identities?.length === 0) {
+      setMessage("There is already an account with this email. Log in instead, or choose “Forgot password?” there.");
       return;
     }
     if (result.session) {
@@ -117,7 +127,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
       router.refresh();
     } else {
       setConfirmationPending(true);
-      setMessage("Check your email to confirm your account, then sign in. If it does not arrive, resend it below.");
+      setMessage(`We sent a link to ${email.trim()}. Open it to confirm your account, then log in. If it does not arrive in a few minutes, check your spam folder or resend it below.`);
     }
   }
 
@@ -133,7 +143,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
           emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(signupPath)}`,
         },
       });
-      setMessage(error ? error.message : "Confirmation email resent. Check your inbox and spam folder.");
+      setMessage(error ? authErrorMessage(error) : "Confirmation email resent. Check your inbox and spam folder.");
     } catch {
       setMessage("Unable to resend the confirmation email. Please try again later.");
     } finally {
@@ -204,7 +214,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
                 type="button"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-navy transition hover:text-ink"
                 onClick={() => setShowPassword((v) => !v)}
-                tabIndex={-1}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -275,6 +285,13 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
               role="status"
             >
               {message}
+            </p>
+          )}
+          {recoverySent && isSignin && (
+            <p className="text-sm leading-6 text-navy">
+              No email after a few minutes? Check your spam folder. If it is not there, write to{" "}
+              <a className="font-semibold text-ink underline underline-offset-2" href={`mailto:${LEGAL.privacyEmail}?subject=OppScout%20password%20help`}>{LEGAL.privacyEmail}</a>{" "}
+              from the email address you signed up with, and we will help you back in.
             </p>
           )}
         </form>

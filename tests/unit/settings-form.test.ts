@@ -40,4 +40,11 @@ describe("account notification preferences", () => {
       secondaryChannels: ["sms"],
     });
   });
+
+  it("offers only what is set up", () => {
+    render(createElement(SettingsForm, { channel: "sms", secondaryChannels: [], frequency: "instant", enabled: true, available: ["web"] }));
+    const channel = screen.getByLabelText("Best way to reach you") as HTMLSelectElement;
+    expect([...channel.options].map((option) => option.value)).toEqual(["web"]);
+    expect(screen.queryByText("Also notify me through")).toBeNull();
+  });
 });

@@ -26,7 +26,7 @@ npm run prisma:generate
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000/login`. The app always uses Supabase Auth and Postgres; configure `.env.local`
+Open `http://localhost:3000/login` (not `127.0.0.1`: saving is refused there, because the origin check compares against `localhost`). The app always uses Supabase Auth and Postgres; configure `.env.local`
 first. The in-memory repository is used only by automated tests.
 
 ## Environment and database
@@ -55,6 +55,7 @@ organisation. Admins carry `app_metadata.role=admin`. Secrets never use `NEXT_PU
 | `npm run seed:run -- <file> --apply` | Stages the survivors as pending for review |
 | `npm run seed:check` | Live counts against targets, coverage for typical seekers, re-check queue and research plan |
 | `npm run seed:publish -- <run> --reviewer "Name"` | Approves a staged run from the command line (the review queue does the same) |
+| `npm run catalogue:reset -- --all` | Shows what deleting every listing would remove; see `scripts/pipeline/reset-catalogue.ts` to back up and delete |
 | `npm run worker:freshness` | Removes expired and stale listings (runs nightly) |
 
 Docs: [ROUTINE.md](docs/catalogue/ROUTINE.md) (daily routine and targets),
@@ -63,11 +64,14 @@ Docs: [ROUTINE.md](docs/catalogue/ROUTINE.md) (daily routine and targets),
 
 ## Scheduled jobs
 
-None. The GitHub Actions schedules (catalogue maintenance, notifications, telemetry retention) were removed
-because they kept failing. Run the jobs by hand when needed:
+The live site sends alerts, closing-date reminders and digests every morning between 8 and 9 in Kampala. The schedule
+is in `vercel.json` and goes live with a normal push; there is nothing to set up. The address it calls,
+`/api/v1/cron/notifications`, runs once a day at most, using Upstash to remember that it has run.
+
+The other jobs are run by hand when needed:
 
 - `npm run worker:freshness` deletes expired listings and hides stale ones.
-- `npm run worker:notifications` sends alerts and digests.
+- `npm run worker:notifications` does the daily notification run by hand.
 - `npm run worker:telemetry-retention` trims old request and web-vitals samples.
 
 ## Gated features

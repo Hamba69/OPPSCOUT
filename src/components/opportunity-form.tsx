@@ -9,6 +9,8 @@ import type { Opportunity, SubmitterRelationship } from "@/core/entities/domain"
 import { useTransientMessage } from "@/hooks/use-transient-message";
 import type { ProfileChoices } from "@/services/profile/choices";
 import { apiErrorMessage } from "@/lib/api-error-message";
+import { endOfDayInUganda } from "@/lib/dates";
+import { withHttps } from "@/lib/web-address";
 
 const EDUCATION_ORDER = ["no formal education", "secondary", "certificate", "diploma", "bachelors", "masters", "phd"];
 const OPPORTUNITY_TYPES = [
@@ -62,8 +64,8 @@ export function OpportunityForm({ choices, initial, defaultContact }: { choices:
     const body = {
       title: String(data.get("title")).trim(), organizationName: String(data.get("organizationName")).trim(), category: String(data.get("category")), description: String(data.get("description")).trim(),
       eligibility: { ...initial?.eligibility, educationLevels, fieldsOfStudy }, requiredSkills, preferredSkills: initial?.preferredSkills ?? [], location, workMode: String(data.get("workMode")),
-      ...(!initial || closingDate !== (initial.deadline?.toISOString().slice(0, 10) ?? "") ? { deadline: closingDate ? new Date(closingDate).toISOString() : null } : {}),
-      applicationMethod: String(data.get("applicationMethod")).trim(), sourceUrl: String(data.get("sourceUrl")).trim(),
+      ...(!initial || closingDate !== (initial.deadline?.toISOString().slice(0, 10) ?? "") ? { deadline: closingDate ? endOfDayInUganda(closingDate) : null } : {}),
+      applicationMethod: String(data.get("applicationMethod")).trim(), sourceUrl: withHttps(String(data.get("sourceUrl"))),
       submitterContact: { name: String(data.get("contactName")).trim(), email: String(data.get("contactEmail")).trim(), phone: String(data.get("contactPhone")).trim(), relationship },
     };
     try {
@@ -80,8 +82,8 @@ export function OpportunityForm({ choices, initial, defaultContact }: { choices:
   return <form onSubmit={submit} className="space-y-5">
     <section className="surface grid gap-4 md:grid-cols-2" aria-labelledby="op-basics">
       <h2 id="op-basics" className="text-[17px] font-bold text-ink md:col-span-2">Opportunity details</h2>
-      <label className="md:col-span-2"><span className="label">Title</span><input className="field" name="title" required maxLength={160} defaultValue={initial?.title} placeholder="e.g. Programme Officer, Monitoring and Evaluation" /></label>
-      <label className="md:col-span-2"><span className="label">Organisation offering it</span><input className="field" name="organizationName" required maxLength={180} defaultValue={initial?.organization?.name ?? initial?.organizationName ?? ""} placeholder="e.g. Makerere University, UNICEF Uganda, Kampala Capital City Authority" /><span className="mt-1 block text-xs text-navy">The employer, funder or school, as applicants will see it.</span></label>
+      <label className="md:col-span-2"><span className="label">Title</span><input className="field" name="title" required minLength={4} maxLength={160} defaultValue={initial?.title} placeholder="e.g. Programme Officer, Monitoring and Evaluation" /></label>
+      <label className="md:col-span-2"><span className="label">Organisation offering it</span><input className="field" name="organizationName" required minLength={2} maxLength={180} defaultValue={initial?.organization?.name ?? initial?.organizationName ?? ""} placeholder="e.g. Makerere University, UNICEF Uganda, Kampala Capital City Authority" /><span className="mt-1 block text-xs text-navy">The employer, funder or school, as applicants will see it.</span></label>
       <label><span className="label">Type</span>
         <select className="field" name="category" defaultValue={selectedType} required>
           {OPPORTUNITY_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -89,19 +91,19 @@ export function OpportunityForm({ choices, initial, defaultContact }: { choices:
       </label>
       <ProfileSelect name="location" label="Location" options={locationOptions(choices)} value={location} onChange={setLocation} allowCustom />
       <label><span className="label">Work arrangement</span><select className="field" name="workMode" defaultValue={initial?.workMode ?? "onsite"}><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
-      <label className="md:col-span-2"><span className="label">Description</span><textarea className="field min-h-32" name="description" required defaultValue={initial?.description} placeholder="Describe the role or programme, responsibilities and benefits." /></label>
+      <label className="md:col-span-2"><span className="label">Description</span><textarea className="field min-h-32" name="description" required minLength={20} maxLength={12000} defaultValue={initial?.description} placeholder="Describe the role or programme, responsibilities and benefits." /></label>
     </section>
     <section className="surface space-y-5" aria-labelledby="op-elig">
       <div><h2 id="op-elig" className="text-[17px] font-bold text-ink">Who can apply</h2><p className="mt-1 text-sm text-navy">Applicants who do not meet these requirements will not see the listing. Leave a section empty if it does not apply.</p></div>
-      <ProfileMultiChoice name="educationLevels" label="Accepted education levels" hint="Select all levels you accept." options={education} values={educationLevels} onChange={setEducationLevels} />
+      <ProfileMultiChoice name="educationLevels" label="Accepted education levels" hint="Select all levels you accept." options={education} values={educationLevels} onChange={setEducationLevels} allowCustom={false} showAll />
       <ProfileMultiChoice name="fieldsOfStudy" label="Accepted fields of study" hint="Select all fields you accept." options={choices.fieldOfStudy} values={fieldsOfStudy} onChange={setFieldsOfStudy} />
       <ProfileMultiChoice name="requiredSkills" label="Required skills" hint="Skills an applicant must have." options={choices.skills} values={requiredSkills} onChange={setRequiredSkills} />
     </section>
     <section className="surface grid gap-4 md:grid-cols-2" aria-labelledby="op-apply">
       <h2 id="op-apply" className="text-[17px] font-bold text-ink md:col-span-2">How to apply</h2>
-      <label><span className="label">Official application link</span><input className="field" type="url" name="sourceUrl" required defaultValue={initial?.sourceUrl} placeholder="https://www.example.org/careers/role" /><span className="mt-1 block text-xs text-navy">The organisation’s own page for this opportunity, starting with https://. Listings that charge applicants a fee are not accepted.</span></label>
+      <label><span className="label">Official application link</span><input className="field" type="text" inputMode="url" autoCapitalize="none" name="sourceUrl" required maxLength={300} defaultValue={initial?.sourceUrl} placeholder="https://www.example.org/careers/role" /><span className="mt-1 block text-xs text-navy">The organisation’s own page for this opportunity. Listings that charge applicants a fee are not accepted.</span></label>
       <label><span className="label">Closing date <span className="font-normal text-navy">(optional)</span></span><input className="field" type="date" name="deadline" min={initial?.deadline && initial.deadline.toISOString().slice(0, 10) < today ? undefined : today} defaultValue={initial?.deadline?.toISOString().slice(0, 10) ?? ""} /><span className="mt-1 block text-xs text-navy">Leave blank if applications are accepted until filled.</span></label>
-      <label className="md:col-span-2"><span className="label">Application instructions</span><input className="field" name="applicationMethod" required defaultValue={initial?.applicationMethod} placeholder="e.g. Submit your CV and cover letter on the careers page" /></label>
+      <label className="md:col-span-2"><span className="label">Application instructions</span><input className="field" name="applicationMethod" required minLength={5} maxLength={500} defaultValue={initial?.applicationMethod} placeholder="e.g. Submit your CV and cover letter on the careers page" /></label>
     </section>
     <section className="surface grid gap-4 md:grid-cols-2" aria-labelledby="op-contact">
       <div className="md:col-span-2"><h2 id="op-contact" className="text-[17px] font-bold text-ink">Your contact details</h2><p className="mt-1 text-sm text-navy">Only the OppScout review team sees these. A reviewer may call, email or WhatsApp you to confirm the opportunity before it goes live.</p></div>

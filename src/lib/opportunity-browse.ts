@@ -9,13 +9,21 @@ import { isUserVisibleOpportunity } from "@/services/trust/user-publication-poli
 
 export interface BrowseResult { items: OpportunityListItem[]; categories: string[]; counts: Record<string, number> }
 
+/** Whether seekers can see any listing at all right now. */
+export async function hasOpenOpportunities(now = new Date()): Promise<boolean> {
+  const open = await (await getRepository()).listOpportunities({ statuses: ["open", "closing_soon"] });
+  return open.some((item) => isUserVisibleOpportunity(item, now));
+}
+
 /** Show all trusted, current opportunities and rank personal matches within that safe set. */
 export async function browseOpportunities(userId: string, filters: { type?: string; query?: string }, now = new Date()): Promise<BrowseResult> {
   const repository = await getRepository();
-  const [all, profile] = await Promise.all([
+  const [all, profile, savedRows] = await Promise.all([
     repository.listOpportunities({ statuses: ["open", "closing_soon"] }),
     repository.getProfile(userId),
+    repository.listSaved(userId),
   ]);
+  const savedIds = new Map(savedRows.map((item) => [item.opportunityId, item.id]));
   const open = all.filter((item) => isUserVisibleOpportunity(item, now));
   const categories = allOpportunityTypes(open.map((item) => item.category));
   const counts: Record<string, number> = {};
@@ -43,7 +51,7 @@ export async function browseOpportunities(userId: string, filters: { type?: stri
       // Lower-case text the page filters on in the browser, so search and category changes need no server round trip.
       // The description is trimmed to keep the page payload small.
       const search = [item.title, organization, item.location, item.category, ...item.requiredSkills, item.description.slice(0, 300)].join(" ").toLowerCase();
-      return { id: item.id, title: item.title, organization, origin: item.origin ?? "catalog", verificationStatus: item.verificationStatus, category: item.category, location: item.location, workMode: item.workMode, deadline: item.deadline, matchScore: scores.get(item.id) ?? null, publicationDate: item.publicationDate, search };
+      return { id: item.id, title: item.title, organization, origin: item.origin ?? "catalog", verificationStatus: item.verificationStatus, category: item.category, location: item.location, workMode: item.workMode, deadline: item.deadline, matchScore: scores.get(item.id) ?? null, publicationDate: item.publicationDate, search, savedId: savedIds.get(item.id) ?? null };
     });
   return { items, categories, counts };
 }

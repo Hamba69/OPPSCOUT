@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/custom-icon";
 import { ExternalIcon } from "@/components/icons";
+import { rememberSaved } from "@/components/save-button";
 import { useTransientMessage } from "@/hooks/use-transient-message";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -39,6 +40,7 @@ export function OpportunityActions({
       }
       const body = await response.json() as { data?: { id?: string } };
       setCurrentSavedId(body.data?.id);
+      if (body.data?.id) rememberSaved(opportunityId, body.data.id);
       setMessage("Saved. We’ll keep track of any closing date.");
       // Re-render the page so the days-left countdown appears now that it is saved.
       router.refresh();
@@ -56,6 +58,7 @@ export function OpportunityActions({
         return;
       }
       setCurrentSavedId(undefined);
+      rememberSaved(opportunityId, null);
       setMessage("Removed from your saved opportunities.");
       router.refresh();
     } catch { setMessage("Could not connect. Please try again."); }
@@ -89,8 +92,8 @@ export function OpportunityActions({
         <Icon name="flag" size={20} />Report a problem
       </button>
     </div>
-    {reporting && <form onSubmit={report} className="mt-4 space-y-3 rounded-2xl glass-inset p-5"><label><span className="label">What looks wrong with this listing?</span><textarea className="field min-h-24" value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} required placeholder="For example: it asks for a payment, or the link does not match the organization." /></label>
-      <div className="flex gap-2"><button className="button" disabled={busy || !reason.trim()}>{busy ? "Sending…" : "Submit report"}</button><button type="button" className="button-secondary" onClick={() => setReporting(false)} disabled={busy}>Cancel</button></div></form>}
+    {reporting && <form onSubmit={report} className="mt-4 space-y-3 rounded-2xl glass-inset p-5"><label><span className="label">What looks wrong with this listing?</span><textarea className="field min-h-24" value={reason} onChange={(event) => setReason(event.target.value)} minLength={3} maxLength={200} required placeholder="For example: it asks for a payment, or the link does not match the organization." /></label>
+      <div className="flex gap-2"><button className="button" disabled={busy || reason.trim().length < 3}>{busy ? "Sending…" : "Submit report"}</button><button type="button" className="button-secondary" onClick={() => setReporting(false)} disabled={busy}>Cancel</button></div></form>}
     {message && <p className="mt-3 text-sm font-semibold text-[#6B4E00]" role="status" aria-live="polite">{message}</p>}
   </div>;
 }

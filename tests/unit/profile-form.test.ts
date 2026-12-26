@@ -66,8 +66,7 @@ describe("selectable matching profile", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "SQL" }));
     fireEvent.change(screen.getByLabelText("Search languages"), { target: { value: "english" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
-    fireEvent.change(screen.getByLabelText("Search opportunity types"), { target: { value: "jobs" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: "Jobs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jobs" }));
     fireEvent.change(screen.getByLabelText(/^Work arrangement/), { target: { value: "hybrid" } });
     fireEvent.click(screen.getByRole("button", { name: /Save changes/ }));
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalled());

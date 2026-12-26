@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ProfileMultiChoice, ProfileSelect } from "@/components/profile-choice";
+import { apiErrorMessage } from "@/lib/api-error-message";
 import { dateOfBirthProblem } from "@/lib/date-of-birth";
-import { calculateProfileCompleteness, getMissingCoreFields, getMissingOptionalFields } from "@/services/profile/completeness";
+import { githubAddress, withHttps } from "@/lib/web-address";
+import { calculateProfileCompleteness, getMissingCoreFields, getMissingForMatching, getMissingOptionalFields } from "@/services/profile/completeness";
 import type { ProfileChoice, ProfileChoices } from "@/services/profile/choices";
 
 export interface ExperienceItem { title: string; organization: string; months: number }
@@ -66,7 +68,7 @@ function TagInput({ label, hint, values, onChange, placeholder }: { label: strin
   }
   return <div><span className="label">{label} <span className="ml-1 text-xs font-medium text-navy">(optional)</span></span>
     <div className="flex gap-2"><input className="field" value={draft} maxLength={120} placeholder={placeholder} aria-label={label}
-      onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(); } }} />
+      onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(); } }} onBlur={add} />
       <button type="button" className="button-secondary button-tone tone-teal shrink-0" onClick={add} disabled={!draft.trim()}>Add</button></div>
     <p className="mt-1 text-xs text-navy">{hint}</p>
     {values.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{values.map((value) => <li key={value}><button type="button" onClick={() => onChange(values.filter((item) => item !== value))} aria-label={`Remove ${value}`}
@@ -105,6 +107,7 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [dirty, setDirty] = useState(false);
+  const [problem, setProblem] = useState("");
   useEffect(() => {
     if (status !== "error") return;
     const timeout = window.setTimeout(() => setStatus("idle"), 10000);
@@ -138,6 +141,7 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
   const completeness = calculateProfileCompleteness(completenessProfile);
   const incompleteFields = getMissingCoreFields(completenessProfile);
   const optionalFields = getMissingOptionalFields(completenessProfile);
+  const neededForMatches = getMissingForMatching(completenessProfile);
   const remainingLabel = `${incompleteFields.length ? `Fields remaining: ${incompleteFields.join(", ")}.` : "All profile fields are complete."}${optionalFields.length ? ` Optional extras: ${optionalFields.join(", ")}.` : ""}`;
 
   function validate(): Errors {
@@ -155,6 +159,7 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
     event.preventDefault();
     const found = validate();
     setErrors(found);
+    setProblem("");
     if (Object.keys(found).length) { setStatus("error"); document.getElementById("personal")?.scrollIntoView?.({ behavior: "smooth" }); return; }
     setStatus("saving");
     const experience = (items: ExperienceItem[]): { title: string; organization?: string; months: number }[] => items.filter((item) => item.title.trim())
@@ -166,15 +171,15 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
       workExperience: experience(state.workExperience), internshipExperience: experience(state.internshipExperience),
       opportunityCategories: state.opportunityCategories, careerInterests: state.careerInterests, preferredLocations: state.preferredLocations,
       workModePreference: state.workModePreference || null,
-      githubUrl: state.githubUrl.trim() || null, portfolioUrl: state.portfolioUrl.trim() || null,
-      otherLinks: state.otherLinks.filter((item) => item.label.trim() && item.url.trim()),
-      projects: state.projects.filter((item) => item.title.trim()).map((item) => ({ ...item, url: item.url.trim() || undefined, role: item.role.trim() || undefined })),
+      githubUrl: githubAddress(state.githubUrl) || null, portfolioUrl: withHttps(state.portfolioUrl) || null,
+      otherLinks: state.otherLinks.filter((item) => item.label.trim() && item.url.trim()).map((item) => ({ ...item, url: withHttps(item.url) })),
+      projects: state.projects.filter((item) => item.title.trim()).map((item) => ({ ...item, url: withHttps(item.url) || undefined, role: item.role.trim() || undefined })),
       // Sharing profiles with organisations is retired; saving turns off any earlier opt-in.
       shareWithOrganizations: false, shareContactDetails: false,
     };
     try {
       const response = await fetch("/api/v1/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!response.ok) { setStatus("error"); return; }
+      if (!response.ok) { setProblem(await apiErrorMessage(response, "")); setStatus("error"); return; }
       // Every successful save, first-time or edit, goes straight to the matches, refreshed for the new profile.
       setDirty(false); setStatus("saved");
       router.push(nextPath); router.refresh();
@@ -230,8 +235,8 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
       </Section>
 
       <Section id="preferences" title="Opportunity preferences" hint="Tell us what you are looking for so we can rank it first." done={done.preferences}>
-        <ProfileMultiChoice name="opportunityCategories" label="Opportunity types" hint="Choose the types you want to see." options={choices.opportunityCategories} values={state.opportunityCategories} onChange={(v) => set("opportunityCategories", v)} />
-        <ProfileMultiChoice name="careerInterests" label="Career interests" hint="Sectors or areas you want to work in." options={choices.careerInterests} values={state.careerInterests} onChange={(v) => set("careerInterests", v)} />
+        <ProfileMultiChoice name="opportunityCategories" label="Opportunity types" hint="Choose the types you want to see." options={choices.opportunityCategories} values={state.opportunityCategories} onChange={(v) => set("opportunityCategories", v)} allowCustom={false} showAll />
+        <ProfileMultiChoice name="careerInterests" label="Career interests" hint="Sectors or areas you want to work in." options={choices.careerInterests} values={state.careerInterests} onChange={(v) => set("careerInterests", v)} allowCustom={false} showAll />
         <ProfileMultiChoice name="preferredLocations" label="Preferred locations" hint="Districts in Uganda where you would be willing to work or study, or anywhere in Uganda." options={choices.preferredLocations} values={state.preferredLocations} onChange={(v) => set("preferredLocations", v)} allowCustom={false} />
         <Field label="Work arrangement"><select className="field" value={state.workModePreference} onChange={(event) => set("workModePreference", event.target.value as State["workModePreference"])}>{WORK_MODES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
       </Section>
@@ -255,9 +260,10 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
       {/* Sits at the bottom edge (there is no bottom navigation), and fields keep clear of it when focused. */}
       <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-10 flex flex-wrap items-center gap-3 rounded-3xl glass-strong p-3 shadow-soft md:bottom-4">
         <button className="button" disabled={status === "saving" || status === "saved"}>{status === "saving" || status === "saved" ? "Saving…" : isNew ? "Save and see my matches" : "Save changes"}</button>
-        <p className="min-w-0 flex-1 text-sm" role="status" aria-live="polite">
-          {status === "error" && <span className="font-medium text-[#6B4E00]">{Object.keys(errors).length ? "Please correct the highlighted fields." : "We could not save your profile. Please try again."}</span>}
-          {status === "idle" && dirty && <span className="text-navy">You have unsaved changes.</span>}
+        <p className="min-w-0 flex-1 basis-full text-sm empty:hidden sm:basis-0" role="status" aria-live="polite">
+          {status === "error" && <span className="font-medium text-[#6B4E00]">{Object.keys(errors).length ? "Please correct the highlighted fields under Personal details." : `We could not save your profile. ${problem || "Please try again."}`}</span>}
+          {status === "idle" && neededForMatches.length > 0 && <span className="text-navy">Needed for matches: {neededForMatches[0].toLowerCase()}{neededForMatches.length > 1 && ` and ${neededForMatches.length - 1} more`}</span>}
+          {status === "idle" && !neededForMatches.length && dirty && <span className="text-navy">You have unsaved changes.</span>}
         </p>
       </div>
     </form>

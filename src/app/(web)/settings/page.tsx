@@ -6,8 +6,9 @@ import { SettingsForm } from "@/components/settings-form";
 import { PushNotificationsToggle } from "@/components/push-notifications-toggle";
 import { AccountDataActions } from "@/components/account-data-actions";
 import { ProfileArea } from "@/components/profile-area";
-import { requirePageAuth } from "@/lib/auth";
+import { getPageUserEmail, requirePageAuth } from "@/lib/auth";
 import { getRepository } from "@/lib/repository";
+import { configuredChannels } from "@/services/notifications/channels";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Account" };
@@ -21,7 +22,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="surface" aria-labelledby="account-settings">
           <h2 id="account-settings" className="surface-title">Account</h2>
-          <p className="mt-3 text-sm font-semibold text-ink">{profile?.email ?? "Your signed-in account"}</p>
+          <p className="mt-3 text-sm font-semibold text-ink">{(await getPageUserEmail()) ?? profile?.email ?? "Your signed-in account"}</p>
           <p className="mt-1 text-[13px] text-navy">Signed in with email and password</p>
           <form action="/auth/logout" method="post" className="mt-4"><button className="button-secondary button-tone tone-coral"><Icon name="signOut" size={15} strokeWidth={2.2} />Sign out</button></form>
         </section>
@@ -35,7 +36,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
         <h2 id="notification-settings" className="section-title">Notifications</h2>
         <p className="mt-1 text-[13px] text-navy">Choose how and when we notify you about new matches and closing dates.</p>
         <PushNotificationsToggle />
-        <SettingsForm channel={profile?.preferredChannel ?? "email"} secondaryChannels={profile?.secondaryChannels ?? []} frequency={profile?.notificationFrequency ?? "instant"} enabled={profile?.notificationsEnabled ?? true} />
+        <SettingsForm channel={profile?.preferredChannel ?? "web"} secondaryChannels={profile?.secondaryChannels ?? []} frequency={profile?.notificationFrequency ?? "instant"} enabled={profile?.notificationsEnabled ?? true} available={configuredChannels()} />
       </section>
       <section className="surface" aria-labelledby="your-data">
         <h2 id="your-data" className="surface-title">Your data</h2>

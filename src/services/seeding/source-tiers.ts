@@ -43,6 +43,7 @@ const AGGREGATOR_HOSTS = [
 const ATS_HOSTS = [
   "greenhouse.io", "lever.co", "workable.com", "ashbyhq.com", "smartrecruiters.com", "myworkdayjobs.com", "icims.com",
   "bamboohr.com", "recruitee.com", "breezy.hr", "teamtailor.com", "pinpointhq.com", "jobvite.com", "taleo.net",
+  "applytojob.com",
 ];
 /**
  * Employer job boards on hiring systems whose web address does not carry the employer's name (Oracle Cloud
@@ -54,6 +55,8 @@ export const KNOWN_EMPLOYER_BOARDS: Record<string, string> = {
   "erey.fa.em3.oraclecloud.com": "airtel.africa", // Airtel Africa Careers (Airtel Uganda)
   "fa-emqf-saasfaprod1.fa.ocs.oraclecloud.com": "ecobank.com", // Ecobank careers
   "hcri.fa.em2.oraclecloud.com": "savethechildren.net", // Save the Children careers
+  "ejwl.fa.us2.oraclecloud.com": "marriott.com", // Careers at Marriott (Kampala hotel roles)
+  "acareerbyagl.talent-soft.com": "aglgroup.com", // AGL (Africa Global Logistics) careers
 };
 const GENERIC_NAME_WORDS = new Set(["the", "and", "for", "foundation", "international", "organisation", "organization", "africa", "african", "uganda", "united", "global", "fund", "trust", "programme", "program", "commission", "secretariat", "centre", "center", "institute", "university"]);
 

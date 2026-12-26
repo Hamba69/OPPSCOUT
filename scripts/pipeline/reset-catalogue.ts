@@ -1,57 +1,74 @@
 /**
- * Start the catalogue again: permanently deletes existing listings. Dry run by default.
+ * Start the catalogue again: permanently deletes listings. Dry run by default.
  *
- *   npx tsx scripts/pipeline/reset-catalogue.ts                              # shows what would go
- *   npx tsx scripts/pipeline/reset-catalogue.ts --apply                      # deletes catalogue listings
- *   npx tsx scripts/pipeline/reset-catalogue.ts --apply --include-member-posts   # also deletes listings people posted
+ *   npm run catalogue:reset                                        # shows what would go, deletes nothing
+ *   npm run catalogue:reset -- --all                               # the same, counting every listing
+ *   npm run catalogue:reset -- --all --apply --confirm DELETE-ALL  # backs up, then deletes every listing
  *
- * Deleting a listing also deletes users' saves and match scores for it (database cascade); event logs keep
- * their rows without the link. Listings checked in the last 12 hours are kept, so a batch staged today survives.
- * Organisations are not touched.
+ * Without --all, listings that members posted (add --include-member-posts) and listings checked in the last
+ * 12 hours are kept, so a batch staged today survives.
+ *
+ * Deleting a listing also deletes people's saves and match scores for it (database cascade) and any publisher
+ * shortlist entries. Event logs and notifications keep their history without the link. People's accounts,
+ * profiles, feedback and organisations are not touched. A full copy of everything deleted is written to
+ * backups/ first (kept out of Git: it can hold posters' contact details).
  */
-import { fetchAll, getClient, parseArgs } from "./lib";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { fetchAll, getClient, parseArgs, type Row } from "./lib";
 
 const { flags } = parseArgs(process.argv.slice(2));
+const LINKED = ["SavedOpportunity", "MatchResult", "SeekerPipelineEntry"] as const;
 
 async function main(): Promise<void> {
   const apply = flags.has("apply");
-  const includeMemberPosts = flags.has("include-member-posts");
+  const all = flags.has("all");
+  const includeMemberPosts = all || flags.has("include-member-posts");
   const client = getClient();
   const rows = await fetchAll(client, "Opportunity");
   const keepAfter = Date.now() - 12 * 3_600_000;
-  const recent = rows.filter((r) => Date.parse(String(r.checkedAt)) > keepAfter);
-  const old = rows.filter((r) => !recent.includes(r));
-  const memberPosts = old.filter((r) => r.origin === "organization");
-  const catalogue = old.filter((r) => r.origin !== "organization");
-  const targets = includeMemberPosts ? old : catalogue;
-  const ids = targets.map((r) => String(r.id));
+  const recent = all ? [] : rows.filter((row) => Date.parse(String(row.checkedAt)) > keepAfter);
+  const old = rows.filter((row) => !recent.includes(row));
+  // Seeded listings are "catalog"; everything else was posted by a member or an old publisher account.
+  const memberPosts = old.filter((row) => row.origin !== "catalog");
+  const targets = includeMemberPosts ? old : old.filter((row) => row.origin === "catalog");
+  const ids = targets.map((row) => String(row.id));
+  const wanted = new Set(ids);
 
-  const count = async (table: string): Promise<number> => {
-    let total = 0;
-    for (let i = 0; i < ids.length; i += 200) {
-      const { count: n, error } = await client.from(table).select("id", { count: "exact", head: true }).in("opportunityId", ids.slice(i, i + 200));
-      if (error) throw new Error(`Could not count ${table}: ${error.message}`);
-      total += n ?? 0;
-    }
-    return total;
-  };
-  const [saves, matches] = await Promise.all([count("SavedOpportunity"), count("MatchResult")]);
+  const linked: Record<string, Row[]> = {};
+  for (const table of LINKED) linked[table] = (await fetchAll(client, table)).filter((row) => wanted.has(String(row.opportunityId)));
 
+  console.log(`Database:                                 ${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).host}`);
   console.log(`Listings in the database:                 ${rows.length}`);
-  console.log(`  kept (checked in the last 12 hours):    ${recent.length}`);
-  console.log(`  catalogue listings (seeded by you):     ${catalogue.length}`);
-  console.log(`  posted by members/publishers:           ${memberPosts.length}${includeMemberPosts ? "" : "  (kept; add --include-member-posts to delete them too)"}`);
+  if (!all) console.log(`  kept (checked in the last 12 hours):    ${recent.length}`);
+  console.log(`  seeded by you:                          ${old.length - memberPosts.length}`);
+  console.log(`  posted by members or publishers:        ${memberPosts.length}${includeMemberPosts ? "" : "  (kept; add --include-member-posts to delete them too)"}`);
   console.log(`Will delete:                              ${ids.length} listings`);
-  console.log(`  which also removes ${saves} user saves and ${matches} match scores.`);
-  if (!apply) { console.log("\nDry run: nothing was deleted. Add --apply to delete."); return; }
+  console.log(`  and with them ${linked.SavedOpportunity!.length} saves, ${linked.MatchResult!.length} match scores and ${linked.SeekerPipelineEntry!.length} shortlist entries.`);
+  if (!apply) { console.log("\nDry run: nothing was deleted."); return; }
+  if (!ids.length) { console.log("\nNothing to delete."); return; }
+  if (all && flags.get("confirm") !== "DELETE-ALL") throw new Error("Nothing was deleted. To delete every listing, add: --confirm DELETE-ALL");
 
-  let deleted = 0;
+  mkdirSync("backups", { recursive: true });
+  const file = join("backups", `catalogue-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  writeFileSync(file, JSON.stringify({ Opportunity: targets, ...linked }, null, 1), { mode: 0o600 });
+  const copied = (JSON.parse(readFileSync(file, "utf8")) as { Opportunity: Row[] }).Opportunity.length;
+  if (copied !== ids.length) throw new Error("Nothing was deleted: the backup is incomplete.");
+  console.log(`\nBackup saved: ${file}`);
+
   for (let i = 0; i < ids.length; i += 100) {
-    const { error } = await client.from("Opportunity").delete().in("id", ids.slice(i, i + 100));
-    if (error) throw new Error(`Delete failed after ${deleted}: ${error.message}`);
-    deleted += Math.min(100, ids.length - i);
+    const batch = ids.slice(i, i + 100);
+    const shortlist = await client.from("SeekerPipelineEntry").delete().in("opportunityId", batch);
+    if (shortlist.error) throw new Error(`Stopped after ${i} listings: ${shortlist.error.message}`);
+    const { error } = await client.from("Opportunity").delete().in("id", batch);
+    if (error) throw new Error(`Stopped after ${i} listings: ${error.message}`);
   }
-  console.log(`\nDeleted ${deleted} listings. The catalogue now has ${rows.length - deleted}.`);
+
+  const left = await fetchAll(client, "Opportunity");
+  const missed = left.filter((row) => wanted.has(String(row.id))).length;
+  if (missed) throw new Error(`${missed} listings are still there. Run it again.`);
+  console.log(`Deleted ${ids.length} listings. Listings in the database now: ${left.length}.`);
 }
 
 main().catch((error: unknown) => { console.error("Reset failed:", error instanceof Error ? error.message : error); process.exit(1); });

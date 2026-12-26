@@ -31,8 +31,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps): Promi
             className="mb-6 rounded-2xl border border-coral bg-coral/15 p-3 text-sm font-bold text-ink"
             role="alert"
           >
-            Your email link is invalid or has expired. To reset your password, enter your email below
-            and choose “Forgot password?”.
+            We could not open that email link here. If you were confirming a new account, your email may already
+            be confirmed, so try logging in below. If you were resetting your password, choose “Forgot password?”
+            for a new link and open it in this same browser.
           </p>
         )}
 

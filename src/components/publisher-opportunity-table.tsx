@@ -71,7 +71,7 @@ export function PublisherOpportunityTable({
     <>
       {filterable && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-ink">{filteredOpportunities.length} postings</h2>
+          <h2 className="text-lg font-bold text-ink">{filteredOpportunities.length} {filteredOpportunities.length === 1 ? "posting" : "postings"}</h2>
           <div className="flex flex-wrap gap-2" aria-label="Filter opportunities by status">
             {filters.map((item) => (
               <button key={item} type="button" className="chip" aria-pressed={filter === item} onClick={() => setFilter(item)}>

@@ -17,9 +17,9 @@ export function ProfileSelect({ name, label, options, value, onChange, allowCust
   </select></label>{custom && <label className="mt-2 block"><span className="label">{name === "location" ? "Your location" : `Your ${label.toLowerCase()}`}</span><input className="field" value={value} maxLength={120} onChange={(event) => onChange(event.target.value)} placeholder="Type here" /></label>}</div>;
 }
 
-interface MultiProps { name: string; label: string; hint: string; options: ProfileChoice[]; values: string[]; onChange: (values: string[]) => void; allowCustom?: boolean }
+interface MultiProps { name: string; label: string; hint: string; options: ProfileChoice[]; values: string[]; onChange: (values: string[]) => void; allowCustom?: boolean; /** Show every option as a button. For short lists, so nobody has to guess what to type. */ showAll?: boolean }
 
-export function ProfileMultiChoice({ name, label, hint, options, values, onChange, allowCustom = true }: MultiProps): React.JSX.Element {
+export function ProfileMultiChoice({ name, label, hint, options, values, onChange, allowCustom = true, showAll = false }: MultiProps): React.JSX.Element {
   const id = useId();
   const [search, setSearch] = useState("");
   const selected = new Set(values);
@@ -44,7 +44,8 @@ export function ProfileMultiChoice({ name, label, hint, options, values, onChang
   return <fieldset className="min-w-0 rounded-3xl glass-card p-4 sm:p-5" aria-describedby={`${id}-hint`}>
     <legend className="px-2 font-extrabold">{label}</legend>
     <div className="flex items-start justify-between gap-3"><p id={`${id}-hint`} className="text-sm text-navy">{hint}</p><span className="shrink-0 rounded-full bg-butter px-2.5 py-1 text-xs font-bold" aria-live="polite">{values.length} selected</span></div>
-    <label className="mt-4 block"><span className="sr-only">Search {label.toLowerCase()}</span><input className="field" type="search" value={search} maxLength={120} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); if (query && !exactMatch) addCustom(); } }} placeholder={`Type to search ${label.toLowerCase()}`} /></label>
+    {showAll && <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={label}>{allOptions.map((option) => <button key={option.value} type="button" className="chip" aria-pressed={selected.has(option.value)} disabled={!selected.has(option.value) && values.length >= 50} onClick={() => toggle(option.value)}>{selected.has(option.value) && <Icon name="check" size={18} />}{option.label}</button>)}</div>}
+    {!showAll && <><label className="mt-4 block"><span className="sr-only">Search {label.toLowerCase()}</span><input className="field" type="search" value={search} maxLength={120} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); if (query && !exactMatch) addCustom(); } }} placeholder={`Type to search ${label.toLowerCase()}`} /></label>
     {query && <div className="mt-3 max-h-64 space-y-1 overflow-y-auto rounded-xl border border-white/80 bg-white/85 p-2 shadow-soft backdrop-blur-xl">
       {filtered.map((option) => <label key={option.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-sm font-semibold text-ink hover:bg-butter">
         <input className="peer sr-only" type="checkbox" name={name} value={option.value} checked={selected.has(option.value)} disabled={!selected.has(option.value) && values.length >= 50} onChange={() => toggle(option.value)} />
@@ -55,6 +56,6 @@ export function ProfileMultiChoice({ name, label, hint, options, values, onChang
       {allowCustom && !exactMatch && <button type="button" className="button-secondary mt-2" onClick={addCustom} disabled={!query || values.length >= 50}>Add “{query}”</button>}
     </div>}
     {!query && <p className="mt-2 text-xs text-navy">{allowCustom ? "Start typing to find an option, or add your own." : "Start typing to find an option."}</p>}
-    {values.length > 0 && <div className="mt-3 flex flex-wrap gap-2" aria-label={`Selected ${label.toLowerCase()}`}>{values.map((value) => <button key={value} type="button" onClick={() => toggle(value)} aria-label={`Remove ${choiceLabel(value)}`} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#FBE7A1] bg-[#FFF8DC] px-3 py-1 text-sm font-semibold text-ink hover:border-[#F5D76E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{allOptions.find((option) => option.value === value)?.label}<Icon name="close" size={18} /></button>)}</div>}
+    {values.length > 0 && <div className="mt-3 flex flex-wrap gap-2" aria-label={`Selected ${label.toLowerCase()}`}>{values.map((value) => <button key={value} type="button" onClick={() => toggle(value)} aria-label={`Remove ${choiceLabel(value)}`} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#FBE7A1] bg-[#FFF8DC] px-3 py-1 text-sm font-semibold text-ink hover:border-[#F5D76E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{allOptions.find((option) => option.value === value)?.label}<Icon name="close" size={18} /></button>)}</div>}</>}
   </fieldset>;
 }

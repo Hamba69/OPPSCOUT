@@ -20,7 +20,8 @@ const INSTALL_KEY = "oppscout.install-dismissed-at";
 const NOTIFY_KEY = "oppscout.notify-dismissed-at";
 // Pages for signed-in seekers, where turning on notifications makes sense.
 const SIGNED_IN_PATHS = ["/feed", "/saved", "/opportunities", "/opportunity", "/profile", "/settings"];
-const HIDDEN_PATHS = ["/admin", "/login", "/confirm-age", "/reset-password", "/auth"];
+// Browsing pages only: the banner would cover the front page, and the fields on the forms.
+const INSTALL_PATHS = ["/feed", "/opportunities", "/saved"];
 
 function snoozed(key: string): boolean {
   try {
@@ -41,12 +42,11 @@ const noSubscription = (): (() => void) => () => undefined;
 
 /** Which invitation fits this page and device, if any. Only runs in the browser. */
 function bannerFor(pathname: string, canInstall: boolean): Banner {
-  if (startsWithAny(pathname, HIDDEN_PATHS)) return null;
   if (isStandalone()) {
     const askToNotify = startsWithAny(pathname, SIGNED_IN_PATHS) && pushSupport() === "supported" && Notification.permission === "default" && !snoozed(NOTIFY_KEY);
     return askToNotify ? "notify" : null;
   }
-  if (snoozed(INSTALL_KEY)) return null;
+  if (!startsWithAny(pathname, INSTALL_PATHS) || snoozed(INSTALL_KEY)) return null;
   if (canInstall) return "install";
   return isIos() ? "ios-install" : null;
 }
@@ -112,7 +112,7 @@ export function InstallPrompt(): React.JSX.Element | null {
 
   const title = banner === "notify" ? "Don't miss a deadline" : "Get the OppScout app";
   return (
-    <div role="dialog" aria-labelledby="install-prompt-title" className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-md md:bottom-6">
+    <div role="dialog" aria-labelledby="install-prompt-title" className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-50 mx-auto max-w-md md:bottom-6">
       <div className="surface !p-4 shadow-xl">
         <div className="flex items-start gap-3">
           <Image src="/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />

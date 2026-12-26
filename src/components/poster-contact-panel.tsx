@@ -20,7 +20,8 @@ export function PosterContactPanel({ id, title, contact, initialLog }: { id: str
   const save = (): void => {
     setMessage("");
     startTransition(async () => {
-      const response = await fetch(`/api/v1/admin/opportunities/${id}/contact-log`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method, note }) });
+      const response = await fetch(`/api/v1/admin/opportunities/${id}/contact-log`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method, note }) }).catch(() => null);
+      if (!response) { setMessage("Could not connect. Check your connection and try again."); return; }
       if (!response.ok) { setMessage(await apiErrorMessage(response, "The note could not be saved.")); return; }
       const body = await response.json() as { data: { contactLog: string[] } };
       setLog(body.data.contactLog);

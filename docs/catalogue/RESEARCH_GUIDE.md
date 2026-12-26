@@ -67,6 +67,11 @@ Every field you can fill from the page, fill. Quote the page for the three claim
   rule above and leave the missing time out of the description. Use `unresolved` only for a real conflict or
   a fact you cannot find.
 - `deadlineQuote`: the sentence from the page that states the deadline (or says applications are rolling).
+- **No closing date at all.** Many employer job boards (hotels, hospitals, schools, logistics firms, NGOs) publish no
+  closing date and close the role when it is filled. List these as `deadlineType: "rolling"` with the exact
+  `deadlineQuote` "No closing date is stated on the official advert; the employer closes it when filled.", and end the
+  description with "No closing date is published, so apply soon." The app hides a rolling listing that has not been
+  re-checked for 14 days, so these must be re-confirmed (re-run their file) at least every two weeks.
 - `ugandanEligibility`:
   - `explicit`: the page names Uganda.
   - `region_includes_uganda`: the page says, for example, "African countries" or "Commonwealth countries" and Uganda is in it.

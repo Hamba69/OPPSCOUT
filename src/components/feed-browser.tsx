@@ -2,6 +2,7 @@
 
 import type { IconName } from "@/components/app-shell";
 import type { MatchCardProps } from "@/components/match-card";
+import { matchesSearch } from "@/lib/text-search";
 
 export type FeedItem = MatchCardProps & { category: string; categoryLabel: string };
 export type Sort = "best" | "closing";
@@ -35,8 +36,7 @@ export function feedCategories(items: FeedItem[]): FeedCategory[] {
 
 /** Search text, then sort, over a list of matches. */
 export function searchAndSort(items: FeedItem[], query: string, sort: Sort): FeedItem[] {
-  const needle = query.trim().toLowerCase();
-  const filtered = items.filter((item) => `${item.title} ${item.organization} ${item.location}`.toLowerCase().includes(needle));
+  const filtered = items.filter((item) => matchesSearch(query, `${item.title} ${item.organization} ${item.location}`));
   return sort === "closing" ? [...filtered].sort((a, b) => (closesAt(a) === closesAt(b) ? 0 : closesAt(a) < closesAt(b) ? -1 : 1)) : filtered;
 }
 

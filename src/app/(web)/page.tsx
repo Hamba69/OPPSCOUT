@@ -23,7 +23,7 @@ const featureIcons = {
 const features: { icon: keyof typeof featureIcons; title: string; text: string }[] = [
   { icon: "match", title: "Matched to you", text: "Only opportunities you qualify for, ranked by how well they fit your studies and skills." },
   { icon: "shield", title: "Reviewed by our team", text: "Every listing is checked before you see it, so you can trust what you apply for." },
-  { icon: "clock", title: "Deadline reminders", text: "Save what you like and we'll remind you before it closes." },
+  { icon: "clock", title: "Deadlines in view", text: "Save what you like and see at a glance what closes first." },
   { icon: "grid", title: "Every kind in one place", text: "Jobs, scholarships, internships, grants, fellowships and training together." },
   { icon: "pin", title: "Built for Uganda", text: "Opportunities across the country, plus international ones Ugandans can apply for." },
   { icon: "chart", title: "Strengthen your profile", text: "Simple tips show what to add next to open up more matches." },
@@ -51,6 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <h1 className="landing-title landing-title-centred rise">The right opportunity is <strong>already out there.</strong></h1>
           <p className="rise rise-2 max-w-[31rem] text-[17px] leading-relaxed text-navy">Jobs, scholarships, internships, grants and so much more, all brought closer to you.</p>
           <Link href={SIGNUP} className="button rise rise-3 !min-h-[3.25rem] !px-8 !text-base">Get started</Link>
+          <p className="rise rise-3 text-sm text-navy">Already have an account? <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-ink underline underline-offset-4">Log in</Link></p>
         </div>
       </section>
 

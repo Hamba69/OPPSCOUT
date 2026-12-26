@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-let pathname = "/";
+let pathname = "/feed";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 import { InstallPrompt } from "@/components/install-prompt";
@@ -13,7 +13,7 @@ function setUserAgent(value: string): void {
 }
 
 beforeEach(() => {
-  pathname = "/";
+  pathname = "/feed";
   window.localStorage.clear();
   window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   setUserAgent("Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile");
@@ -39,9 +39,9 @@ describe("install prompt", () => {
     expect(screen.getByText(/Add to Home Screen/)).toBeTruthy();
   });
 
-  it("stays out of the way on admin and sign-in pages", () => {
+  it.each(["/login", "/admin", "/", "/profile", "/dashboard/new"])("stays out of the way on %s", (path) => {
     setUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1");
-    pathname = "/login";
+    pathname = path;
     render(createElement(InstallPrompt));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

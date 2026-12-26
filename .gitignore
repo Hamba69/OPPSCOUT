@@ -12,6 +12,8 @@ tsconfig.tsbuildinfo
 # Catalogue working files: daily research JSON and pipeline run reports stay on the owner's machine.
 imports/seeding-runs/
 recheck-queue.json
+# Copies of deleted listings: they can hold posters' contact details.
+backups/
 research-plan.json
 
 .vercel

@@ -376,11 +376,13 @@ export class SupabaseRepository extends AdminDataRepository implements Repositor
     if (data) return savedFromRow(data);
 
     const { data: existing, error: existingError } = await this.client.from("SavedOpportunity")
-      .select("id")
+      .select("*")
       .eq("userId", userId)
       .eq("opportunityId", opportunityId)
       .single();
     const saved = checked(existing, existingError, "Could not find saved opportunity");
+    // Saving again must not undo "Applied".
+    if (savedFromRow(saved).status === "applied") return savedFromRow(saved);
     const { data: updated, error: updateError } = await this.client.from("SavedOpportunity")
       .update({ status: "saved", updatedAt: new Date().toISOString() })
       .eq("id", saved.id)

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Icon } from "@/components/app-shell";
 import { organizationInitials } from "@/components/score-first-card";
+import { matchesSearch } from "@/lib/text-search";
 
 export interface SavedListItem {
   id: string;
@@ -26,9 +27,9 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  const needle = query.trim().toLowerCase();
+  const needle = query.trim();
   const visible = items.filter((item) => (!appliedOnly || item.status === "applied")
-    && (!needle || `${item.title} ${item.organization} ${item.category}`.toLowerCase().includes(needle)));
+    && matchesSearch(query, `${item.title} ${item.organization} ${item.category}`));
 
   async function toggleApplied(item: SavedListItem): Promise<void> {
     const next = item.status === "applied" ? "saved" : "applied";
@@ -69,10 +70,10 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
               return <article key={item.id} className="opp-card">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#5B6576]">{item.category}</span>
-                  <label className={`status-pill relative z-10 cursor-pointer select-none ${isApplied ? "is-applied" : "is-unticked"} has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber/40`}>
+                  <label className={`status-pill !normal-case relative z-10 cursor-pointer select-none ${isApplied ? "is-applied" : "is-unticked"} has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber/40`}>
                     <input type="checkbox" className="sr-only" checked={isApplied} disabled={busy === item.id} onChange={() => void toggleApplied(item)} aria-label={`Applied to ${item.title}`} />
                     <span aria-hidden="true" className={`flex size-3.5 items-center justify-center rounded-[4px] border-[1.5px] ${isApplied ? "border-[#145347] bg-[#145347] text-white" : "border-ink/35 bg-white"}`}>{isApplied ? <Icon name="check" size={11} strokeWidth={3} /> : null}</span>
-                    {isApplied ? "Applied" : "Apply"}
+                    {isApplied ? "Applied" : "Mark as applied"}
                   </label>
                 </div>
                 <div className="flex min-h-0 flex-1 items-start gap-3">
@@ -90,8 +91,8 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
             })}
           </div>
         : <div className="surface text-center">
-            <h2 className="text-lg font-bold text-ink">{needle ? "Nothing matches that search" : "No applications ticked yet"}</h2>
-            <p className="mt-2 text-sm text-navy">{needle ? "Try a different word." : "Tick Applied on a saved opportunity to keep track of it here."}</p>
+            <h2 className="text-lg font-bold text-ink">{needle ? "Nothing matches that search" : "No applications marked yet"}</h2>
+            <p className="mt-2 text-sm text-navy">{needle ? "Try a different word." : "Tap “Mark as applied” on a saved opportunity to keep track of it here."}</p>
           </div>}
     </section>
   </>;

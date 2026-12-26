@@ -14,7 +14,7 @@ export function LegalPage({ title, children }: { title: string; children: React.
       </header>
       {children}
       <h2>Contact</h2>
-      <p>{LEGAL.entity} operates OppScout.{LEGAL.postalAddress ? ` Its address is ${LEGAL.postalAddress}.` : ""} Questions, requests and complaints about this document may be sent {LEGAL.privacyEmail ? `by email to ${LEGAL.privacyEmail}` : "through the Feedback page in the app"}.</p>
+      <p>{LEGAL.entity !== "OppScout" ? `${LEGAL.entity} operates OppScout. ` : ""}{LEGAL.postalAddress ? `Our address is ${LEGAL.postalAddress}. ` : ""}Questions, requests and complaints about this document may be sent {LEGAL.privacyEmail ? `by email to ${LEGAL.privacyEmail}` : "through the Feedback page in the app"}.</p>
       <footer className="legal-doc-foot">
         <span>{title} · {LEGAL.entity}</span>
       </footer>

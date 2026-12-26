@@ -56,6 +56,12 @@ export function calculateProfileCompleteness(profile: ProfileInput): number {
   return Math.round(((CORE_PROFILE_FIELDS.length - getMissingCoreFields(profile).length) / CORE_PROFILE_FIELDS.length) * 100);
 }
 
+/** What matching depends on that is still empty, in the order the profile form asks for it. */
+export function getMissingForMatching(profile: ProfileInput): string[] {
+  const missing = new Set(getIncompleteProfileFields(profile));
+  return ["Full name", "Current location", "Education level", "Field of study", "Skills", "Opportunity types"].filter((label) => missing.has(label));
+}
+
 /** The details matching depends on. A profile with all of these is "complete" for the purpose of finding matches. */
 export function isProfileCompleteForMatching(profile: ProfileInput): boolean {
   return Boolean(profile.name?.trim() && profile.educationLevel && profile.fieldOfStudy && profile.location

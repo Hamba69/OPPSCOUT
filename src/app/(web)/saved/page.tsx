@@ -21,7 +21,7 @@ export default async function SavedPage(): Promise<React.JSX.Element> {
   const { userId } = auth;
   const saved = await repository.listSaved(userId);
   const opportunities = new Map((await repository.listOpportunities({ opportunityIds: saved.map((item) => item.opportunityId) })).map((opportunity) => [opportunity.id, opportunity]));
-  const now = Date.now();
+  const now = new Date().getTime();
   const daysUntil = (deadline: Date | null | undefined): number | null => deadline ? Math.ceil((deadline.getTime() - now) / 86_400_000) : null;
 
   // Soonest deadline first; closed ones and those with no deadline go last.

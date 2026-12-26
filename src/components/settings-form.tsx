@@ -7,11 +7,14 @@ export function SettingsForm({
   secondaryChannels,
   frequency,
   enabled,
+  available = ["email", "sms", "web"],
 }: {
   channel: string;
   secondaryChannels: string[];
   frequency: string;
   enabled: boolean;
+  /** The ways of reaching people that are set up on the server. */
+  available?: Array<"web" | "email" | "sms">;
 }): React.JSX.Element {
   const [message, setMessage] = useTransientMessage<string>();
 
@@ -34,7 +37,7 @@ export function SettingsForm({
           notificationsEnabled: data.get("enabled") === "on",
         }),
       });
-      setMessage(response.ok ? "Preferences saved." : "We could not save your preferences. Please try again.");
+      setMessage(response.ok ? "Preferences saved." : response.status === 404 ? "Fill in and save your profile first, then choose your notifications." : "We could not save your preferences. Please try again.");
     } catch {
       setMessage("Could not connect. Please try saving your preferences again.");
     }
@@ -44,14 +47,14 @@ export function SettingsForm({
     <form onSubmit={submit} className="card mt-4 space-y-4">
       <label>
         <span className="label">Best way to reach you</span>
-        <select name="preferredChannel" defaultValue={["email", "sms", "web"].includes(channel) ? channel : "web"} className="field">
-          <option value="email">Email</option>
-          <option value="sms">SMS</option>
-          <option value="web">In the app and on my phone</option>
+        <select name="preferredChannel" defaultValue={(available as string[]).includes(channel) ? channel : "web"} className="field">
+          {available.includes("email") && <option value="email">Email</option>}
+          {available.includes("sms") && <option value="sms">SMS</option>}
+          <option value="web">Notifications on my phone or computer</option>
         </select>
       </label>
 
-      <fieldset>
+      {available.length > 1 && <fieldset>
         <legend className="label">Also notify me through</legend>
         <div className="mt-1 flex flex-wrap gap-2">
           {(
@@ -60,7 +63,7 @@ export function SettingsForm({
               ["email", "Email"],
               ["sms", "SMS"],
             ] as const
-          ).map(([value, name]) => (
+          ).filter(([value]) => available.includes(value)).map(([value, name]) => (
             <label
               key={value}
               className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-butter px-3 py-1.5 text-sm font-semibold text-ink"
@@ -75,12 +78,12 @@ export function SettingsForm({
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
       <label>
         <span className="label">Notification frequency</span>
         <select name="frequency" defaultValue={frequency} className="field">
-          <option value="instant">Instant, for important matches</option>
+          <option value="instant">Whenever something suits me (checked every morning)</option>
           <option value="daily">Daily digest</option>
           <option value="weekly">Weekly digest</option>
         </select>
@@ -97,8 +100,8 @@ export function SettingsForm({
       </label>
 
       <p className="text-xs leading-5 text-navy">
-        We cap daily alerts, avoid duplicates for 48 hours, and only send deadline reminders at 7 days, 3
-        days, and 24 hours. Major changes to saved opportunities are always highlighted.
+        We check every morning. Reminders for closing dates come about 7 days, 3 days and 1 day before, and we limit
+        how many alerts you get each day.
       </p>
 
       <button type="submit" className="button">

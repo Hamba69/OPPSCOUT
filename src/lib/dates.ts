@@ -14,6 +14,11 @@ export function formatDate(value: DateInput, options: Intl.DateTimeFormatOptions
   return new Date(value).toLocaleDateString(LOCALE, { timeZone: APP_TIME_ZONE, ...options });
 }
 
+/** The last moment of a chosen closing date (YYYY-MM-DD) in Uganda, so a listing stays open all through that day. */
+export function endOfDayInUganda(date: string): string {
+  return new Date(`${date}T23:59:59+03:00`).toISOString();
+}
+
 /** A date and time in Uganda time. */
 export function formatDateTime(value: DateInput, options: Intl.DateTimeFormatOptions = {}): string {
   return new Date(value).toLocaleString(LOCALE, { timeZone: APP_TIME_ZONE, ...options });
