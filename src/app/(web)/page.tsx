@@ -51,7 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <h1 className="landing-title landing-title-centred rise">The right opportunity is <strong>already out there.</strong></h1>
           <p className="rise rise-2 max-w-[31rem] text-[17px] leading-relaxed text-navy">Jobs, scholarships, internships, grants and so much more, all brought closer to you.</p>
           <Link href={SIGNUP} className="button rise rise-3 !min-h-[3.25rem] !px-8 !text-base">Get started</Link>
-          <p className="rise rise-3 text-sm text-navy">Already have an account? <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-ink underline underline-offset-4">Log in</Link></p>
+          <p className="rise rise-3 text-sm text-navy">Already have an account? <Link href="/login?side=seeker" className="inline-flex min-h-11 items-center font-bold text-ink underline underline-offset-4">Log in</Link></p>
         </div>
       </section>
 
@@ -85,6 +85,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <h2 id="publishers-title" className="landing-heading !text-white">Have an opportunity <strong>to share?</strong></h2>
           <p className="text-[15px] leading-relaxed text-slate-300">Reach qualified candidates across Uganda. Every listing is reviewed before seekers see it.</p>
           <Link href="/login?mode=signup&side=publisher&next=%2Fdashboard%2Fnew" className="button mt-1.5 self-start">Post an opportunity</Link>
+          <p className="text-sm text-slate-300">Already posting? <Link href="/login?side=publisher" className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4">Log in to your postings</Link></p>
         </div>
         <ul className="relative grid flex-1 basis-[22rem] gap-3.5">
           {promises.map(([title, text]) => <li key={title} className="rounded-[1.25rem] border border-white/10 bg-white/[.06] px-5 py-4">

@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps): Promi
         )}
 
         <div className="flex flex-1 flex-col justify-center">
-          <AuthForm nextPath={nextPath} signupPath={signupPath} initialMode={mode === "signup" ? "signup" : "signin"} reason={loginReason(nextPath, Boolean(requested))} />
+          <AuthForm nextPath={nextPath} signupPath={signupPath} initialMode={mode === "signup" ? "signup" : "signin"} reason={side && !safeRequested && mode !== "signup" ? null : loginReason(nextPath, Boolean(requested))} />
         </div>
       </div>
     </main>

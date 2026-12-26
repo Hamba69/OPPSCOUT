@@ -243,9 +243,13 @@ h1.hero-title {
 .publisher-step { display: inline-flex; width: 1.375rem; height: 1.375rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; background: #ffd700; font-size: 0.75rem; font-weight: 700; color: #1e293b; }
 
 /* ---------- App frame: glass container with a sidebar (seeker, publisher and admin areas) ---------- */
-.app-frame { margin-inline: auto; width: 100%; max-width: 80rem; padding: 1rem; }
-@media (min-width: 768px) { .app-frame { padding: 2rem 1.5rem; } }
-.app-frame-inner { display: flex; flex-direction: column; gap: 1.5rem; }
+/* The frame fills the screen at every size: it grows with long pages and never stops short on tall or wide screens.
+   Phones leave room for the Menu bar above it. The upper limit only matters on very large monitors. */
+.app-frame { display: flex; flex-direction: column; margin-inline: auto; width: 100%; max-width: 120rem; min-height: calc(100dvh - 3.25rem); padding: 1rem; }
+@media (min-width: 768px) { .app-frame { min-height: 100dvh; padding: clamp(1rem, 2vw, 2rem); } }
+.app-frame-inner { display: flex; flex: 1 1 auto; flex-direction: column; gap: 1.5rem; }
+/* Lines of text and form fields stay a comfortable length on wide screens. */
+@media (min-width: 1536px) { .app-frame-inner { gap: 2rem; } .app-frame-main form:has(> .surface, > .card) { max-width: 72rem; } }
 @media (min-width: 768px) {
   .app-frame-inner { flex-direction: row; align-items: flex-start; border-radius: 2rem; padding: 1.25rem; background: var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 }
@@ -686,11 +690,11 @@ h1.landing-title-centred { text-align: center !important; }
 /* The frame turns deep navy with soft yellow and teal glows; form sections stay bright white cards on top,
    so every field is as easy to read as before. The seeker app is untouched. */
 .tone-publisher .app-frame-inner {
-  position: relative; overflow: hidden; border-radius: 1.75rem; padding: .875rem; border: 1px solid rgb(255 255 255 / .08);
+  position: relative; overflow: clip; border-radius: 1.75rem; padding: .875rem; border: 1px solid rgb(255 255 255 / .08);
   background:
     radial-gradient(45% 35% at 100% 0%, rgb(255 196 40 / .32), transparent 70%),
     radial-gradient(40% 35% at 0% 100%, rgb(31 126 110 / .35), transparent 70%),
-    radial-gradient(30% 25% at 70% 60%, rgb(255 138 61 / .12), transparent 70%),
+    radial-gradient(60% 50% at 70% 60%, rgb(255 138 61 / .05), transparent 70%),
     linear-gradient(160deg, #1b2a44 0%, #14203a 55%, #0f1a2e 100%);
   box-shadow: 0 24px 60px rgb(15 26 46 / .28);
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -706,7 +710,8 @@ h1.landing-title-centred { text-align: center !important; }
 .tone-publisher .side-link[aria-current="page"]::after { background: #1e293b; box-shadow: none; }
 .tone-publisher .app-badge { color: #1e293b; background: #ffd43b; border-color: #ffd43b; }
 /* Phone menu drawer in the same navy. */
-.tone-publisher .seeker-sidebar-drawer { background: #14203a; border-right-color: rgb(255 255 255 / .08); }
+/* Only the phone drawer needs its own background; on wide screens the menu sits on the navy frame. */
+@media (max-width: 767px) { .tone-publisher .seeker-sidebar-drawer { background: #14203a; border-right-color: rgb(255 255 255 / .08); } }
 
 /* Page titles sit straight on the navy in white, with the yellow rule underneath. */
 .tone-publisher .title-card { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .12); box-shadow: none; }

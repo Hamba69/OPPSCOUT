@@ -3,10 +3,11 @@ import "server-only";
 import { cache } from "react";
 import { AppError, ForbiddenError } from "@/core/errors/app-error";
 import { accountBirthDate, isConfirmedAdult } from "@/lib/adult";
-import { findOrganizationIdForDashboardUser } from "@/lib/profile-store";
+import { findOrganizationIdForDashboardUser, getUserProfile } from "@/lib/profile-store";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireBrowserMutationOrigin } from "@/lib/request-origin";
 import { createBearerClient, createClient } from "@/lib/supabase/server";
+import { isProfileCompleteForMatching } from "@/services/profile/completeness";
 
 export type AppRole = "user" | "organization" | "admin";
 
@@ -76,16 +77,18 @@ export async function requirePageAuth(roles: AppRole[] = ["user"]): Promise<Auth
 }
 
 /**
- * Where signing in lands: the account's home side (see auth-area.ts). Accounts made before the home side was
- * saved fall back to their role: organisation accounts land on their postings, everyone else on Home.
+ * Where the front page and a plain sign-in lead. Someone who has filled in a seeker profile goes to their matches,
+ * even if the account was first made to post an opportunity. Otherwise it is the side the account was set up as (see
+ * auth-area.ts), and for accounts older than that, their role.
  */
 export async function getPageHomePath(): Promise<string> {
   const { user } = await getPageUser();
   const side = user?.user_metadata?.homeSide;
-  if (side === "publisher") return "/dashboard";
   if (side === "seeker") return "/feed";
-  const context = (await getPageContext()).context;
-  return context?.role === "organization" ? "/dashboard" : "/feed";
+  const posts = side === "publisher" || (await getPageContext()).context?.role === "organization";
+  if (!posts || !user) return "/feed";
+  const profile = await getUserProfile(user.id).catch(() => null);
+  return profile && isProfileCompleteForMatching(profile) ? "/feed" : "/dashboard";
 }
 
 /** Returns the signed-in user's context, or null for visitors. Never throws for signed-out visitors. */

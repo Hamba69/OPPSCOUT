@@ -17,7 +17,7 @@ export default async function MyPostingsPage({ searchParams }: { searchParams: P
   const [{ posted, updated }, listings] = await Promise.all([searchParams, listOwnListings(await getRepository(), auth)]);
   return <main className="animate-in flex flex-col gap-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <PageTitle title="Postings" backHref="/dashboard" />
+      <PageTitle title="Postings" showBack={false} />
       {listings.length > 0 && <Link href="/dashboard/new" className="button">Post an opportunity</Link>}
     </div>
     {(posted || updated) && <ReviewJourney edited={!posted} />}
