@@ -39,10 +39,10 @@ export function PushNotificationsToggle(): React.JSX.Element {
 
   const canSwitch = state === "on" || state === "off";
   return (
-    <div className="card mt-4" aria-live="polite">
+    <div className="surface" aria-live="polite">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p id="push-switch-label" className="label !mb-0">Phone notifications</p>
+          <h2 id="push-switch-label" className="surface-title">Phone notifications</h2>
           <p id="push-switch-help" className="mt-1 text-[13px] text-navy">
             {state === "loading" ? "Checking this device…"
               : busy ? (state === "on" ? "Turning off…" : "Turning on…")
@@ -52,12 +52,12 @@ export function PushNotificationsToggle(): React.JSX.Element {
               : "This browser can't show notifications. Try Chrome on Android, or add OppScout to your iPhone home screen."}
           </p>
         </div>
-        <button type="button" role="switch" aria-checked={state === "on"} aria-labelledby="push-switch-label" aria-describedby="push-switch-help" disabled={!canSwitch || busy} onClick={() => void change()}
+        {(canSwitch || state === "loading") && <button type="button" role="switch" aria-checked={state === "on"} aria-labelledby="push-switch-label" aria-describedby="push-switch-help" disabled={!canSwitch || busy} onClick={() => void change()}
           className="inline-flex h-11 w-14 shrink-0 items-center justify-center disabled:opacity-50">
           <span className={`flex h-8 w-14 items-center rounded-full p-1 transition-colors ${state === "on" ? "bg-[#0f766e]" : "bg-[#94a3b8]"}`}>
             <span className={`h-6 w-6 rounded-full bg-white shadow transition-transform ${state === "on" ? "translate-x-6" : ""}`} />
           </span>
-        </button>
+        </button>}
       </div>
       {message && <p className="mt-3 text-sm font-medium text-[#6B4E00]" role="status">{message}</p>}
     </div>

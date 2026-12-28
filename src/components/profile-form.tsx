@@ -8,30 +8,24 @@ import { useRouter } from "next/navigation";
 import { ProfileMultiChoice, ProfileSelect } from "@/components/profile-choice";
 import { apiErrorMessage } from "@/lib/api-error-message";
 import { dateOfBirthProblem } from "@/lib/date-of-birth";
-import { githubAddress, withHttps } from "@/lib/web-address";
 import { calculateProfileCompleteness, getMissingCoreFields, getMissingForMatching, getMissingOptionalFields } from "@/services/profile/completeness";
 import type { ProfileChoice, ProfileChoices } from "@/services/profile/choices";
 
 export interface ExperienceItem { title: string; organization: string; months: number }
-export interface ProfileLinkItem { label: string; url: string }
-export interface ProjectItem { title: string; description: string; url: string; role: string; tags: string[] }
 
 export interface ProfileFormInitial {
-  name: string; email: string; phone: string; dateOfBirth: string; location: string;
-  educationLevel: string; institution: string; fieldOfStudy: string; graduationStatus: string;
+  /** The account's email, stored with a new profile. It is not asked for: people already signed up with it. */
+  email: string;
+  name: string; dateOfBirth: string; location: string;
+  educationLevel: string; fieldOfStudy: string; graduationStatus: string;
   skills: string[]; certifications: string[]; languages: string[];
   workExperience: ExperienceItem[]; internshipExperience: ExperienceItem[];
   opportunityCategories: string[]; careerInterests: string[]; preferredLocations: string[];
   workModePreference: "remote" | "onsite" | "hybrid" | "";
-  githubUrl?: string; portfolioUrl?: string; otherLinks?: ProfileLinkItem[]; projects?: ProjectItem[];
-  shareWithOrganizations?: boolean; shareContactDetails?: boolean;
 }
 
-type State = Omit<ProfileFormInitial, "githubUrl" | "portfolioUrl" | "otherLinks" | "projects" | "shareWithOrganizations" | "shareContactDetails"> & {
-  githubUrl: string; portfolioUrl: string; otherLinks: ProfileLinkItem[]; projects: ProjectItem[];
-  shareWithOrganizations: boolean; shareContactDetails: boolean;
-};
-type Errors = Partial<Record<"name" | "email" | "phone" | "dateOfBirth" | "location", string>>;
+type State = Omit<ProfileFormInitial, "email">;
+type Errors = Partial<Record<"name" | "dateOfBirth" | "location", string>>;
 
 const EDUCATION_ORDER = ["no formal education", "secondary", "certificate", "diploma", "bachelors", "masters", "phd"];
 const GRADUATION: ProfileChoice[] = [
@@ -41,8 +35,8 @@ const GRADUATION: ProfileChoice[] = [
 ];
 const WORK_MODES = [["", "No preference"], ["onsite", "On-site"], ["hybrid", "Hybrid"], ["remote", "Remote"]] as const;
 
-function Field({ label, required, hint, error, children }: { label: string; required?: boolean; hint?: string; error?: string; children: React.ReactNode }): React.JSX.Element {
-  return <label className="block"><span className="label">{label}{required && <span className="text-[#B3261E]" aria-hidden="true"> *</span>}{!required && <span className="ml-1 text-xs font-medium text-navy">(optional)</span>}</span>
+function Field({ label, required, plain, hint, error, children }: { label: string; required?: boolean; /** No "(optional)" beside the label. */ plain?: boolean; hint?: string; error?: string; children: React.ReactNode }): React.JSX.Element {
+  return <label className="block"><span className="label">{label}{required && <span className="text-[#B3261E]" aria-hidden="true"> *</span>}{!required && !plain && <span className="ml-1 text-xs font-medium text-navy">(optional)</span>}</span>
     {children}
     {hint && !error && <span className="mt-1 block text-xs text-navy">{hint}</span>}
     {error && <span className="mt-1 block text-xs font-semibold text-[#B3261E]" role="alert">{error}</span>}
@@ -86,8 +80,8 @@ function ExperienceList({ title, addLabel, items, onChange }: { title: string; a
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Job title" required><input className="field" value={item.title} maxLength={160} onChange={(event) => patch(index, { title: event.target.value })} placeholder="e.g. Data Analyst" /></Field>
         <Field label="Organization"><input className="field" value={item.organization} maxLength={160} onChange={(event) => patch(index, { organization: event.target.value })} placeholder="e.g. Ministry of Health" /></Field>
-        <Field label="Years"><select className="field" value={Math.floor(item.months / 12)} onChange={(event) => patch(index, { months: Number(event.target.value) * 12 + (item.months % 12) })}>{Array.from({ length: 31 }, (_, y) => <option key={y} value={y}>{y}</option>)}</select></Field>
-        <Field label="Months"><select className="field" value={item.months % 12} onChange={(event) => patch(index, { months: Math.floor(item.months / 12) * 12 + Number(event.target.value) })}>{Array.from({ length: 12 }, (_, m) => <option key={m} value={m}>{m}</option>)}</select></Field>
+        <Field label="Years" plain><select className="field" value={Math.floor(item.months / 12)} onChange={(event) => patch(index, { months: Number(event.target.value) * 12 + (item.months % 12) })}>{Array.from({ length: 31 }, (_, y) => <option key={y} value={y}>{y}</option>)}</select></Field>
+        <Field label="Months" plain><select className="field" value={item.months % 12} onChange={(event) => patch(index, { months: Math.floor(item.months / 12) * 12 + Number(event.target.value) })}>{Array.from({ length: 12 }, (_, m) => <option key={m} value={m}>{m}</option>)}</select></Field>
       </div>
       <button type="button" className="mt-3 min-h-10 text-sm font-semibold text-[#B3261E] underline underline-offset-4" onClick={() => onChange(items.filter((_, i) => i !== index))}>Remove this entry</button>
     </fieldset>)}</div></div>;
@@ -95,15 +89,7 @@ function ExperienceList({ title, addLabel, items, onChange }: { title: string; a
 
 export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: ProfileFormInitial; choices: ProfileChoices; isNew: boolean; nextPath: string }): React.JSX.Element {
   const router = useRouter();
-  const [state, setState] = useState<State>({
-    ...initial,
-    githubUrl: initial.githubUrl ?? "",
-    portfolioUrl: initial.portfolioUrl ?? "",
-    otherLinks: initial.otherLinks ?? [],
-    projects: initial.projects ?? [],
-    shareWithOrganizations: initial.shareWithOrganizations ?? false,
-    shareContactDetails: initial.shareContactDetails ?? false,
-  });
+  const [state, setState] = useState<State>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [dirty, setDirty] = useState(false);
@@ -126,12 +112,11 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
   function set<K extends keyof State>(key: K, value: State[K]): void { setState((current) => ({ ...current, [key]: value })); setDirty(true); setStatus("idle"); }
 
   const done = {
-    personal: Boolean(state.name.trim() && state.phone.trim() && state.dateOfBirth && state.location),
+    personal: Boolean(state.name.trim() && state.dateOfBirth && state.location),
     education: Boolean(state.educationLevel && state.fieldOfStudy && state.graduationStatus),
     skills: state.skills.length > 0 && state.languages.length > 0,
     experience: state.workExperience.length + state.internshipExperience.length > 0,
     preferences: state.opportunityCategories.length > 0 && state.preferredLocations.length > 0,
-    work: Boolean(state.githubUrl || state.portfolioUrl || state.otherLinks.length || state.projects.length),
   };
   const completenessProfile = {
     ...state,
@@ -144,11 +129,12 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
   const neededForMatches = getMissingForMatching(completenessProfile);
   const remainingLabel = `${incompleteFields.length ? `Fields remaining: ${incompleteFields.join(", ")}.` : "All profile fields are complete."}${optionalFields.length ? ` Optional extras: ${optionalFields.join(", ")}.` : ""}`;
 
+  // Sign-up already asked for it. It shows again when editing, or when there is something to correct.
+  const askBirthDate = !isNew || Boolean(dateOfBirthProblem(initial.dateOfBirth));
+
   function validate(): Errors {
     const next: Errors = {};
     if (state.name.trim().length < 2) next.name = "Enter your full name.";
-    if (state.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)) next.email = "Enter a valid email address.";
-    if (state.phone && !/^\+?[0-9\s-]{7,16}$/.test(state.phone.trim())) next.phone = "Enter a valid phone number, for example +256 700 000000.";
     const birthProblem = dateOfBirthProblem(state.dateOfBirth);
     if (birthProblem) next.dateOfBirth = birthProblem;
     if (!state.location) next.location = "Choose the district in Uganda where you live.";
@@ -164,16 +150,15 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
     setStatus("saving");
     const experience = (items: ExperienceItem[]): { title: string; organization?: string; months: number }[] => items.filter((item) => item.title.trim())
       .map((item) => ({ title: item.title.trim(), ...(item.organization.trim() ? { organization: item.organization.trim() } : {}), months: item.months }));
+    // Phone, institution, links and projects are no longer asked for. They are left out here, so saving never wipes older answers.
     const body = {
-      name: state.name.trim(), email: state.email.trim() || null, phone: state.phone.trim() || null, dateOfBirth: state.dateOfBirth || null, location: state.location || null,
-      educationLevel: state.educationLevel || null, institution: state.institution.trim() || null, fieldOfStudy: state.fieldOfStudy || null, graduationStatus: state.graduationStatus || null,
+      ...(isNew && initial.email ? { email: initial.email } : {}),
+      name: state.name.trim(), dateOfBirth: state.dateOfBirth || null, location: state.location || null,
+      educationLevel: state.educationLevel || null, fieldOfStudy: state.fieldOfStudy || null, graduationStatus: state.graduationStatus || null,
       skills: state.skills, certifications: state.certifications, languages: state.languages,
       workExperience: experience(state.workExperience), internshipExperience: experience(state.internshipExperience),
       opportunityCategories: state.opportunityCategories, careerInterests: state.careerInterests, preferredLocations: state.preferredLocations,
       workModePreference: state.workModePreference || null,
-      githubUrl: githubAddress(state.githubUrl) || null, portfolioUrl: withHttps(state.portfolioUrl) || null,
-      otherLinks: state.otherLinks.filter((item) => item.label.trim() && item.url.trim()).map((item) => ({ ...item, url: withHttps(item.url) })),
-      projects: state.projects.filter((item) => item.title.trim()).map((item) => ({ ...item, url: withHttps(item.url) || undefined, role: item.role.trim() || undefined })),
       // Sharing profiles with organisations is retired; saving turns off any earlier opt-in.
       shareWithOrganizations: false, shareContactDetails: false,
     };
@@ -201,12 +186,10 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
     </div>
 
     <form onSubmit={submit} noValidate className="space-y-5 [&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_textarea]:scroll-mb-28">
-      <Section id="personal" title="Personal details" hint="Used to contact you about opportunities. Never shown to other users." done={done.personal}>
+      <Section id="personal" title="Personal details" hint="Used to check age limits and find opportunities near you. Never shown to other users." done={done.personal}>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Full name" required error={errors.name}><input className="field" value={state.name} autoComplete="name" maxLength={120} required aria-invalid={Boolean(errors.name)} onChange={(event) => set("name", event.target.value)} placeholder="e.g. Amina Nakato" /></Field>
-          <Field label="Email address" error={errors.email}><input className="field" type="email" value={state.email} autoComplete="email" aria-invalid={Boolean(errors.email)} onChange={(event) => set("email", event.target.value)} placeholder="name@example.com" /></Field>
-          <Field label="Phone number" hint="Include the country code." error={errors.phone}><input className="field" type="tel" value={state.phone} autoComplete="tel" aria-invalid={Boolean(errors.phone)} onChange={(event) => set("phone", event.target.value)} placeholder="+256 700 000000" /></Field>
-          <Field label="Date of birth" required hint="Some opportunities have age limits." error={errors.dateOfBirth}><input className="field" type="date" value={state.dateOfBirth} max={today} required aria-invalid={Boolean(errors.dateOfBirth)} onChange={(event) => set("dateOfBirth", event.target.value)} /></Field>
+          {askBirthDate && <Field label="Date of birth" required hint="Some opportunities have age limits." error={errors.dateOfBirth}><input className="field" type="date" value={state.dateOfBirth} max={today} required aria-invalid={Boolean(errors.dateOfBirth)} onChange={(event) => set("dateOfBirth", event.target.value)} /></Field>}
         </div>
         <div>
           <ProfileSelect name="location" label="Current location (district in Uganda)" options={choices.location} value={state.location} onChange={(v) => set("location", v)} />
@@ -219,14 +202,13 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
           <ProfileSelect name="educationLevel" label="Highest education level" options={education} value={state.educationLevel} onChange={(v) => set("educationLevel", v)} />
           <ProfileSelect name="graduationStatus" label="Study status" options={GRADUATION} value={state.graduationStatus} onChange={(v) => set("graduationStatus", v)} />
           <ProfileSelect name="fieldOfStudy" label="Field of study" options={choices.fieldOfStudy} value={state.fieldOfStudy} onChange={(v) => set("fieldOfStudy", v)} allowCustom />
-          <Field label="Institution"><input className="field" value={state.institution} maxLength={240} onChange={(event) => set("institution", event.target.value)} placeholder="e.g. Makerere University" /></Field>
         </div>
       </Section>
 
-      <Section id="skills" title="Skills and languages" hint="The more accurately you list these, the better your matches." done={done.skills}>
-        <ProfileMultiChoice name="skills" label="Skills" hint="Select all that apply." options={choices.skills} values={state.skills} onChange={(v) => set("skills", v)} />
+      <Section id="skills" title="Skills and languages" hint="The more you list, the better your matches." done={done.skills}>
+        <ProfileMultiChoice name="skills" label="Skills" options={choices.skills} values={state.skills} onChange={(v) => set("skills", v)} />
         <TagInput label="Certifications" hint="For example: CPA, PMP, AWS Cloud Practitioner. Type one and press Add." values={state.certifications} onChange={(v) => set("certifications", v)} placeholder="Certification name" />
-        <ProfileMultiChoice name="languages" label="Languages" hint="Languages you can work in." options={choices.languages} values={state.languages} onChange={(v) => set("languages", v)} />
+        <ProfileMultiChoice name="languages" label="Languages" hint="The ones you can work in." options={choices.languages} values={state.languages} onChange={(v) => set("languages", v)} />
       </Section>
 
       <Section id="experience" title="Experience" hint="Add roles you have held. Duration is used for experience requirements." done={done.experience}>
@@ -235,27 +217,11 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
       </Section>
 
       <Section id="preferences" title="Opportunity preferences" hint="Tell us what you are looking for so we can rank it first." done={done.preferences}>
-        <ProfileMultiChoice name="opportunityCategories" label="Opportunity types" hint="Choose the types you want to see." options={choices.opportunityCategories} values={state.opportunityCategories} onChange={(v) => set("opportunityCategories", v)} allowCustom={false} showAll />
+        <ProfileMultiChoice name="opportunityCategories" label="Opportunity types" options={choices.opportunityCategories} values={state.opportunityCategories} onChange={(v) => set("opportunityCategories", v)} allowCustom={false} showAll />
         <ProfileMultiChoice name="careerInterests" label="Career interests" hint="Sectors or areas you want to work in." options={choices.careerInterests} values={state.careerInterests} onChange={(v) => set("careerInterests", v)} allowCustom={false} showAll />
-        <ProfileMultiChoice name="preferredLocations" label="Preferred locations" hint="Districts in Uganda where you would be willing to work or study, or anywhere in Uganda." options={choices.preferredLocations} values={state.preferredLocations} onChange={(v) => set("preferredLocations", v)} allowCustom={false} />
+        <ProfileMultiChoice name="preferredLocations" label="Preferred locations" hint="Where you would be willing to work or study." options={choices.preferredLocations} values={state.preferredLocations} onChange={(v) => set("preferredLocations", v)} allowCustom={false} />
         <Field label="Work arrangement"><select className="field" value={state.workModePreference} onChange={(event) => set("workModePreference", event.target.value as State["workModePreference"])}>{WORK_MODES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
       </Section>
-
-      <Section id="work" title="Links and projects" hint="Optional, but projects and links help organizations understand your work." done={done.work}>
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field label="GitHub profile"><input className="field" value={state.githubUrl} maxLength={300} placeholder="https://github.com/username" onChange={(event) => set("githubUrl", event.target.value)} /></Field>
-          <Field label="Portfolio website"><input className="field" value={state.portfolioUrl} maxLength={300} placeholder="https://example.com" onChange={(event) => set("portfolioUrl", event.target.value)} /></Field>
-        </div>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3"><h3 className="font-extrabold text-ink">Other links</h3><button type="button" className="button-secondary button-tone tone-teal text-sm" disabled={state.otherLinks.length >= 3} onClick={() => set("otherLinks", [...state.otherLinks, { label: "", url: "" }])}>Add link</button></div>
-          {state.otherLinks.map((item, index) => <div key={index} className="grid gap-3 md:grid-cols-[1fr_2fr_auto]"><input className="field" aria-label={`Link ${index + 1} label`} maxLength={80} placeholder="Label" value={item.label} onChange={(event) => set("otherLinks", state.otherLinks.map((value, i) => i === index ? { ...value, label: event.target.value } : value))} /><input className="field" aria-label={`Link ${index + 1} URL`} maxLength={300} placeholder="https://..." value={item.url} onChange={(event) => set("otherLinks", state.otherLinks.map((value, i) => i === index ? { ...value, url: event.target.value } : value))} /><button type="button" className="text-sm font-semibold text-[#B3261E] underline" onClick={() => set("otherLinks", state.otherLinks.filter((_, i) => i !== index))}>Remove</button></div>)}
-        </div>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3"><h3 className="font-extrabold text-ink">Projects</h3><button type="button" className="button-secondary button-tone tone-teal text-sm" disabled={state.projects.length >= 6} onClick={() => set("projects", [...state.projects, { title: "", description: "", url: "", role: "", tags: [] }])}>Add project</button></div>
-          {state.projects.map((item, index) => <fieldset key={index} className="space-y-3 rounded-2xl glass-inset p-4"><legend className="px-1 text-xs font-bold text-navy">Project {index + 1}</legend><div className="grid gap-3 md:grid-cols-2"><input className="field" aria-label={`Project ${index + 1} title`} maxLength={80} placeholder="Project title" value={item.title} onChange={(event) => set("projects", state.projects.map((value, i) => i === index ? { ...value, title: event.target.value } : value))} /><input className="field" aria-label={`Project ${index + 1} role`} maxLength={120} placeholder="Your role (optional)" value={item.role} onChange={(event) => set("projects", state.projects.map((value, i) => i === index ? { ...value, role: event.target.value } : value))} /></div><textarea className="field min-h-24" aria-label={`Project ${index + 1} description`} maxLength={500} placeholder="What did you build or achieve?" value={item.description} onChange={(event) => set("projects", state.projects.map((value, i) => i === index ? { ...value, description: event.target.value } : value))} /><div className="grid gap-3 md:grid-cols-2"><input className="field" aria-label={`Project ${index + 1} URL`} maxLength={300} placeholder="https://... (optional)" value={item.url} onChange={(event) => set("projects", state.projects.map((value, i) => i === index ? { ...value, url: event.target.value } : value))} /><input className="field" aria-label={`Project ${index + 1} tags`} placeholder="Tags, separated by commas" value={item.tags.join(", ")} onChange={(event) => set("projects", state.projects.map((value, i) => i === index ? { ...value, tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 8) } : value))} /></div><button type="button" className="text-sm font-semibold text-[#B3261E] underline" onClick={() => set("projects", state.projects.filter((_, i) => i !== index))}>Remove project</button></fieldset>)}
-        </div>
-      </Section>
-
 
       {/* Sits at the bottom edge (there is no bottom navigation), and fields keep clear of it when focused. */}
       <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-10 flex flex-wrap items-center gap-3 rounded-3xl glass-strong p-3 shadow-soft md:bottom-4">

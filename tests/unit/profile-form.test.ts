@@ -12,7 +12,7 @@ import { OrbitMatchEngine } from "@/services/matching/orbit/engine";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn(), fetch: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => mocks }));
-const initial: ProfileFormInitial = { institution: "", certifications: [], workExperience: [], internshipExperience: [], name: "Nadia Kato", email: "", phone: "", educationLevel: "", fieldOfStudy: "", graduationStatus: "", dateOfBirth: "2001-05-14", location: "Kampala", skills: [], careerInterests: [], preferredLocations: [], opportunityCategories: [], languages: [], workModePreference: "" };
+const initial: ProfileFormInitial = { certifications: [], workExperience: [], internshipExperience: [], name: "Nadia Kato", email: "", educationLevel: "", fieldOfStudy: "", graduationStatus: "", dateOfBirth: "2001-05-14", location: "Kampala", skills: [], careerInterests: [], preferredLocations: [], opportunityCategories: [], languages: [], workModePreference: "" };
 beforeEach(() => { vi.clearAllMocks(); vi.stubGlobal("fetch", mocks.fetch); mocks.fetch.mockResolvedValue({ ok: true }); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -129,5 +129,22 @@ describe("selectable matching profile", () => {
     await waitFor(() => expect(screen.getAllByRole("alert").map((item) => item.textContent).join(" ")).toMatch(/Enter your date of birth/));
     expect(screen.getAllByRole("alert").map((item) => item.textContent).join(" ")).toMatch(/district in Uganda/);
     expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
+  it("asks only for what matching uses, and saving leaves older answers alone", async () => {
+    render(createElement(ProfileForm, { choices: buildProfileChoices(getDemoCatalog().opportunities), isNew: false, nextPath: "/feed", initial: { ...initial, email: "nadia@example.com" } }));
+    for (const label of [/Email address/, /Phone number/, /Institution/, /GitHub/, /Portfolio/]) expect(screen.queryByLabelText(label)).toBeNull();
+    expect(screen.queryByText("Links and projects")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Save changes/ }));
+    await waitFor(() => expect(mocks.fetch).toHaveBeenCalled());
+    const body = JSON.parse(mocks.fetch.mock.calls[0][1].body);
+    for (const key of ["email", "phone", "institution", "githubUrl", "portfolioUrl", "otherLinks", "projects"]) expect(body).not.toHaveProperty(key);
+  });
+
+  it("stores the account's email with a new profile", async () => {
+    render(createElement(ProfileForm, { choices: buildProfileChoices(getDemoCatalog().opportunities), isNew: true, nextPath: "/feed", initial: { ...initial, email: "nadia@example.com" } }));
+    fireEvent.click(screen.getByRole("button", { name: /Save and see my matches/ }));
+    await waitFor(() => expect(mocks.fetch).toHaveBeenCalled());
+    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).email).toBe("nadia@example.com");
   });
 });

@@ -2,12 +2,9 @@ import type { ProfileInput } from "@/lib/repository/types";
 
 const PROFILE_COMPLETENESS_FIELDS: ReadonlyArray<{ label: string; isFilled: (profile: ProfileInput) => boolean }> = [
   { label: "Full name", isFilled: (profile) => Boolean(profile.name?.trim()) },
-  { label: "Email address", isFilled: (profile) => Boolean(profile.email?.trim()) },
-  { label: "Phone number", isFilled: (profile) => Boolean(profile.phone?.trim()) },
   { label: "Date of birth", isFilled: (profile) => Boolean(profile.dateOfBirth) },
   { label: "Current location", isFilled: (profile) => Boolean(profile.location?.trim()) },
   { label: "Education level", isFilled: (profile) => Boolean(profile.educationLevel?.trim()) },
-  { label: "Institution", isFilled: (profile) => Boolean(profile.institution?.trim()) },
   { label: "Field of study", isFilled: (profile) => Boolean(profile.fieldOfStudy?.trim()) },
   { label: "Study status", isFilled: (profile) => Boolean(profile.graduationStatus?.trim()) },
   { label: "Skills", isFilled: (profile) => Boolean(profile.skills?.length) },
@@ -19,10 +16,6 @@ const PROFILE_COMPLETENESS_FIELDS: ReadonlyArray<{ label: string; isFilled: (pro
   { label: "Career interests", isFilled: (profile) => Boolean(profile.careerInterests?.length) },
   { label: "Preferred locations", isFilled: (profile) => Boolean(profile.preferredLocations?.length) },
   { label: "Work arrangement", isFilled: (profile) => Boolean(profile.workModePreference) },
-  { label: "GitHub profile", isFilled: (profile) => Boolean(profile.githubUrl?.trim()) },
-  { label: "Portfolio website", isFilled: (profile) => Boolean(profile.portfolioUrl?.trim()) },
-  { label: "Other links", isFilled: (profile) => Boolean(profile.otherLinks?.some((item) => item.label.trim() && item.url.trim())) },
-  { label: "Projects", isFilled: (profile) => Boolean(profile.projects?.some((item) => item.title.trim())) },
 ];
 
 export function getIncompleteProfileFields(profile: ProfileInput): string[] {
@@ -31,13 +24,13 @@ export function getIncompleteProfileFields(profile: ProfileInput): string[] {
 
 /**
  * The fields the completeness percentage counts, in the order the home card suggests them: what matching
- * relies on first. Optional extras (phone, certifications, experience, internships, links and projects)
+ * relies on first. Optional extras (certifications, experience and internships)
  * are listed separately and never lower the percentage, so the home card and the profile page always
  * show the same number.
  */
 export const CORE_PROFILE_FIELDS: readonly string[] = [
   "Field of study", "Education level", "Skills", "Opportunity types", "Current location", "Study status", "Languages",
-  "Career interests", "Preferred locations", "Work arrangement", "Date of birth", "Institution", "Email address", "Full name",
+  "Career interests", "Preferred locations", "Work arrangement", "Date of birth", "Full name",
 ];
 
 /** Core fields still empty, in suggestion order. */

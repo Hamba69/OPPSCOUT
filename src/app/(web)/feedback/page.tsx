@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { PageTitle } from "@/components/page-title";
 
 import { FeedbackForm } from "@/components/feedback-form";
-import { getOptionalAuth } from "@/lib/auth";
+import { getOptionalAuth, getPageUserEmail } from "@/lib/auth";
 import { privacyHash } from "@/lib/privacy-hash";
 import { getRepository } from "@/lib/repository";
 
@@ -31,5 +31,6 @@ async function initialFeedbackState(): Promise<"ready" | "already" | undefined> 
 }
 
 export default async function FeedbackPage(): Promise<React.JSX.Element> {
-  return <main className="animate-in flex flex-col gap-6"><PageTitle title="Share feedback" /><FeedbackForm initialState={await initialFeedbackState()} /></main>;
+  const [initialState, accountEmail] = await Promise.all([initialFeedbackState(), getPageUserEmail().catch(() => null)]);
+  return <main className="animate-in flex flex-col gap-6"><PageTitle title="Share feedback" /><FeedbackForm initialState={initialState} accountEmail={accountEmail} /></main>;
 }

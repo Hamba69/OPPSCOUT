@@ -31,12 +31,9 @@ describe("profile enrichment", () => {
     const baseline = { name: "Amina", skills: ["research"] };
     const complete = {
       ...baseline,
-      email: "amina@example.com",
-      phone: "+256700000001",
       dateOfBirth: new Date("2002-05-14T00:00:00.000Z"),
       location: "Kampala",
       educationLevel: "bachelors",
-      institution: "Makerere University",
       fieldOfStudy: "computer science",
       graduationStatus: "final year",
       certifications: ["google data analytics"],
@@ -47,15 +44,11 @@ describe("profile enrichment", () => {
       careerInterests: ["technology"],
       preferredLocations: ["Kampala"],
       workModePreference: "hybrid" as const,
-      githubUrl: "https://github.com/octocat",
-      portfolioUrl: "https://example.com",
-      otherLinks: [{ label: "LinkedIn", url: "https://example.com/profile" }],
-      projects: [{ title: "Research tool", description: "Built a useful tool.", tags: [] }],
     };
     expect(calculateProfileCompleteness(complete)).toBe(100);
     // Optional extras are listed but never lower the percentage; core fields do.
-    expect(calculateProfileCompleteness({ ...complete, portfolioUrl: null })).toBe(100);
+    expect(calculateProfileCompleteness({ ...complete, certifications: [] })).toBe(100);
     expect(calculateProfileCompleteness({ ...complete, languages: [] })).toBeLessThan(100);
-    expect(getIncompleteProfileFields({ ...complete, portfolioUrl: null })).toContain("Portfolio website");
+    expect(getIncompleteProfileFields({ ...complete, certifications: [] })).toContain("Certifications");
   });
 });

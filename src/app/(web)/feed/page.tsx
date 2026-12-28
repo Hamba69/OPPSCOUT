@@ -6,9 +6,8 @@ import { ClosingSoon, MostMatched, ProfileStrength, TodayCard } from "@/componen
 import { requirePageAuth } from "@/lib/auth";
 import { APP_TIME_ZONE } from "@/lib/dates";
 import { loadFeedItems } from "@/lib/feed-items";
-import { loadMostMatched, loadSavedClosing, matchClosing } from "@/lib/home-briefing";
+import { loadMostMatched, loadSavedClosing, matchClosing, type ClosingItem } from "@/lib/home-briefing";
 import { getUserProfile } from "@/lib/profile-store";
-import type { UserProfile } from "@/core/entities/domain";
 import { isProfileCompleteForMatching } from "@/services/profile/completeness";
 import { profileNudge } from "@/services/profile/nudge";
 
@@ -17,14 +16,15 @@ export const metadata: Metadata = { title: "Home" };
 export const dynamic = "force-dynamic";
 
 /** With nothing saved closing soon, falls back to the seeker's matches. Streams in, because it runs matching. */
-async function MatchClosing({ userId, profile, now }: { userId: string; profile: UserProfile; now: Date }): Promise<React.JSX.Element | null> {
-  return <ClosingSoon items={matchClosing(await loadFeedItems(userId, profile, now))} fromSaved={false} />;
+async function MatchClosing({ matches }: { matches: Promise<ClosingItem[]> }): Promise<React.JSX.Element | null> {
+  return <ClosingSoon items={await matches} fromSaved={false} />;
 }
 
-/** The same list for everyone, cached for a few hours. Streams in so it never holds up the page. */
-async function MostMatchedSection({ now }: { now: Date }): Promise<React.JSX.Element | null> {
-  const rows = await loadMostMatched(now).catch(() => []);
-  return <MostMatched rows={rows} />;
+/** The same list for everyone, cached for a few hours, without anything "Closing soon" already shows just above. */
+async function MostMatchedSection({ now, closing }: { now: Date; closing: Promise<ClosingItem[]> }): Promise<React.JSX.Element | null> {
+  const [rows, shown] = await Promise.all([loadMostMatched(now).catch(() => []), closing.catch(() => [])]);
+  const above = new Set(shown.map((item) => item.opportunityId));
+  return <MostMatched rows={rows.filter((row) => !above.has(row.opportunityId))} />;
 }
 
 /**
@@ -49,14 +49,18 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const ready = profile ? isProfileCompleteForMatching(profile) : false;
 
   const savedClosing = await loadSavedClosing(userId, now);
+  const closing: Promise<ClosingItem[]> = !savedClosing.length && ready && profile
+    ? loadFeedItems(userId, profile, now).then(matchClosing)
+    : Promise.resolve(savedClosing);
 
   return (
     <main className="animate-in flex flex-col gap-7">
       <TodayCard dateLine={dateLine} salutation={salutation} firstName={firstName} ready={ready} />
       {savedClosing.length > 0 && <ClosingSoon items={savedClosing} fromSaved />}
-      {!savedClosing.length && ready && profile && <Suspense fallback={null}><MatchClosing userId={userId} profile={profile} now={now} /></Suspense>}
-      <Suspense fallback={null}><MostMatchedSection now={now} /></Suspense>
-      <ProfileStrength nudge={profileNudge(profile ?? {})} />
+      {!savedClosing.length && ready && <Suspense fallback={null}><MatchClosing matches={closing} /></Suspense>}
+      <Suspense fallback={null}><MostMatchedSection now={now} closing={closing} /></Suspense>
+      {/* Until matching can run, the first card already asks for the profile. */}
+      {ready && profile && <ProfileStrength nudge={profileNudge(profile)} />}
     </main>
   );
 }

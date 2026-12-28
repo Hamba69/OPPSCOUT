@@ -6,12 +6,11 @@ export interface ProfileNudge { completeness: number; field: string; tip: string
 
 /** Profile form section that holds each field, so the link opens the right place. */
 const SECTION: Record<string, string> = {
-  "Full name": "personal", "Email address": "personal", "Phone number": "personal", "Date of birth": "personal", "Current location": "personal",
-  "Education level": "education", Institution: "education", "Field of study": "education", "Study status": "education",
+  "Full name": "personal", "Date of birth": "personal", "Current location": "personal",
+  "Education level": "education", "Field of study": "education", "Study status": "education",
   Skills: "skills", Certifications: "skills", Languages: "skills",
   "Work experience": "experience", Internships: "experience",
   "Opportunity types": "preferences", "Career interests": "preferences", "Preferred locations": "preferences", "Work arrangement": "preferences",
-  "GitHub profile": "work", "Portfolio website": "work", "Other links": "work", Projects: "work",
 };
 
 const TIPS: Record<string, string> = {

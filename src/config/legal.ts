@@ -7,9 +7,9 @@
  */
 export const LEGAL = {
   entity: process.env.NEXT_PUBLIC_LEGAL_ENTITY?.trim() || "OppScout",
-  privacyEmail: process.env.NEXT_PUBLIC_PRIVACY_EMAIL?.trim() || "twezimbetechnologies@gmail.com",
+  privacyEmail: process.env.NEXT_PUBLIC_PRIVACY_EMAIL?.trim() || "twezitech@gmail.com",
   postalAddress: process.env.NEXT_PUBLIC_POSTAL_ADDRESS?.trim() || null,
   /** Change this when the text changes; sign-up records which version a person agreed to. */
   termsVersion: "2026-11-24",
-  privacyVersion: "2026-11-27",
+  privacyVersion: "2026-12-28",
 } as const;

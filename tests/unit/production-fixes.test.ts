@@ -30,11 +30,11 @@ describe("seeker-facing listings", () => {
 
 describe("profile completeness", () => {
   it("the home card and the profile page show the same number", () => {
-    const profile = { name: "Grace", email: "g@example.com", dateOfBirth: new Date("2001-05-14"), location: "Kampala", educationLevel: "bachelors", fieldOfStudy: "computer science", graduationStatus: "graduated", skills: ["sql"], languages: ["English"], opportunityCategories: ["job"], careerInterests: ["technology"], preferredLocations: ["Kampala"], workModePreference: "hybrid" as const, institution: null };
+    const profile = { name: "Grace", email: "g@example.com", dateOfBirth: new Date("2001-05-14"), location: "Kampala", educationLevel: "bachelors", fieldOfStudy: "computer science", graduationStatus: "graduated", skills: ["sql"], languages: ["English"], opportunityCategories: ["job"], careerInterests: ["technology"], preferredLocations: ["Kampala"], workModePreference: null };
     const nudge = profileNudge(profile as never);
     expect(nudge?.completeness).toBe(calculateProfileCompleteness(profile as never));
-    expect(nudge?.field).toBe("Institution");
-    expect(getMissingOptionalFields(profile as never)).toContain("GitHub profile");
+    expect(nudge?.field).toBe("Work arrangement");
+    expect(getMissingOptionalFields(profile as never)).toEqual(["Certifications", "Work experience", "Internships"]);
   });
 });
 

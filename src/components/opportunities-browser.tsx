@@ -64,14 +64,14 @@ export function OpportunitiesBrowser({
 
   return (
     <>
-      <div role="group" aria-label="Filter by category" className="chip-row">
+      {categories.length > 1 && <div role="group" aria-label="Filter by category" className="chip-row">
         <button type="button" className="chip" aria-pressed={!type} onClick={() => pick("")}>All</button>
         {categories.map((name) => (
           <button key={name} type="button" className="chip" aria-pressed={type === name} onClick={() => pick(name)}>
             {choiceLabel(name)}
           </button>
         ))}
-      </div>
+      </div>}
 
       <div className="flex flex-wrap items-center gap-3">
         <form role="search" className="min-w-0 flex-1" onSubmit={(event) => event.preventDefault()}>
@@ -92,7 +92,7 @@ export function OpportunitiesBrowser({
       </div>
 
       <section aria-label="Opportunities" className="flex flex-col gap-4">
-        <p className="text-sm font-semibold text-navy" role="status">{visible.length} {visible.length === 1 ? "opportunity" : "opportunities"} found</p>
+        <p className="text-sm font-semibold text-navy" role="status">{visible.length} {visible.length === 1 ? "opportunity" : "opportunities"}</p>
         {visible.length ? (
           <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {visible.slice(0, limit).map((item) => <OpportunityListCard key={item.id} item={item} now={now} />)}
@@ -105,7 +105,7 @@ export function OpportunitiesBrowser({
         )}
         {visible.length > limit && (
           <button type="button" className="button-secondary self-center" onClick={() => setLimit((current) => current + PAGE)}>
-            Show more ({visible.length - limit} more)
+            Show more
           </button>
         )}
       </section>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Icon } from "@/components/app-shell";
 import { PushNotificationsToggle } from "@/components/push-notifications-toggle";
 import { AccountDataActions } from "@/components/account-data-actions";
 import { ProfileArea } from "@/components/profile-area";
@@ -17,23 +16,14 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
   const profile = await (await getRepository()).getProfile(userId);
   return <main className="animate-in flex flex-col gap-6">
     <ProfileArea active="account" title="Settings">
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="surface" aria-labelledby="account-settings">
+      <section className="surface flex flex-wrap items-center justify-between gap-4" aria-labelledby="account-settings">
+        <div className="min-w-0">
           <h2 id="account-settings" className="surface-title">Account</h2>
-          <p className="mt-3 text-sm font-semibold text-ink">{(await getPageUserEmail()) ?? profile?.email ?? "Your signed-in account"}</p>
-          <p className="mt-1 text-[13px] text-navy">Signed in with email and password</p>
-          <form action="/auth/logout" method="post" className="mt-4"><button className="button-secondary button-tone tone-coral"><Icon name="signOut" size={15} strokeWidth={2.2} />Sign out</button></form>
-        </section>
-        <section className="surface" aria-labelledby="security-settings">
-          <h2 id="security-settings" className="surface-title">Sign-in and security</h2>
-          <p className="mt-3 text-[13px] leading-6 text-navy">Use a strong password you don&apos;t use anywhere else.</p>
-          <Link href="/reset-password?returnTo=%2Fsettings" className="button-secondary button-tone tone-teal mt-4">Change password</Link>
-        </section>
-      </div>
-      <section aria-labelledby="notification-settings">
-        <h2 id="notification-settings" className="section-title">Notifications</h2>
-        <PushNotificationsToggle />
+          <p className="mt-2 break-words text-sm font-semibold text-ink">{(await getPageUserEmail()) ?? profile?.email ?? "Your signed-in account"}</p>
+        </div>
+        <Link href="/reset-password?returnTo=%2Fsettings" className="button-secondary button-tone tone-teal">Change password</Link>
       </section>
+      <PushNotificationsToggle />
       <section className="surface" aria-labelledby="your-data">
         <h2 id="your-data" className="surface-title">Your data</h2>
         <div className="mt-3"><AccountDataActions /></div>

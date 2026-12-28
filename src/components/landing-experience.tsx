@@ -46,7 +46,6 @@ export function LandingExperience(): React.JSX.Element {
     </div>
     <div aria-live="polite" className="flex flex-col items-center gap-1.5">
       <span className="text-[22px] font-extrabold text-ink">{done ? "Your matches are ready" : "Finding your matches…"}</span>
-      <span className="text-[15px] text-navy">{done ? "Best fit first, every listing reviewed." : MATCHING_STEPS[step]}</span>
     </div>
     <div className="matching-track w-full max-w-[28rem]" aria-hidden="true"><div style={{ width: `${progress}%` }} /></div>
     <ol className="mt-1 grid w-full max-w-[64rem] gap-3 [grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))]">

@@ -246,7 +246,6 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
                 max={new Date().toISOString().slice(0, 10)}
                 required
               />
-              <p className="mt-1.5 text-xs text-navy/70">OppScout is for adults aged 18 and over.</p>
             </div>
           )}
 

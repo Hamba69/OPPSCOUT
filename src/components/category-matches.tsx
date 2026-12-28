@@ -32,10 +32,10 @@ export function CategoryMatches({ items, category }: { items: FeedItem[]; catego
   return <>
     <PageTitle title="Today’s matches" backLabel="Back to matches" />
 
-    <div role="group" aria-label="Filter matches by type" className="chip-row">
+    {categories.length > 1 && <div role="group" aria-label="Filter matches by type" className="chip-row">
       <button type="button" className="chip" aria-pressed={all} onClick={() => pick("all")}>All</button>
       {categories.map((entry) => <button type="button" key={entry.type} className="chip" aria-pressed={entry.type === type} onClick={() => pick(entry.type)}>{entry.label}</button>)}
-    </div>
+    </div>}
 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <label className="search-pill !max-w-[26.25rem] flex-1">
@@ -54,7 +54,7 @@ export function CategoryMatches({ items, category }: { items: FeedItem[]; catego
         : !inCategory.length
           ? <div className="surface text-center"><h2 className="text-lg font-bold text-ink">No matches of this type today</h2><p className="mt-2 text-sm text-navy">Tap All or another type above.</p></div>
           : <div className="surface text-center"><h2 className="text-lg font-bold text-ink">Nothing matches that search</h2><p className="mt-2 text-sm text-navy">Try a different word.</p></div>}
-      {visible.length > limit && <button type="button" className="button-secondary self-center" onClick={() => setLimit((current) => current + PAGE)}>Show more ({visible.length - limit} more)</button>}
+      {visible.length > limit && <button type="button" className="button-secondary self-center" onClick={() => setLimit((current) => current + PAGE)}>Show more</button>}
     </section>
   </>;
 }

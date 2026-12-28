@@ -12,21 +12,15 @@ const SIGNUP = "/login?mode=signup&side=seeker";
 
 /** Thin line icons for the "Why OppScout" grid, drawn in the brand's deep amber. */
 const featureIcons = {
-  match: <><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="8" /></>,
   shield: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></>,
   clock: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></>,
-  grid: <><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
   pin: <><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></>,
-  chart: <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />,
 } as const;
 
 const features: { icon: keyof typeof featureIcons; title: string; text: string }[] = [
-  { icon: "match", title: "Matched to you", text: "Only opportunities you qualify for, ranked by how well they fit your studies and skills." },
   { icon: "shield", title: "Reviewed by our team", text: "Every listing is checked before you see it, so you can trust what you apply for." },
   { icon: "clock", title: "Deadlines in view", text: "Save what you like and see at a glance what closes first." },
-  { icon: "grid", title: "Every kind in one place", text: "Jobs, scholarships, internships, grants, fellowships and training together." },
   { icon: "pin", title: "Built for Uganda", text: "Opportunities across the country, plus international ones Ugandans can apply for." },
-  { icon: "chart", title: "Strengthen your profile", text: "Simple tips show what to add next to open up more matches." },
 ];
 
 const promises = [
@@ -59,7 +53,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="flex flex-col items-center gap-3 text-center">
           <p className="section-label section-label-centred">The OppScout experience</p>
           <h2 id="experience-title" className="landing-heading">From every listing to <strong>your best matches.</strong></h2>
-          <p className="max-w-[34rem] text-[15px] leading-relaxed text-navy">How OppScout finds your matches.</p>
         </div>
         <LandingExperience />
       </section>
@@ -83,7 +76,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="relative flex flex-1 basis-[22rem] flex-col gap-4">
           <p className="section-label section-label-dark">For publishers</p>
           <h2 id="publishers-title" className="landing-heading !text-white">Have an opportunity <strong>to share?</strong></h2>
-          <p className="text-[15px] leading-relaxed text-slate-300">Reach qualified candidates across Uganda. Every listing is reviewed before seekers see it.</p>
           <Link href="/login?mode=signup&side=publisher&next=%2Fdashboard%2Fnew" className="button mt-1.5 self-start">Post an opportunity</Link>
           <p className="text-sm text-slate-300">Already posting? <Link href="/login?side=publisher" className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4">Log in to your postings</Link></p>
         </div>

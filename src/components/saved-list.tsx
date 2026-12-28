@@ -19,7 +19,13 @@ export interface SavedListItem {
   urgent: boolean;
 }
 
-/** Saved: the shortlist, soonest deadline first, with All / Applied chips, a search and an "Applied" tick on each card. */
+/** A shorter list than this fits on a screen or two, so it needs no search box. */
+const SEARCH_FROM = 5;
+
+/**
+ * Saved: the shortlist, soonest deadline first, with an "Applied" tick on each card. The All / Applied chips
+ * appear once something is ticked, and the search once the list is long.
+ */
 export function SavedList({ items: initial }: { items: SavedListItem[] }): React.JSX.Element {
   const [items, setItems] = useState(initial);
   const [appliedOnly, setAppliedOnly] = useState(false);
@@ -48,16 +54,16 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
   }
 
   return <>
-    <div role="group" aria-label="Filter saved opportunities" className="chip-row">
+    {(appliedOnly || items.some((item) => item.status === "applied")) && <div role="group" aria-label="Filter saved opportunities" className="chip-row">
       <button type="button" className="chip" aria-pressed={!appliedOnly} onClick={() => setAppliedOnly(false)}>All</button>
       <button type="button" className="chip" aria-pressed={appliedOnly} onClick={() => setAppliedOnly(true)}>Applied</button>
-    </div>
+    </div>}
 
-    <label className="search-pill !max-w-[26.25rem]">
+    {items.length > SEARCH_FROM && <label className="search-pill !max-w-[26.25rem]">
       <Icon name="search" className="shrink-0 text-navy" />
       <span className="sr-only">Search your saved opportunities</span>
       <input type="search" placeholder="Search by title or organization" value={query} onChange={(event) => setQuery(event.target.value)} />
-    </label>
+    </label>}
 
     {error && <p role="alert" className="text-sm font-semibold text-[#B3261E]">{error}</p>}
 
@@ -85,7 +91,6 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
                 </div>
                 <div className="opp-card-foot">
                   <span className={item.urgent ? "deadline-urgent !mt-0" : "font-semibold"}>{item.deadlineLabel}</span>
-                  <span aria-hidden="true" className="font-semibold">View details</span>
                 </div>
               </article>;
             })}

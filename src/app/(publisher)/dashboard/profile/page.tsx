@@ -2,44 +2,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTitle } from "@/components/page-title";
 
-import { Icon } from "@/components/app-shell";
-import { REVIEW_CONTACT, contactDigits } from "@/config/review-contact";
+import { LEGAL } from "@/config/legal";
 import { getPageUserEmail, requirePageAuth } from "@/lib/auth";
-import { getRepository } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Profile" };
 
 /** The publisher's account page. Switching to finding opportunities is here, not in the menu. */
 export default async function PublisherProfilePage(): Promise<React.JSX.Element> {
-  const { userId } = await requirePageAuth(["user", "organization", "admin"]);
-  const [email, postings] = await Promise.all([
-    getPageUserEmail(),
-    (await getRepository()).listOpportunities({ submittedBy: userId }),
-  ]);
-  const live = postings.filter((item) => item.verificationStatus === "verified" && (item.status === "open" || item.status === "closing_soon")).length;
-  const waiting = postings.filter((item) => item.verificationStatus === "pending").length;
+  await requirePageAuth(["user", "organization", "admin"]);
+  const email = await getPageUserEmail();
   return <main className="animate-in flex flex-col gap-6">
     <PageTitle title="Profile" backHref="/dashboard" backLabel="Back to postings" />
-    <div className="grid gap-4 md:grid-cols-2">
-      <section className="surface" aria-labelledby="publisher-account">
+    <section className="surface flex flex-wrap items-center justify-between gap-4" aria-labelledby="publisher-account">
+      <div className="min-w-0">
         <h2 id="publisher-account" className="surface-title">Account</h2>
-        <p className="mt-3 text-sm font-semibold text-ink">{email ?? "Your signed-in account"}</p>
-        <p className="mt-1 text-[13px] text-navy">{postings.length} posting{postings.length === 1 ? "" : "s"} · {live} live · {waiting} in review</p>
-        <form action="/auth/logout" method="post" className="mt-4"><button className="button-secondary button-tone tone-coral"><Icon name="signOut" size={15} strokeWidth={2.2} />Sign out</button></form>
-      </section>
-      <section className="surface" aria-labelledby="publisher-security">
-        <h2 id="publisher-security" className="surface-title">Sign-in and security</h2>
-        <p className="mt-3 text-[13px] leading-6 text-navy">Use a strong password you don&apos;t use anywhere else.</p>
-        <Link href="/reset-password?returnTo=%2Fdashboard%2Fprofile" className="button-secondary button-tone tone-teal mt-4">Change password</Link>
-      </section>
-    </div>
+        <p className="mt-2 break-words text-sm font-semibold text-ink">{email ?? "Your signed-in account"}</p>
+      </div>
+      <Link href="/reset-password?returnTo=%2Fdashboard%2Fprofile" className="button-secondary button-tone tone-teal">Change password</Link>
+    </section>
     <section className="surface" aria-labelledby="publisher-contact">
       <h2 id="publisher-contact" className="surface-title">Contact the reviewers</h2>
-      <p className="mt-3 text-[13px] leading-6 text-navy">Questions about a posting in review, or a change you need to make? Get in touch with our review team. {REVIEW_CONTACT.hours}.</p>
+      <p className="mt-3 text-[13px] leading-6 text-navy">Questions about a posting in review, or a change you need to make?</p>
       <div className="mt-4 flex flex-wrap gap-3 sm:gap-4">
-        <a href={`mailto:${REVIEW_CONTACT.email}`} className="button-secondary button-tone tone-sky">Email: {REVIEW_CONTACT.email}</a>
-        <a href={`tel:+${contactDigits(REVIEW_CONTACT.phone)}`} className="button-secondary button-tone tone-amber">Contact: {REVIEW_CONTACT.phone}</a>
+        <a href={`mailto:${LEGAL.privacyEmail}`} className="button-secondary button-tone tone-sky">Email: {LEGAL.privacyEmail}</a>
       </div>
     </section>
     <section className="surface" aria-labelledby="switch-mode">

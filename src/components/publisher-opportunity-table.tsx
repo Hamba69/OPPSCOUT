@@ -11,7 +11,8 @@ import { NO_DEADLINE_LABEL } from "@/lib/deadline-label";
 
 type ListingFilter = "All" | "Published" | "In review" | "Changes requested" | "Closed";
 
-const filters: ListingFilter[] = ["All", "Published", "In review", "Changes requested", "Closed"];
+/** Statuses in the order their filters appear. Only the ones in use are offered. */
+const STATUSES: Array<Exclude<ListingFilter, "All">> = ["Published", "In review", "Changes requested", "Closed"];
 
 function listingStatus(opportunity: Opportunity, now = new Date()): Exclude<ListingFilter, "All"> {
   if (opportunity.verificationStatus === "flagged") return "Changes requested";
@@ -47,21 +48,9 @@ function StatusPill({ status }: { status: Exclude<ListingFilter, "All"> }): Reac
   );
 }
 
-export function PublisherOpportunityTable({
-  opportunities,
-  title,
-  action,
-  filterable = false,
-  emptyText = "No opportunities match this status.",
-}: {
-  opportunities: Opportunity[];
-  title: string;
-  action?: { href: string; label: string };
-  filterable?: boolean;
-  /** Shown when there is nothing to list (before any filter is applied, or when a filter matches nothing). */
-  emptyText?: string;
-}): React.JSX.Element {
+export function PublisherOpportunityTable({ opportunities }: { opportunities: Opportunity[] }): React.JSX.Element {
   const [filter, setFilter] = useState<ListingFilter>("All");
+  const used = useMemo(() => STATUSES.filter((status) => opportunities.some((item) => listingStatus(item) === status)), [opportunities]);
   const filteredOpportunities = useMemo(
     () => filter === "All" ? opportunities : opportunities.filter((item) => listingStatus(item) === filter),
     [filter, opportunities],
@@ -69,23 +58,17 @@ export function PublisherOpportunityTable({
 
   return (
     <>
-      {filterable && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-ink">{filteredOpportunities.length} {filteredOpportunities.length === 1 ? "posting" : "postings"}</h2>
-          <div className="flex flex-wrap gap-2" aria-label="Filter opportunities by status">
-            {filters.map((item) => (
-              <button key={item} type="button" className="chip" aria-pressed={filter === item} onClick={() => setFilter(item)}>
-                {item}
-              </button>
-            ))}
-          </div>
+      {used.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter postings by status">
+          {(["All", ...used] as const).map((item) => (
+            <button key={item} type="button" className="chip" aria-pressed={filter === item} onClick={() => setFilter(item)}>
+              {item}
+            </button>
+          ))}
         </div>
       )}
-      <section className="surface" aria-label={title}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="surface-title">{title}</h2>
-          {action && <Link className="text-[13px] font-bold text-[#6B4E00] underline-offset-4 hover:underline" href={action.href}>{action.label}</Link>}
-        </div>
+      <section className="surface" aria-label="Your postings">
+        {used.includes("Changes requested") && <p className="mb-4 text-sm text-navy"><strong className="text-ink">Changes requested:</strong> edit the posting and save it to send it back for review.</p>}
         {filteredOpportunities.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left">
@@ -120,7 +103,7 @@ export function PublisherOpportunityTable({
             </table>
           </div>
         ) : (
-          <p className="text-sm text-navy">{opportunities.length ? "No opportunities match this status." : emptyText}</p>
+          <p className="text-sm text-navy">No postings have this status.</p>
         )}
       </section>
     </>

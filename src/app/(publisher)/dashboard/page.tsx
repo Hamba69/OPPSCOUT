@@ -22,10 +22,7 @@ export default async function MyPostingsPage({ searchParams }: { searchParams: P
     </div>
     {(posted || updated) && <ReviewJourney edited={!posted} />}
     {listings.length ? <>
-      <PublisherOpportunityTable opportunities={listings} title="Your listings" filterable />
-      <section className="surface text-sm text-navy" aria-label="What the statuses mean">
-        <p><strong className="text-ink">In review:</strong> waiting for our team. <strong className="text-ink">Published:</strong> live for people it suits. <strong className="text-ink">Changes requested:</strong> edit it and save to send it back for review. <strong className="text-ink">Closed:</strong> past its closing date or taken down.</p>
-      </section>
+      <PublisherOpportunityTable opportunities={listings} />
     </> : <div className="frame-centre"><EmptyState title="Share your first opportunity" description="Post a job, internship, scholarship, fellowship or grant. Our team reviews every post before it goes live." href="/dashboard/new" action="Post an opportunity" background="white" /></div>}
   </main>;
 }
