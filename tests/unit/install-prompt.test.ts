@@ -7,6 +7,7 @@ let pathname = "/feed";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 import { InstallPrompt } from "@/components/install-prompt";
+import * as pushClient from "@/lib/push-client";
 
 function setUserAgent(value: string): void {
   Object.defineProperty(window.navigator, "userAgent", { value, configurable: true });
@@ -44,5 +45,23 @@ describe("install prompt", () => {
     pathname = path;
     render(createElement(InstallPrompt));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("says why notifications could not be turned on, then leaves by itself and does not come back", async () => {
+    vi.useFakeTimers();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const support = vi.spyOn(pushClient, "pushSupport").mockReturnValue("supported");
+    const enable = vi.spyOn(pushClient, "enablePush").mockResolvedValue("worker");
+    vi.stubGlobal("Notification", { permission: "default" });
+    const view = render(createElement(InstallPrompt));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Turn on notifications" })); });
+    expect(screen.getByRole("status").textContent).toContain("could not start notifications");
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
+    await act(async () => { vi.advanceTimersByTime(8_000); });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    view.unmount();
+    render(createElement(InstallPrompt));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    support.mockRestore(); enable.mockRestore(); vi.unstubAllGlobals(); vi.useRealTimers();
   });
 });

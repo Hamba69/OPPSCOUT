@@ -13,17 +13,22 @@ const subscriptionSchema = z.object({
   endpoint: z.string().url().max(1000).refine(isPushEndpoint, "Use a public HTTPS push service endpoint."),
   expirationTime: z.number().nullable().optional(),
   keys: z.object({ p256dh: z.string().min(16).max(200), auth: z.string().min(8).max(100) }),
+  // Settings checking a device that is already on, rather than someone tapping "Turn on".
+  recheck: z.boolean().optional(),
 });
 
 const removeSchema = z.object({ endpoint: z.string().url().max(1000) });
 
-/** Saves this device for push and makes sure app notifications are among the person's channels. */
+/** Saves this device for push and switches the person's alerts to phone notifications. */
 export async function POST(request: Request): Promise<Response> {
   return apiHandler(request, async () => {
     const auth = await requireAuth(request);
     if (!vapidPublicKey()) throw new AppError("Phone notifications are not set up yet.", 503, "PUSH_NOT_CONFIGURED");
     const input = await parseJson(request, subscriptionSchema);
     const repository = await getRepository();
+    // A device belongs to a profile, and someone who has just signed up may not have saved theirs yet.
+    const profile = await repository.getProfile(auth.userId);
+    if (!profile) throw new AppError("Save your profile first, then turn on notifications.", 409, "PROFILE_REQUIRED");
     await repository.savePushSubscription({
       userId: auth.userId,
       endpoint: input.endpoint,
@@ -31,16 +36,16 @@ export async function POST(request: Request): Promise<Response> {
       auth: input.keys.auth,
       userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
     });
-    const profile = await repository.getProfile(auth.userId);
-    if (profile) {
-      const usesApp = profile.preferredChannel === "web" || profile.secondaryChannels.includes("web");
-      if (!usesApp || !profile.notificationsEnabled) {
-        await repository.updateProfile(auth.userId, {
-          secondaryChannels: usesApp ? profile.secondaryChannels : [...profile.secondaryChannels, "web"],
-          notificationsEnabled: true,
-        });
-      }
-    }
+    // A check only reports; it must never switch alerts back on for someone who turned them off.
+    if (input.recheck) return success({ subscribed: profile.notificationsEnabled }, 201);
+    // One switch, no options: alerts go to the phone, as they happen. USSD alerts are managed in the USSD menu, so they stay.
+    const usesUssd = profile.preferredChannel === "ussd" || profile.secondaryChannels.includes("ussd");
+    await repository.updateProfile(auth.userId, {
+      preferredChannel: "web",
+      secondaryChannels: usesUssd ? ["ussd"] : [],
+      notificationFrequency: "instant",
+      notificationsEnabled: true,
+    });
     return success({ subscribed: true }, 201);
   });
 }

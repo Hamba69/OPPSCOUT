@@ -205,7 +205,7 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Full name" required error={errors.name}><input className="field" value={state.name} autoComplete="name" maxLength={120} required aria-invalid={Boolean(errors.name)} onChange={(event) => set("name", event.target.value)} placeholder="e.g. Amina Nakato" /></Field>
           <Field label="Email address" error={errors.email}><input className="field" type="email" value={state.email} autoComplete="email" aria-invalid={Boolean(errors.email)} onChange={(event) => set("email", event.target.value)} placeholder="name@example.com" /></Field>
-          <Field label="Phone number" hint="Include the country code. Used for SMS alerts if you enable them." error={errors.phone}><input className="field" type="tel" value={state.phone} autoComplete="tel" aria-invalid={Boolean(errors.phone)} onChange={(event) => set("phone", event.target.value)} placeholder="+256 700 000000" /></Field>
+          <Field label="Phone number" hint="Include the country code." error={errors.phone}><input className="field" type="tel" value={state.phone} autoComplete="tel" aria-invalid={Boolean(errors.phone)} onChange={(event) => set("phone", event.target.value)} placeholder="+256 700 000000" /></Field>
           <Field label="Date of birth" required hint="Some opportunities have age limits." error={errors.dateOfBirth}><input className="field" type="date" value={state.dateOfBirth} max={today} required aria-invalid={Boolean(errors.dateOfBirth)} onChange={(event) => set("dateOfBirth", event.target.value)} /></Field>
         </div>
         <div>

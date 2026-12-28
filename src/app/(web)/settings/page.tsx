@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Icon } from "@/components/app-shell";
-import { SettingsForm } from "@/components/settings-form";
 import { PushNotificationsToggle } from "@/components/push-notifications-toggle";
 import { AccountDataActions } from "@/components/account-data-actions";
 import { ProfileArea } from "@/components/profile-area";
 import { getPageUserEmail, requirePageAuth } from "@/lib/auth";
 import { getRepository } from "@/lib/repository";
-import { configuredChannels } from "@/services/notifications/channels";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Account" };
@@ -34,9 +32,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
       </div>
       <section aria-labelledby="notification-settings">
         <h2 id="notification-settings" className="section-title">Notifications</h2>
-        <p className="mt-1 text-[13px] text-navy">Choose how and when we notify you about new matches and closing dates.</p>
         <PushNotificationsToggle />
-        <SettingsForm channel={profile?.preferredChannel ?? "web"} secondaryChannels={profile?.secondaryChannels ?? []} frequency={profile?.notificationFrequency ?? "instant"} enabled={profile?.notificationsEnabled ?? true} available={configuredChannels()} />
       </section>
       <section className="surface" aria-labelledby="your-data">
         <h2 id="your-data" className="surface-title">Your data</h2>

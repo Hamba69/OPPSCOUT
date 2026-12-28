@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { enablePush, isIos, isStandalone, pushSupport, registerServiceWorker } from "@/lib/push-client";
+import { enableMessage, enablePush, isIos, isStandalone, pushSupport, registerServiceWorker } from "@/lib/push-client";
 
 /** Chrome's install event; not in TypeScript's DOM types yet. */
 interface BeforeInstallPromptEvent extends Event {
@@ -99,10 +99,10 @@ export function InstallPrompt(): React.JSX.Element | null {
     setPinned("notify");
     const result = await enablePush();
     setBusy(false);
-    if (result === "on") { setMessage("Notifications are on."); window.setTimeout(() => setClosed(true), 2500); return; }
-    if (result === "denied") { snooze(NOTIFY_KEY); setMessage("Notifications are blocked. You can allow them in your phone's settings for OppScout."); return; }
-    if (result === "unauthorized") { setMessage("Log in first, then turn on notifications from Settings."); return; }
-    setMessage("We couldn't turn on notifications. Try again from Settings.");
+    // Say what happened, then get out of the way. Whatever the result, do not ask again on the next page.
+    snooze(NOTIFY_KEY);
+    setMessage(enableMessage(result));
+    window.setTimeout(() => setClosed(true), result === "on" ? 2_500 : 8_000);
   }
 
   function close(): void {
@@ -124,8 +124,8 @@ export function InstallPrompt(): React.JSX.Element | null {
             {message && <p className="mt-2 text-[13px] font-semibold text-[#6B4E00]" role="status" aria-live="polite">{message}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {banner === "install" && <button type="button" className="button" onClick={() => void install()}>Install</button>}
-              {banner === "notify" && <button type="button" className="button" disabled={busy} onClick={() => void turnOn()}>{busy ? "Turning on…" : "Turn on notifications"}</button>}
-              <button type="button" className="button-secondary" onClick={close}>{banner === "ios-install" ? "Got it" : "Not now"}</button>
+              {banner === "notify" && !message && <button type="button" className="button" disabled={busy} onClick={() => void turnOn()}>{busy ? "Turning on…" : "Turn on notifications"}</button>}
+              <button type="button" className="button-secondary" onClick={close}>{banner === "ios-install" ? "Got it" : message ? "Close" : "Not now"}</button>
             </div>
           </div>
         </div>
