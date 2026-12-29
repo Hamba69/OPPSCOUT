@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Icon } from "@/components/app-shell";
+import { menuChanged } from "@/components/menu-badge";
 import { organizationInitials } from "@/components/score-first-card";
 import { matchesSearch } from "@/lib/text-search";
 
 export interface SavedListItem {
   id: string;
   opportunityId: string;
+  status: "saved" | "applied" | "expired";
   category: string;
   organization: string;
   title: string;
@@ -22,11 +24,33 @@ export interface SavedListItem {
 const SEARCH_FROM = 5;
 
 /**
- * Saved: the shortlist, soonest deadline first. The search appears once the list is long.
+ * Saved: the shortlist, soonest deadline first, with an "Applied" tick on each card. The search appears
+ * once the list is long.
  */
-export function SavedList({ items }: { items: SavedListItem[] }): React.JSX.Element {
+export function SavedList({ items: initial }: { items: SavedListItem[] }): React.JSX.Element {
+  const [items, setItems] = useState(initial);
   const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
   const visible = items.filter((item) => matchesSearch(query, `${item.title} ${item.organization} ${item.category}`));
+
+  async function toggleApplied(item: SavedListItem): Promise<void> {
+    const next = item.status === "applied" ? "saved" : "applied";
+    setError("");
+    setBusy(item.id);
+    setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: next } : entry));
+    try {
+      const response = await fetch(`/api/v1/saved/${encodeURIComponent(item.id)}/status`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: next }) });
+      if (!response.ok) throw new Error();
+      menuChanged();
+    } catch {
+      setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: item.status } : entry));
+      setError("We couldn't update that. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return <>
     {items.length > SEARCH_FROM && <label className="search-pill !max-w-[26.25rem]">
@@ -35,12 +59,23 @@ export function SavedList({ items }: { items: SavedListItem[] }): React.JSX.Elem
       <input type="search" placeholder="Search by title or organization" value={query} onChange={(event) => setQuery(event.target.value)} />
     </label>}
 
+    {error && <p role="alert" className="text-sm font-semibold text-[#B3261E]">{error}</p>}
+
     <section aria-label="Saved opportunities" className="flex flex-col gap-4">
       <p className="sr-only" role="status">{visible.length} shown</p>
       {visible.length
         ? <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-            {visible.map((item) => <article key={item.id} className="opp-card">
-                <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#5B6576]">{item.category}</span>
+            {visible.map((item) => {
+              const isApplied = item.status === "applied";
+              return <article key={item.id} className="opp-card">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#5B6576]">{item.category}</span>
+                  <label className={`relative z-10 -my-2 inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-lg px-1 text-xs font-bold ${isApplied ? "text-[#145347]" : "text-navy"} has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber/40`}>
+                    <input type="checkbox" className="sr-only" checked={isApplied} disabled={busy === item.id} onChange={() => void toggleApplied(item)} aria-label={`Applied to ${item.title}`} />
+                    <span aria-hidden="true" className={`flex size-4 items-center justify-center rounded-[5px] border-[1.5px] ${isApplied ? "border-[#145347] bg-[#145347] text-white" : "border-ink/35 bg-white"}`}>{isApplied ? <Icon name="check" size={11} strokeWidth={3} /> : null}</span>
+                    {isApplied ? "Applied" : "Mark as applied"}
+                  </label>
+                </div>
                 <div className="flex min-h-0 flex-1 items-start gap-3">
                   <span className="org-mark" aria-hidden="true">{organizationInitials(item.organization)}</span>
                   <div className="min-w-0 flex-1">
@@ -51,7 +86,8 @@ export function SavedList({ items }: { items: SavedListItem[] }): React.JSX.Elem
                 <div className="opp-card-foot">
                   <span className={item.urgent ? "deadline-urgent !mt-0" : "font-semibold"}>{item.deadlineLabel}</span>
                 </div>
-              </article>)}
+              </article>;
+            })}
           </div>
         : <div className="surface text-center">
             <h2 className="text-lg font-bold text-ink">Nothing matches that search</h2>

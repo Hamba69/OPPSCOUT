@@ -36,7 +36,7 @@ export default async function SavedPage(): Promise<React.JSX.Element> {
       : days <= 7 ? `${days} ${days === 1 ? "day" : "days"} left`
       : `Closes ${formatDate(opportunity.deadline!, { day: "numeric", month: "short" })}`;
     return [{ days, entry: {
-      id: item.id, opportunityId: opportunity.id, category: choiceLabel(opportunity.category),
+      id: item.id, opportunityId: opportunity.id, status: item.status, category: choiceLabel(opportunity.category),
       organization, title: listTitle(opportunity.title, organization), deadlineLabel, urgent: days !== null && days > 0 && days <= 3,
     } }];
   }).sort((a, b) => rank(a.days) - rank(b.days)).map(({ entry }) => entry);

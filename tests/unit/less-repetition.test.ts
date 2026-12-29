@@ -16,7 +16,7 @@ import { buildProfileChoices } from "@/services/profile/choices";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const listings = getDemoCatalog().opportunities.slice(0, 3).map((item) => ({ ...item, status: "open" as const, deadline: null, verificationStatus: "verified" as const }));
-const saved = (count: number): SavedListItem[] => Array.from({ length: count }, (_, i) => ({ id: `s${i}`, opportunityId: `o${i}`, category: "Jobs", organization: "Org", title: `Role ${i}`, deadlineLabel: "Open until filled", urgent: false }));
+const saved = (count: number): SavedListItem[] => Array.from({ length: count }, (_, i) => ({ id: `s${i}`, opportunityId: `o${i}`, status: i === 0 ? "applied" : "saved", category: "Jobs", organization: "Org", title: `Role ${i}`, deadlineLabel: "Open until filled", urgent: false }));
 
 describe("controls appear only when they do something", () => {
   it("offers only the posting statuses in use, and none when there is one", () => {
@@ -36,7 +36,10 @@ describe("controls appear only when they do something", () => {
     cleanup();
     render(createElement(SavedList, { items: saved(6) }));
     expect(screen.getByRole("searchbox")).toBeTruthy();
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    // Each card keeps its tick, but there is no filter for it.
+    expect(screen.queryByRole("group")).toBeNull();
+    expect((screen.getByRole("checkbox", { name: "Applied to Role 0" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getAllByText("Mark as applied")).toHaveLength(5);
   });
   it("does not repeat a work arrangement the location already gives", () => {
     expect(workModeLabel({ workMode: "remote", location: "Remote" })).toBeNull();
