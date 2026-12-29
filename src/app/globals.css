@@ -857,3 +857,40 @@ body:has(.app-sidebar-rail) { padding-bottom: 0; }
   .app-sidebar-rail > div > nav { display: contents !important; }
   .app-sidebar-rail .side-link { flex-shrink: 0; }
 }
+
+/* ---------- A little sunshine in the sidebar ---------- */
+/* One glow sits behind the current page and glides to the option just tapped. */
+.side-glow { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 1.125rem; opacity: 0; pointer-events: none; }
+[data-glow] > .side-glow { opacity: 1; transition: transform 380ms cubic-bezier(.3, 1.25, .4, 1), width 200ms ease, height 200ms ease; }
+.tone-seeker .side-glow { background: radial-gradient(120% 120% at 30% 15%, #fffbe6 0%, #ffe98f 55%, #ffd43b 100%); box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 8px 20px rgb(255 184 0 / .32); }
+.tone-publisher .side-glow { background: radial-gradient(120% 120% at 30% 15%, #fff3b0 0%, #ffdd57 50%, #ffc928 100%); box-shadow: 0 0 24px rgb(255 196 40 / .38); }
+.app-sidebar-rail .side-link { position: relative; z-index: 1; }
+.app-sidebar-rail[data-glow] .side-link[aria-current="page"] { background: transparent; box-shadow: none; }
+.app-sidebar-rail .side-link .custom-icon, .app-sidebar-rail .side-link svg { transition: transform 200ms ease; }
+
+/* The number on an option: something there needs attention. */
+.side-count { display: inline-flex; min-width: 1.25rem; height: 1.25rem; margin-left: auto; align-items: center; justify-content: center; padding: 0 .3125rem; border-radius: 9999px; background: #c2410c; color: #fff; font-size: .6875rem; font-weight: 800; line-height: 1; animation: count-in 320ms cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes count-in { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* The number takes the place of the publisher menu's dot. */
+.tone-publisher .side-link:has(.side-count)::after { display: none; }
+
+/* The orb at the top breathes, like the one on the opening screen. */
+.app-sidebar-rail .orb-logo { animation: orb-breathe 4s ease-in-out infinite; }
+
+@media (max-width: 767px) {
+  .tone-seeker .app-sidebar-rail { background: linear-gradient(180deg, #fff1bd 0%, #fffaea 30%, #fffcf3 65%, #ffefd9 100%); border-right-color: #f3e6c4; }
+  .tone-publisher .app-sidebar-rail { background: radial-gradient(120% 22% at 50% 0%, rgb(255 212 59 / .3), transparent 75%), linear-gradient(180deg, #1b2a44 0%, #14203a 55%, #0f1a2e 100%); }
+  .side-count { position: absolute; top: .25rem; right: .5rem; margin: 0; min-width: 1.125rem; height: 1.125rem; font-size: .625rem; }
+}
+@media (min-width: 768px) {
+  .tone-seeker .app-sidebar-rail { padding: 1.125rem .625rem; border-radius: 1.75rem; background: linear-gradient(180deg, #fff1bd 0%, #fffaea 30%, #fff 65%, #fff3e2 100%); border: 1px solid #f6ebcb; }
+  .side-glow { border-radius: 9999px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app-sidebar-rail .side-link:hover .custom-icon, .app-sidebar-rail .side-link:hover svg { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-glow] > .side-glow, .side-count, .app-sidebar-rail .orb-logo { animation: none; transition: none; }
+}
+@media (forced-colors: active) { .side-link[aria-current="page"] { outline: 2px solid Highlight; } }

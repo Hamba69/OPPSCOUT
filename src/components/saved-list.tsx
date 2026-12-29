@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Icon } from "@/components/app-shell";
+import { menuChanged } from "@/components/menu-badge";
 import { organizationInitials } from "@/components/score-first-card";
 import { matchesSearch } from "@/lib/text-search";
 
@@ -45,6 +46,7 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
     try {
       const response = await fetch(`/api/v1/saved/${encodeURIComponent(item.id)}/status`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: next }) });
       if (!response.ok) throw new Error();
+      menuChanged();
     } catch {
       setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: item.status } : entry));
       setError("We couldn't update that. Please try again.");

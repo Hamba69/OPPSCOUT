@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Icon } from "@/components/app-shell";
+import { menuChanged } from "@/components/menu-badge";
 
 type SaveState = "idle" | "busy" | "error";
 
@@ -11,7 +12,7 @@ type SaveState = "idle" | "busy" | "error";
  * filters, so without this a listing saved a moment ago would look unsaved again.
  */
 const changed = new Map<string, string | null>();
-export function rememberSaved(opportunityId: string, savedId: string | null): void { changed.set(opportunityId, savedId); }
+export function rememberSaved(opportunityId: string, savedId: string | null): void { changed.set(opportunityId, savedId); menuChanged(); }
 
 /** Bookmark on a card. `savedId` is the person's existing save, if any; tapping again removes it. */
 export function SaveButton({ opportunityId, savedId = null }: { opportunityId: string; savedId?: string | null }): React.JSX.Element {
