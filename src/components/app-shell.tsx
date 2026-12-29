@@ -10,8 +10,8 @@ import { useMenuCount } from "@/components/menu-badge";
 import { Icon, type IconName } from "@/components/custom-icon";
 export { Icon, type IconName } from "@/components/custom-icon";
 
-/** `short` is the label under the icon in the narrow phone sidebar, for names too long to fit there. */
-export type SideLink = { label: string; short?: string; href: string; icon: IconName; match?: string[] };
+/** `short` and `line` are the label and the simple line icon used in the bar at the bottom of phones. */
+export type SideLink = { label: string; short?: string; href: string; icon: IconName; line?: IconName; match?: string[] };
 export type SideGroup = { title?: string; ariaLabel?: string; links: SideLink[] };
 
 function isActive(pathname: string, link: SideLink): boolean {
@@ -53,10 +53,10 @@ function useGlow(pathname: string): { sidebar: React.RefObject<HTMLElement | nul
   return { sidebar, glow };
 }
 
-/** Sidebar used by every signed-in area. On phones it is a slim bar of icons on the left ("rail") or a strip on top. */
+/** Sidebar used by every signed-in area. On phones it becomes a bar at the bottom ("bar") or a strip on top. Signing out is on the profile page there. */
 export function AppSidebar({ label, home, badge, groups, signOut = true, phone = "strip", footer, counts = {}, activePath }: {
   label: string; home: string; badge?: { text: string; dark?: boolean }; groups: SideGroup[];
-  signOut?: boolean; phone?: "strip" | "rail"; footer?: React.ReactNode;
+  signOut?: boolean; phone?: "strip" | "bar"; footer?: React.ReactNode;
   /** Numbers to show on menu options, by address. */
   counts?: Record<string, number>;
   /** The menu address to highlight, when it differs from the page's own address. */
@@ -65,8 +65,8 @@ export function AppSidebar({ label, home, badge, groups, signOut = true, phone =
   const ownPath = usePathname();
   const pathname = activePath ?? ownPath;
   const { sidebar, glow } = useGlow(pathname);
-  return <aside ref={sidebar} className={`app-sidebar ${phone === "rail" ? "app-sidebar-rail" : "app-sidebar-scroll"}`}>
-    {phone === "rail" && <span ref={glow} className="side-glow" aria-hidden="true" />}
+  return <aside ref={sidebar} className={`app-sidebar ${phone === "bar" ? "app-sidebar-rail" : "app-sidebar-scroll"}`}>
+    {phone === "bar" && <span ref={glow} className="side-glow" aria-hidden="true" />}
     <Link href={home} className="app-brand" aria-label="OppScout home"><Logo size={32} />oppscout</Link>
     {badge && <span className={`app-badge ${badge.dark ? "app-badge-dark" : ""}`}>{badge.text}</span>}
     {groups.map((group, index) => <div key={group.title ?? index} className="contents">
@@ -75,11 +75,11 @@ export function AppSidebar({ label, home, badge, groups, signOut = true, phone =
         {group.links.map((link) => {
           const count = counts[link.href] ?? 0;
           return <Link key={link.href} href={link.href} prefetch aria-current={isActive(pathname, link) ? "page" : undefined} aria-label={count ? `${link.label}, ${COUNT_LABEL[link.href]?.(count) ?? count}` : link.label} className="side-link">
-            <Icon name={link.icon} /><span className="side-label" data-short={link.short ?? link.label}>{link.label}</span>
+            <Icon name={link.icon} className="side-art" />{phone === "bar" && <Icon name={link.line ?? link.icon} size={22} className="side-line" />}<span className="side-label" data-short={link.short ?? link.label}>{link.label}</span>
             {count > 0 && <span className="side-count" aria-hidden="true">{count > 9 ? "9+" : count}</span>}
           </Link>;
         })}
-        {signOut && index === groups.length - 1 && <form action="/auth/logout" method="post" className="contents">
+        {signOut && index === groups.length - 1 && <form action="/auth/logout" method="post" className="side-signout">
           <button type="submit" className="side-link"><Icon name="signOut" /><span className="side-label" data-short="Sign out">Sign out</span></button>
         </form>}
       </nav>
@@ -89,8 +89,9 @@ export function AppSidebar({ label, home, badge, groups, signOut = true, phone =
 }
 
 /** Glass container with a sidebar on the left and the page on the right. */
-export function AppFrame({ sidebar, children, tone }: { sidebar: React.ReactNode; children: React.ReactNode; tone?: "publisher" | "seeker" }): React.JSX.Element {
+export function AppFrame({ sidebar, children, tone, phoneHeader }: { sidebar: React.ReactNode; children: React.ReactNode; tone?: "publisher" | "seeker"; phoneHeader?: React.ReactNode }): React.JSX.Element {
   return <div className={`app-frame ${tone ? `tone-${tone}` : ""}`}>
+    {phoneHeader}
     <div className="app-frame-inner">
       {sidebar}
       <div className="app-frame-main">{children}</div>
@@ -102,13 +103,13 @@ export const SEEKER_PATHS = ["/feed", "/saved", "/opportunities", "/opportunity"
 
 const seekerGroups: SideGroup[] = [
   { title: "DISCOVER", links: [
-    { label: "Matches", href: "/feed", icon: "matches" },
-    { label: "Saved", href: "/saved", icon: "saved" },
-    { label: "Opportunities", short: "Browse", href: "/opportunities", icon: "opportunities" },
+    { label: "Matches", href: "/feed", icon: "matches", line: "star" },
+    { label: "Saved", href: "/saved", icon: "saved", line: "bookmark" },
+    { label: "Opportunities", short: "Browse", href: "/opportunities", icon: "opportunities", line: "find" },
   ] },
   { title: "ACCOUNT", links: [
-    { label: "My profile", short: "Profile", href: "/profile", icon: "profile", match: ["/settings"] },
-    { label: "Feedback", href: "/feedback", icon: "feedback" },
+    { label: "My profile", short: "Profile", href: "/profile", icon: "profile", line: "person", match: ["/settings"] },
+    { label: "Feedback", href: "/feedback", icon: "feedback", line: "chat" },
   ] },
 ];
 
@@ -124,12 +125,12 @@ export function seekerMenuPath(pathname: string, lastList: string | null): strin
 }
 
 /**
- * The signed-in layout: every menu option is always on show in the sidebar, which narrows to icons with short
- * labels on phones. The seeker app and the publisher area both use it, each with their own links.
+ * The signed-in layout: every menu option is always on show, in the sidebar or, on phones, in a bar at the bottom
+ * with the logo at the top of the page. The seeker app and the publisher area both use it, each with their own links.
  */
 export function SidebarFrame({ label, home, groups, children, tone, badge, activePath }: { label: string; home: string; groups: SideGroup[]; children: React.ReactNode; tone: "publisher" | "seeker"; badge?: { text: string; dark?: boolean }; activePath?: string }): React.JSX.Element {
   const count = useMenuCount(tone);
-  return <AppFrame tone={tone} sidebar={<AppSidebar label={label} home={home} badge={badge} groups={groups} phone="rail" activePath={activePath} counts={{ [tone === "seeker" ? "/saved" : "/dashboard"]: count }} />}>{children}</AppFrame>;
+  return <AppFrame tone={tone} phoneHeader={<div className="phone-brand"><Link href={home} aria-label="OppScout home"><Logo size={30} />oppscout</Link>{badge && <span className="app-badge">{badge.text}</span>}</div>} sidebar={<AppSidebar label={label} home={home} badge={badge} groups={groups} phone="bar" activePath={activePath} counts={{ [tone === "seeker" ? "/saved" : "/dashboard"]: count }} />}>{children}</AppFrame>;
 }
 
 /** Wraps seeker pages in the sidebar; every other page renders as it is. */

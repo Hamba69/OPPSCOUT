@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTitle } from "@/components/page-title";
+import { PhoneSignOut } from "@/components/phone-sign-out";
 
 import { LEGAL } from "@/config/legal";
 import { getPageUserEmail, requirePageAuth } from "@/lib/auth";
@@ -19,7 +20,10 @@ export default async function PublisherProfilePage(): Promise<React.JSX.Element>
         <h2 id="publisher-account" className="surface-title">Account</h2>
         <p className="mt-2 break-words text-sm font-semibold text-ink">{email ?? "Your signed-in account"}</p>
       </div>
-      <Link href="/reset-password?returnTo=%2Fdashboard%2Fprofile" className="button-secondary button-tone tone-teal">Change password</Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/reset-password?returnTo=%2Fdashboard%2Fprofile" className="button-secondary button-tone tone-teal">Change password</Link>
+        <PhoneSignOut className="button-secondary" />
+      </div>
     </section>
     <section className="surface" aria-labelledby="publisher-contact">
       <h2 id="publisher-contact" className="surface-title">Contact the reviewers</h2>

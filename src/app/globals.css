@@ -271,19 +271,12 @@ h1.hero-title {
 .category-nav { scrollbar-width: thin; scrollbar-color: var(--primary-border) transparent; }
 .category-nav::-webkit-scrollbar { height: 6px; }
 .category-nav::-webkit-scrollbar-thumb { border-radius: 9999px; background: var(--primary-border); }
-/* Phone: the admin sidebar becomes a horizontal strip; seekers and publishers get a slim bar of icons on the left. */
+/* Phone: the admin sidebar becomes a horizontal strip; seekers and publishers get a bar at the bottom (see "Phones: the menu"). */
 @media (max-width: 767px) {
   .app-sidebar-scroll { flex-direction: row; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
   .app-sidebar-scroll .app-brand, .app-sidebar-scroll .app-badge, .app-sidebar-scroll .app-group { display: none; }
   .app-sidebar-scroll nav { flex-direction: row !important; }
   .app-sidebar-scroll .side-link { white-space: nowrap; width: auto; }
-  .app-sidebar-rail { position: fixed; inset: 0 auto 0 0; z-index: 40; width: var(--rail); height: 100dvh; gap: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: calc(.875rem + env(safe-area-inset-top, 0px)) .25rem calc(.5rem + env(safe-area-inset-bottom, 0px)); background: #fffcf3; border-right: 1px solid #ebe9e4; }
-  .app-sidebar-rail .app-brand { justify-content: center; padding: 0 0 .75rem; gap: 0; font-size: 0; }
-  .app-sidebar-rail .app-badge, .app-sidebar-rail .app-group { display: none; }
-  .app-sidebar-rail .side-link { flex-direction: column; justify-content: center; gap: .1875rem; min-height: 3.5rem; padding: .375rem 0; border-radius: 1rem; }
-  .app-sidebar-rail .side-label { font-size: 0; line-height: 1.2; }
-  .app-sidebar-rail .side-label::after { content: attr(data-short); font-size: .6875rem; }
-  .app-frame:has(.app-sidebar-rail) { --rail: 4.25rem; min-height: 100dvh; padding: .75rem .75rem .75rem calc(var(--rail) + .75rem); }
 }
 
 /* ---------- Page building blocks ---------- */
@@ -712,11 +705,6 @@ h1.landing-title-centred { text-align: center !important; }
 .tone-publisher .side-link[aria-current="page"] { background: #ffd43b; color: #1e293b; box-shadow: 0 8px 22px rgb(255 196 40 / .3); }
 .tone-publisher .side-link[aria-current="page"]::after { background: #1e293b; box-shadow: none; }
 .tone-publisher .app-badge { color: #1e293b; background: #ffd43b; border-color: #ffd43b; }
-/* On phones the sidebar sits outside the navy frame, so it needs the navy itself. */
-@media (max-width: 767px) {
-  .tone-publisher .app-sidebar-rail { background: #14203a; border-right-color: rgb(255 255 255 / .08); }
-  .tone-publisher .app-sidebar-rail .side-link::after { display: none; }
-}
 
 /* Page titles sit straight on the navy in white, with the yellow rule underneath. */
 .tone-publisher .title-card { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .12); box-shadow: none; }
@@ -816,7 +804,7 @@ body:has(.tone-seeker)::before { background: #fffcf3; }
 .tone-seeker .side-link[aria-current="page"] { background: #fff; box-shadow: 0 0 0 1px #ffd43b, 0 0 0 4px rgb(255 212 59 / .22); }
 @media (forced-colors: active) { .tone-seeker .opp-card:hover, .tone-seeker .opp-card:focus-within, .tone-seeker .chip[aria-pressed="true"] { outline: 2px solid Highlight; } }
 
-/* ---------- Phones: pages beside the slim sidebar have less width, so they use it better ---------- */
+/* ---------- Phones: signed-in pages make the most of a narrow screen ---------- */
 @media (max-width: 639px) {
   /* The organisation's name is on the card already; its initials make way for the title. */
   .app-frame:has(.app-sidebar-rail) .score-card > .org-mark { display: none; }
@@ -831,8 +819,8 @@ body:has(.tone-seeker)::before { background: #fffcf3; }
   .app-frame:has(.app-sidebar-rail) :is(.surface, .card) { padding: 1.125rem; }
 }
 @media (max-width: 767px) {
-  /* Filters scroll out to the right edge only, never under the sidebar. */
-  .app-frame:has(.app-sidebar-rail) .chip-row { margin-inline: -.375rem -.75rem; padding-inline: .375rem .75rem; }
+  /* Filters scroll out to the edges of the screen. */
+  .app-frame:has(.app-sidebar-rail) .chip-row { margin-inline: -1.125rem; padding-inline: 1.125rem; scroll-padding-inline: 1.125rem; }
 }
 
 /* ---------- Even pages: nothing bunches up at the top with empty space under it ---------- */
@@ -858,11 +846,6 @@ body:has(.app-sidebar-rail) { padding-bottom: 0; }
   .app-sidebar-rail > div > nav { flex: 1 1 auto; justify-content: space-evenly; }
   .app-sidebar-rail .side-link { min-height: 3.25rem; font-size: .9375rem; }
 }
-@media (max-width: 767px) {
-  .app-sidebar-rail { justify-content: space-between; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
-  .app-sidebar-rail > div > nav { display: contents !important; }
-  .app-sidebar-rail .side-link { flex-shrink: 0; }
-}
 
 /* ---------- A little sunshine in the sidebar ---------- */
 /* One glow sits behind the current page and glides to the option just tapped. */
@@ -884,12 +867,6 @@ body:has(.app-sidebar-rail) { padding-bottom: 0; }
 /* The orb at the top breathes, like the one on the opening screen. */
 .app-sidebar-rail .orb-logo { animation: orb-breathe 4s ease-in-out infinite; }
 
-@media (max-width: 767px) {
-  /* Plain white, so the greeting card is the one sunny thing on the page. */
-  .tone-seeker .app-sidebar-rail { background: #fff; border-right-color: #ebe9e4; }
-  .tone-publisher .app-sidebar-rail { background: radial-gradient(120% 22% at 50% 0%, rgb(255 212 59 / .3), transparent 75%), linear-gradient(180deg, #1b2a44 0%, #14203a 55%, #0f1a2e 100%); }
-  .side-count { position: absolute; top: .25rem; right: .5rem; margin: 0; min-width: 1.125rem; height: 1.125rem; font-size: .625rem; }
-}
 @media (min-width: 768px) {
   .tone-seeker .app-sidebar-rail { padding: 1.125rem .625rem; border-radius: 1.75rem; background: #fff; border: 1px solid #ebe9e4; box-shadow: 0 4px 14px rgb(30 41 59 / .05); }
   .side-glow { border-radius: 9999px; }
@@ -901,3 +878,36 @@ body:has(.app-sidebar-rail) { padding-bottom: 0; }
   [data-glow] > .side-glow, .side-count, .app-sidebar-rail .orb-logo { animation: none; transition: none; }
 }
 @media (forced-colors: active) { .side-link[aria-current="page"] { outline: 2px solid Highlight; } }
+
+/* ---------- Phones: the menu is a floating bar at the bottom, with the logo at the top of the page ---------- */
+.side-signout { display: contents; }
+.side-line, .phone-brand { display: none !important; }
+@media (max-width: 767px) {
+  /* The room the bar takes up; the Save bar and the install banner sit above it. */
+  body:has(.app-sidebar-rail) { --phone-bar: 5rem; }
+  .app-frame:has(.app-sidebar-rail) { min-height: 100dvh; padding: calc(.625rem + env(safe-area-inset-top, 0px)) .875rem calc(var(--phone-bar) + 1.25rem + env(safe-area-inset-bottom, 0px)); }
+  .phone-brand { display: flex !important; align-items: center; justify-content: space-between; gap: .75rem; padding: 0 .25rem .75rem; }
+  .phone-brand > a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; border-radius: 9999px; font-size: 1.125rem; font-weight: 800; letter-spacing: -.01em; color: #1e293b; }
+  .phone-brand .app-badge { margin: 0; align-self: center; }
+
+  .app-sidebar-rail { position: fixed; inset: auto .75rem calc(.75rem + env(safe-area-inset-bottom, 0px)); z-index: 40; max-width: 30rem; margin-inline: auto; flex-direction: row; gap: 0; padding: .375rem; border-radius: 1.75rem; }
+  .app-sidebar-rail > div > nav { display: contents !important; }
+  .app-sidebar-rail :is(.app-brand, .app-badge, .app-group, .side-signout, .side-art) { display: none !important; }
+  .app-sidebar-rail .side-line { display: block !important; }
+  .app-sidebar-rail .side-link { flex: 1 1 0%; width: auto; min-width: 0; flex-direction: column; justify-content: center; gap: .5rem; min-height: 3.5rem; padding: .25rem 0; border-radius: 1.375rem; }
+  .app-sidebar-rail .side-link:hover { background: transparent; }
+  .app-sidebar-rail .side-label { font-size: 0; line-height: 1; }
+  .app-sidebar-rail .side-label::after { content: attr(data-short); font-size: .6875rem; }
+  .app-sidebar-rail .side-link[aria-current="page"] { background: transparent; box-shadow: none; font-weight: 800; }
+  .app-sidebar-rail .side-link[aria-current="page"]::after { display: none; }
+  .app-sidebar-rail .side-link:focus-visible { box-shadow: 0 0 0 3px rgb(255 212 59 / .8); }
+  /* The glow is a yellow pill behind the icon of the current page. */
+  .app-frame .app-sidebar-rail .side-glow { background: none; box-shadow: none; }
+  .side-glow::before { content: ""; position: absolute; top: .25rem; left: 50%; width: 3.25rem; height: 2rem; margin-left: -1.625rem; border-radius: 9999px; background: linear-gradient(160deg, #ffe27a, #ffc928); }
+  .side-count { position: absolute; top: .125rem; left: calc(50% + .375rem); margin: 0; min-width: 1.125rem; height: 1.125rem; font-size: .625rem; }
+
+  .tone-seeker .app-sidebar-rail { background: #fff; border: 1px solid #ebe9e4; box-shadow: 0 12px 32px rgb(30 41 59 / .16); }
+  .tone-publisher .app-sidebar-rail { background: #14203a; border: 1px solid rgb(255 255 255 / .14); box-shadow: 0 12px 32px rgb(5 12 25 / .4); }
+  .tone-publisher .app-sidebar-rail .side-link[aria-current="page"] { color: #fff; }
+  .tone-publisher .app-sidebar-rail[data-glow] .side-link[aria-current="page"] .side-line { color: #1e293b; }
+}

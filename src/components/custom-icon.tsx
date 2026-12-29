@@ -31,6 +31,11 @@ const line = {
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   flag: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
   dot: <circle cx="12" cy="12" r="4" />,
+  star: <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />,
+  find: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
+  person: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" /></>,
+  chat: <path d="M4 5h16v11h-8l-5 4v-4H4z" />,
+  briefcase: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V4h6v3M3 13h18" /></>,
   bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,
 } as const;
 

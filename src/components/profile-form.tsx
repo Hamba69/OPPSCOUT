@@ -224,7 +224,7 @@ export function ProfileForm({ initial, choices, isNew, nextPath }: { initial: Pr
       </Section>
 
       {/* Sits at the bottom edge (there is no bottom navigation), and fields keep clear of it when focused. */}
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-10 flex flex-wrap items-center gap-3 rounded-3xl glass-strong p-3 shadow-soft md:bottom-4">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+var(--phone-bar,0rem)+0.75rem)] z-10 flex flex-wrap items-center gap-3 rounded-3xl glass-strong p-3 shadow-soft md:bottom-4">
         <button className="button" disabled={status === "saving" || status === "saved"}>{status === "saving" || status === "saved" ? "Saving…" : isNew ? "Save and see my matches" : "Save changes"}</button>
         <p className="min-w-0 flex-1 basis-full text-sm empty:hidden sm:basis-0" role="status" aria-live="polite">
           {status === "error" && <span className="font-medium text-[#6B4E00]">{Object.keys(errors).length ? "Please correct the highlighted fields under Personal details." : `We could not save your profile. ${problem || "Please try again."}`}</span>}

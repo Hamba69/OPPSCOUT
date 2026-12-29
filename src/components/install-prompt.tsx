@@ -112,7 +112,7 @@ export function InstallPrompt(): React.JSX.Element | null {
 
   const title = banner === "notify" ? "Don't miss a deadline" : "Get the OppScout app";
   return (
-    <div role="dialog" aria-labelledby="install-prompt-title" className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-50 mx-auto max-w-md md:bottom-6">
+    <div role="dialog" aria-labelledby="install-prompt-title" className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+var(--phone-bar,0rem)+0.75rem)] z-50 mx-auto max-w-md md:bottom-6">
       <div className="surface !p-4 shadow-xl">
         <div className="flex items-start gap-3">
           <Image src="/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
