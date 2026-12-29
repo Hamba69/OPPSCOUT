@@ -14,7 +14,7 @@ vi.mock("next/link", () => ({
 
 import { SeekerFrame } from "@/components/app-shell";
 
-afterEach(cleanup);
+afterEach(() => { mocks.pathname = "/feed"; cleanup(); });
 
 describe("seeker navigation", () => {
   it("keeps every option on show, with nothing to open first", () => {
@@ -32,5 +32,22 @@ describe("seeker navigation", () => {
     render(createElement(SeekerFrame, null, createElement("main")));
     expect(screen.getByText("Opportunities").dataset.short).toBe("Browse");
     expect(screen.getByText("Saved").dataset.short).toBe("Saved");
+  });
+
+  it("keeps the list an opportunity was opened from highlighted", () => {
+    const current = (): string[] => screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page").map((link) => link.getAttribute("href") ?? "");
+    const frame = (): ReturnType<typeof createElement> => createElement(SeekerFrame, null, createElement("main"));
+    // Opened straight from a shared link: it belongs to Opportunities.
+    mocks.pathname = "/opportunity/abc";
+    const view = render(frame());
+    expect(current()).toEqual(["/opportunities"]);
+    for (const list of ["/opportunities", "/saved", "/feed"]) {
+      mocks.pathname = list;
+      view.rerender(frame());
+      expect(current()).toEqual([list]);
+      mocks.pathname = "/opportunity/abc";
+      view.rerender(frame());
+      expect(current()).toEqual([list]);
+    }
   });
 });

@@ -544,9 +544,6 @@ h1.hero-title, .greeting h1, .briefing-greeting { hyphens: manual; -webkit-hyphe
 .briefing-eyebrow { font-size: .6875rem; font-weight: 800; letter-spacing: .22em; color: #8a6400; }
 .briefing-greeting, .briefing-greeting strong { font-weight: 800 !important; letter-spacing: -0.03em; }
 .days-badge { border-color: var(--primary-soft-border); }
-/* Top opportunities: the same frosted white tile for every type, no pastel tints. */
-.tile-tinted.new-tile { background: var(--glass-strong); border-color: var(--glass-border); }
-.tile-tinted.new-tile::before { opacity: 0; }
 .tile-tinted:hover, .tile-tinted:focus-visible, .tile-tinted:active { border-color: var(--primary-border); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tile-tinted:hover { box-shadow: 0 1px 0 rgb(255 255 255 / .95) inset, 0 14px 32px rgb(146 98 0 / .1); } }
 /* Profile strength in brand yellow. */
@@ -796,6 +793,14 @@ body:has(.tone-seeker)::before { background: #fffcf3; }
 .tone-seeker .section-label::before { content: ""; display: inline-block; width: .5625rem; height: .5625rem; margin-right: .5rem; vertical-align: .0625rem; border-radius: 9999px; background: var(--orb); }
 /* Organisation tiles in butter with amber letters. */
 .tone-seeker .org-mark { background: #fff6d6; border-color: #fbe7a1; color: #8a6400; }
+/* Top opportunities: each tile has its own soft colour, brightest at the top and white behind the text. */
+.tone-seeker .tile.new-tile { min-height: 11.5rem; gap: .25rem; padding: 1rem; background: linear-gradient(180deg, rgb(var(--tile-tint) / .42) 0%, rgb(var(--tile-tint) / .12) 48%, #fff 100%), #fff; border-color: rgb(var(--tile-tint) / .75); box-shadow: 0 8px 20px rgb(var(--tile-tint) / .2); }
+.tone-seeker .tile.new-tile::before { opacity: 0; }
+.tone-seeker .new-tile .org-mark { background: #fff; border-color: rgb(var(--tile-tint) / .8); color: #1e293b; }
+.new-tile-type { margin-top: .5rem; font-size: .6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #3f4d62; }
+.new-tile-closing { display: flex; align-items: center; gap: .3125rem; margin-top: auto; padding-top: .5rem; font-size: .75rem; font-weight: 700; color: #3f4d62; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .tone-seeker .tile.new-tile:hover { box-shadow: 0 0 0 1px rgb(var(--tile-tint)), 0 16px 30px rgb(var(--tile-tint) / .36); } }
+.tone-seeker .tile.new-tile:focus-visible { box-shadow: 0 0 0 4px rgb(255 212 59 / .6); }
 /* Pills, search and icon buttons stay white; the selected or saved one gets a yellow highlight. */
 .tone-seeker .chip { background: #fff; border: 1px solid #e4e2dc; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .tone-seeker .chip:hover { background: #fffaf0; }
@@ -817,7 +822,9 @@ body:has(.tone-seeker)::before { background: #fffcf3; }
   /* The organisation's name is on the card already; its initials make way for the title. */
   .app-frame:has(.app-sidebar-rail) .score-card > .org-mark { display: none; }
   .app-frame:has(.app-sidebar-rail) .new-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app-frame:has(.app-sidebar-rail) .new-tile { padding: .75rem; }
+  .app-frame:has(.app-sidebar-rail) .tile.new-tile { padding: .75rem; }
+  /* An odd one out fills its row instead of leaving a gap. */
+  .app-frame:has(.app-sidebar-rail) .new-tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
   .app-frame:has(.app-sidebar-rail) .briefing-card { padding: 1.25rem 1rem; }
   .app-frame:has(.app-sidebar-rail) .briefing-card .button { padding-inline: 1rem !important; white-space: nowrap; }
   .app-frame:has(.app-sidebar-rail) .briefing-eyebrow { letter-spacing: .08em; }

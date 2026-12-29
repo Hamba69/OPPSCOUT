@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { Icon } from "@/components/app-shell";
 import { SaveButton } from "@/components/save-button";
+import { organizationInitials } from "@/components/score-first-card";
 import type { ClosingItem, MostMatchedRow } from "@/lib/home-briefing";
+import { choiceLabel } from "@/services/profile/choices";
 import type { ProfileNudge } from "@/services/profile/nudge";
 
 /**
@@ -60,7 +62,6 @@ export function ClosingSoon({ items, fromSaved }: { items: ClosingItem[]; fromSa
   </section>;
 }
 
-/** Listings published today, by type. Each tile opens the Opportunities page filtered to that type. */
 /** One colour per position, so no two tiles look alike whatever their opportunity type. */
 const TILE_TINTS = ["tint-job", "tint-scholarship", "tint-internship", "tint-fellowship", "tint-training"];
 
@@ -74,8 +75,11 @@ export function MostMatched({ rows }: { rows: MostMatchedRow[] }): React.JSX.Ele
     </div>
     <nav aria-label="Top opportunities" className="new-tiles">
       {rows.map((row, index) => <Link key={row.opportunityId} href={`/opportunity/${row.opportunityId}`} title={`${row.title} · ${row.organization}`} className={`tile tile-tinted ${TILE_TINTS[index % TILE_TINTS.length]} new-tile`}>
-        <span className="clamp-3 text-sm font-bold leading-snug">{row.shortTitle}</span>
+        <span className="org-mark" aria-hidden="true">{organizationInitials(row.organization)}</span>
+        <span className="new-tile-type">{choiceLabel(row.category)}</span>
+        <span className="clamp-3 text-[15px] font-extrabold leading-snug">{row.shortTitle}</span>
         <span className="clamp-1 text-xs font-semibold text-navy">{row.organization}</span>
+        <span className="new-tile-closing"><Icon name="clock" size={14} />{row.closing}</span>
       </Link>)}
     </nav>
   </section>;

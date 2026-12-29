@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/logo";
 import { useMenuCount } from "@/components/menu-badge";
@@ -54,13 +54,16 @@ function useGlow(pathname: string): { sidebar: React.RefObject<HTMLElement | nul
 }
 
 /** Sidebar used by every signed-in area. On phones it is a slim bar of icons on the left ("rail") or a strip on top. */
-export function AppSidebar({ label, home, badge, groups, signOut = true, phone = "strip", footer, counts = {} }: {
+export function AppSidebar({ label, home, badge, groups, signOut = true, phone = "strip", footer, counts = {}, activePath }: {
   label: string; home: string; badge?: { text: string; dark?: boolean }; groups: SideGroup[];
   signOut?: boolean; phone?: "strip" | "rail"; footer?: React.ReactNode;
   /** Numbers to show on menu options, by address. */
   counts?: Record<string, number>;
+  /** The menu address to highlight, when it differs from the page's own address. */
+  activePath?: string;
 }): React.JSX.Element {
-  const pathname = usePathname();
+  const ownPath = usePathname();
+  const pathname = activePath ?? ownPath;
   const { sidebar, glow } = useGlow(pathname);
   return <aside ref={sidebar} className={`app-sidebar ${phone === "rail" ? "app-sidebar-rail" : "app-sidebar-scroll"}`}>
     {phone === "rail" && <span ref={glow} className="side-glow" aria-hidden="true" />}
@@ -99,7 +102,7 @@ export const SEEKER_PATHS = ["/feed", "/saved", "/opportunities", "/opportunity"
 
 const seekerGroups: SideGroup[] = [
   { title: "DISCOVER", links: [
-    { label: "Matches", href: "/feed", icon: "matches", match: ["/opportunity"] },
+    { label: "Matches", href: "/feed", icon: "matches" },
     { label: "Saved", href: "/saved", icon: "saved" },
     { label: "Opportunities", short: "Browse", href: "/opportunities", icon: "opportunities" },
   ] },
@@ -109,19 +112,34 @@ const seekerGroups: SideGroup[] = [
   ] },
 ];
 
+const LIST_SECTIONS = ["/feed", "/saved", "/opportunities"];
+const isWithin = (pathname: string, path: string): boolean => pathname === path || pathname.startsWith(`${path}/`);
+
+/**
+ * The menu option to highlight. A single opportunity has no option of its own, so it keeps the list it was opened
+ * from (Matches, Saved or Opportunities); opened directly from a link, it belongs to Opportunities.
+ */
+export function seekerMenuPath(pathname: string, lastList: string | null): string {
+  return isWithin(pathname, "/opportunity") ? lastList ?? "/opportunities" : pathname;
+}
+
 /**
  * The signed-in layout: every menu option is always on show in the sidebar, which narrows to icons with short
  * labels on phones. The seeker app and the publisher area both use it, each with their own links.
  */
-export function SidebarFrame({ label, home, groups, children, tone, badge }: { label: string; home: string; groups: SideGroup[]; children: React.ReactNode; tone: "publisher" | "seeker"; badge?: { text: string; dark?: boolean } }): React.JSX.Element {
+export function SidebarFrame({ label, home, groups, children, tone, badge, activePath }: { label: string; home: string; groups: SideGroup[]; children: React.ReactNode; tone: "publisher" | "seeker"; badge?: { text: string; dark?: boolean }; activePath?: string }): React.JSX.Element {
   const count = useMenuCount(tone);
-  return <AppFrame tone={tone} sidebar={<AppSidebar label={label} home={home} badge={badge} groups={groups} phone="rail" counts={{ [tone === "seeker" ? "/saved" : "/dashboard"]: count }} />}>{children}</AppFrame>;
+  return <AppFrame tone={tone} sidebar={<AppSidebar label={label} home={home} badge={badge} groups={groups} phone="rail" activePath={activePath} counts={{ [tone === "seeker" ? "/saved" : "/dashboard"]: count }} />}>{children}</AppFrame>;
 }
 
 /** Wraps seeker pages in the sidebar; every other page renders as it is. */
 export function SeekerFrame({ children }: { children: React.ReactNode }): React.JSX.Element {
   const pathname = usePathname();
+  // Remember the last list visited, so an opportunity opened from it keeps that option highlighted.
+  const list = LIST_SECTIONS.find((path) => isWithin(pathname, path)) ?? null;
+  const [lastList, setLastList] = useState<string | null>(list);
+  if (list && list !== lastList) setLastList(list);
   const seeker = SEEKER_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   if (!seeker) return <>{children}</>;
-  return <SidebarFrame label="Main navigation" home="/feed" groups={seekerGroups} tone="seeker">{children}</SidebarFrame>;
+  return <SidebarFrame label="Main navigation" home="/feed" groups={seekerGroups} tone="seeker" activePath={seekerMenuPath(pathname, lastList)}>{children}</SidebarFrame>;
 }

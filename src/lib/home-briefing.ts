@@ -14,7 +14,7 @@ export const CLOSING_WINDOW_DAYS = 14;
 const CLOSING_ROWS = 2;
 
 export interface ClosingItem { opportunityId: string; title: string; detail: string; daysLeft: number; savedId?: string | null }
-export interface MostMatchedRow { opportunityId: string; title: string; shortTitle: string; organization: string; detail: string; category: string; seekers: number }
+export interface MostMatchedRow { opportunityId: string; title: string; shortTitle: string; organization: string; closing: string; category: string; seekers: number }
 
 const daysUntil = (deadline: Date, now: Date): number => Math.ceil((deadline.getTime() - now.getTime()) / 86_400_000);
 const closesOn = (deadline: Date | string): string => formatDate(deadline, { day: "numeric", month: "short" });
@@ -79,7 +79,7 @@ async function cachedMostMatched(now: Date): Promise<MostMatchedRow[]> {
         title: displayTitle(opportunity.title, organization),
         shortTitle: shortTitle(opportunity.title, organization),
         organization,
-        detail: [organization, opportunity.deadline ? `closes ${closesOn(opportunity.deadline)}` : NO_DEADLINE_LABEL.toLowerCase()].join(" · "),
+        closing: opportunity.deadline ? `Closes ${closesOn(opportunity.deadline)}` : NO_DEADLINE_LABEL,
         category: opportunity.category,
         seekers,
       };

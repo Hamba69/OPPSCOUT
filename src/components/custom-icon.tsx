@@ -36,7 +36,6 @@ const line = {
 
 export type IconName = keyof typeof artwork | keyof typeof line;
 const categories = new Set(["job", "scholarship", "internship", "grant", "fellowship", "training", "exhibition"]);
-const svgAssets = new Set(["fellowship", "training", "exhibition"]);
 
 export function Icon({ name, size = 20, className = "", strokeWidth = 2 }: {
   name: IconName; size?: number; className?: string;
@@ -51,10 +50,9 @@ export function Icon({ name, size = 20, className = "", strokeWidth = 2 }: {
   }
   const asset = artwork[name as keyof typeof artwork];
   const pixels = Math.max(18, size);
-  const extension = svgAssets.has(asset) ? "svg" : "webp";
   return <span aria-hidden="true" className={`custom-icon inline-block shrink-0 align-middle ${className}`}
     style={{ width: pixels, height: pixels }}>
-    <Image src={`/images/${categories.has(asset) ? "categories" : "icons"}/${asset}.${extension}`}
+    <Image src={`/images/${categories.has(asset) ? "categories" : "icons"}/${asset}.webp`}
       alt="" width={pixels} height={pixels} unoptimized className="block size-full object-contain" />
   </span>;
 }
