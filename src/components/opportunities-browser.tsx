@@ -59,7 +59,7 @@ export function OpportunitiesBrowser({
   const pick = (value: string): void => { setType(value); setLimit(PAGE); };
 
   if (!items.length && !categories.length) {
-    return <EmptyState title="New opportunities are on the way" description="There is nothing open right now. While you wait, complete your profile so your matches are ready as soon as new opportunities arrive." href="/profile" action="Go to my profile" />;
+    return <div className="frame-centre"><EmptyState title="New opportunities are on the way" description="There is nothing open right now. While you wait, complete your profile so your matches are ready as soon as new opportunities arrive." href="/profile" action="Go to my profile" /></div>;
   }
 
   return (

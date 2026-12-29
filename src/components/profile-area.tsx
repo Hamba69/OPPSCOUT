@@ -13,6 +13,6 @@ export function ProfileArea({ active, title, children }: { active: (typeof links
     <nav aria-label="Profile menu" className="flex gap-1.5">
       {links.map(([label, href, id]) => <Link key={id} href={href} prefetch aria-current={active === id ? "page" : undefined} className="chip">{label}</Link>)}
     </nav>
-    <div className="flex min-w-0 flex-col gap-6">{children}</div>
+    <div className="page-fill-cards flex min-w-0 flex-col gap-6">{children}</div>
   </>;
 }

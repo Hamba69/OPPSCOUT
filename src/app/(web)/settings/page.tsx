@@ -14,7 +14,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
   const auth = await requirePageAuth(["user", "organization", "admin"]);
   const { userId } = auth;
   const profile = await (await getRepository()).getProfile(userId);
-  return <main className="animate-in flex flex-col gap-6">
+  return <main className="page-fill animate-in flex flex-col gap-6">
     <ProfileArea active="account" title="Settings">
       <section className="surface flex flex-wrap items-center justify-between gap-4" aria-labelledby="account-settings">
         <div className="min-w-0">

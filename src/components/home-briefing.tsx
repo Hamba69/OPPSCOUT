@@ -70,7 +70,7 @@ export function MostMatched({ rows }: { rows: MostMatchedRow[] }): React.JSX.Ele
   return <section className="rise rise-3 flex flex-col gap-3.5" aria-labelledby="most-matched-title">
     <div className="flex items-start justify-between px-1">
       <h2 id="most-matched-title" className="section-label">Top Opportunities</h2>
-      <Link href="/opportunities" className="text-[13px] font-bold text-[#6B4E00] hover:text-ink">Browse all</Link>
+      <Link href="/opportunities" className="shrink-0 whitespace-nowrap text-[13px] font-bold text-[#6B4E00] hover:text-ink">Browse all</Link>
     </div>
     <nav aria-label="Top opportunities" className="new-tiles">
       {rows.map((row, index) => <Link key={row.opportunityId} href={`/opportunity/${row.opportunityId}`} title={`${row.title} · ${row.organization}`} className={`tile tile-tinted ${TILE_TINTS[index % TILE_TINTS.length]} new-tile`}>

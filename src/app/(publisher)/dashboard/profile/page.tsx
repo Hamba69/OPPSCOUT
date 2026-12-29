@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Profile" };
 export default async function PublisherProfilePage(): Promise<React.JSX.Element> {
   await requirePageAuth(["user", "organization", "admin"]);
   const email = await getPageUserEmail();
-  return <main className="animate-in flex flex-col gap-6">
+  return <main className="page-fill animate-in flex flex-col gap-6">
     <PageTitle title="Profile" backHref="/dashboard" backLabel="Back to postings" />
     <section className="surface flex flex-wrap items-center justify-between gap-4" aria-labelledby="publisher-account">
       <div className="min-w-0">

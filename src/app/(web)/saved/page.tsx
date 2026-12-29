@@ -45,7 +45,7 @@ export default async function SavedPage(): Promise<React.JSX.Element> {
     <main className="animate-in flex flex-col gap-6">
       <PageTitle title="Saved" backLabel="Back to matches" />
       {items.length ? <SavedList items={items} /> : (
-        <section className="surface py-10 text-center">
+        <section className="surface frame-centre py-10 text-center">
           <div className="flex justify-center"><span className="orb block size-14" aria-hidden="true" /></div>
           <h2 className="mt-4 text-xl font-extrabold text-ink">Your shortlist is empty</h2>
           <p className="mt-2 text-navy">Found something promising? Save a match to keep its deadline and next steps together here.</p>

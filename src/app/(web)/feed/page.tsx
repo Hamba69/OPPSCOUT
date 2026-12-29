@@ -54,7 +54,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     : Promise.resolve(savedClosing);
 
   return (
-    <main className="animate-in flex flex-col gap-7">
+    <main className="page-fill animate-in flex flex-col gap-7">
       <TodayCard dateLine={dateLine} salutation={salutation} firstName={firstName} ready={ready} />
       {savedClosing.length > 0 && <ClosingSoon items={savedClosing} fromSaved />}
       {!savedClosing.length && ready && <Suspense fallback={null}><MatchClosing matches={closing} /></Suspense>}

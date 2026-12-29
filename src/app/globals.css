@@ -821,9 +821,39 @@ body:has(.tone-seeker)::before { background: #fffcf3; }
   .app-frame:has(.app-sidebar-rail) .briefing-card { padding: 1.25rem 1rem; }
   .app-frame:has(.app-sidebar-rail) .briefing-card .button { padding-inline: 1rem !important; white-space: nowrap; }
   .app-frame:has(.app-sidebar-rail) .briefing-eyebrow { letter-spacing: .08em; }
+  .app-frame:has(.app-sidebar-rail) .section-label { letter-spacing: .05em; }
   .app-frame:has(.app-sidebar-rail) :is(.surface, .card) { padding: 1.125rem; }
 }
 @media (max-width: 767px) {
   /* Filters scroll out to the right edge only, never under the sidebar. */
   .app-frame:has(.app-sidebar-rail) .chip-row { margin-inline: -.375rem -.75rem; padding-inline: .375rem .75rem; }
+}
+
+/* ---------- Even pages: nothing bunches up at the top with empty space under it ---------- */
+/* Short pages (home, settings) share the height of the screen between their cards; long pages are unaffected. */
+.app-frame-main:has(> .page-fill) { align-self: stretch; }
+.page-fill { flex: 1 1 auto; }
+.page-fill > .page-fill-cards { flex: 1 1 auto; }
+.page-fill > :is(.surface, .briefing-card, .briefing-panel), .page-fill-cards > .surface { flex: 1 1 auto; }
+.page-fill > :is(.briefing-card, .briefing-panel) { justify-content: center; }
+/* Centres what is inside a taller card without changing how it is laid out. */
+.page-fill > .surface, .page-fill-cards > .surface { align-content: center; }
+.page-fill > section:has(> .new-tiles) { flex: 1 1 auto; }
+.page-fill > section > .new-tiles { flex: 1 1 auto; }
+.page-fill .new-tile { justify-content: center; }
+
+/* The room the body leaves at the bottom is for pages without the sidebar. */
+body:has(.app-sidebar-rail) { padding-bottom: 0; }
+
+/* The menu uses the whole height: logo at the top, options spread evenly below it. */
+@media (min-width: 768px) {
+  .app-sidebar-rail { --edge: clamp(1rem, 2vw, 2rem); top: calc(var(--edge) + 1.25rem); height: calc(100dvh - 2 * var(--edge) - 2.5rem); min-height: 26rem; justify-content: space-between; gap: 0; }
+  .app-sidebar-rail > div { display: flex; flex-direction: column; flex: 1 1 auto; justify-content: space-evenly; }
+  .app-sidebar-rail > div > nav { flex: 1 1 auto; justify-content: space-evenly; }
+  .app-sidebar-rail .side-link { min-height: 3.25rem; font-size: .9375rem; }
+}
+@media (max-width: 767px) {
+  .app-sidebar-rail { justify-content: space-between; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+  .app-sidebar-rail > div > nav { display: contents !important; }
+  .app-sidebar-rail .side-link { flex-shrink: 0; }
 }
