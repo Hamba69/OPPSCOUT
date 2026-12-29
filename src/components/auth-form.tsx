@@ -11,12 +11,25 @@ import { LEGAL } from "@/config/legal";
 import { homeSideForSignup } from "@/lib/auth-area";
 import { authErrorMessage, isUnconfirmedEmail } from "@/lib/auth-message";
 import { dateOfBirthProblem } from "@/lib/date-of-birth";
+import { emailProblem, emailSuggestion } from "@/lib/email-check";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, validateSignupPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
 
 function MailIcon(): React.JSX.Element { return <Icon name="mail" size={20} />; }
 
 function LockIcon(): React.JSX.Element { return <Icon name="lock" size={20} />; }
+
+/** Asks the server whether the email's provider exists and takes email. If the check cannot run, the address passes. */
+async function serverEmailProblem(email: string): Promise<string | null> {
+  try {
+    const response = await fetch("/api/v1/account/email-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }), signal: AbortSignal.timeout(6_000) });
+    if (!response.ok) return null;
+    const body = await response.json() as { data?: { problem?: unknown } };
+    return typeof body.data?.problem === "string" ? body.data.problem : null;
+  } catch {
+    return null;
+  }
+}
 
 /** `reason` explains why the person was asked to log in or sign up (e.g. they tapped "Jobs" on the home page). */
 /** `nextPath` is where signing in leads; `signupPath` is where a new account leads (the profile, unless a page asked for one). */
@@ -29,6 +42,8 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
   const [showPassword, setShowPassword] = useState(false);
   const [recoverySent, setRecoverySent] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
+  /** A likely correction for a mistyped address, and the address it was offered for. */
+  const [suggestion, setSuggestion] = useState<{ from: string; to: string } | null>(null);
 
   async function recoverPassword(): Promise<void> {
     if (!emailInput.current?.reportValidity()) return;
@@ -53,7 +68,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
     setBusy(true);
     setMessage("");
     const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") ?? "");
+    const email = String(data.get("email") ?? "").trim();
     const password = String(data.get("password") ?? "");
     let supabase;
     try {
@@ -92,6 +107,20 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
     if (passwordError) {
       setBusy(false);
       setMessage(passwordError);
+      return;
+    }
+    // Offered once: pressing "Create account" again keeps the address as typed.
+    const meant = suggestion?.from === email ? null : emailSuggestion(email);
+    setSuggestion(meant ? { from: email, to: meant } : null);
+    if (meant) {
+      setBusy(false);
+      return;
+    }
+    const badEmail = emailProblem(email) ?? await serverEmailProblem(email);
+    if (badEmail) {
+      setBusy(false);
+      setMessage(badEmail);
+      emailInput.current?.focus();
       return;
     }
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(signupPath)}`;
@@ -184,9 +213,19 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
                 name="email"
                 autoComplete="email"
                 placeholder="you@example.com"
+                onChange={() => setSuggestion(null)}
                 required
               />
             </div>
+            {suggestion && !isSignin && (
+              <p className="mt-2 rounded-2xl border border-navy/15 bg-cream p-3 text-sm leading-6 text-ink" role="alert">
+                Did you mean{" "}
+                <button type="button" className="break-all font-bold underline underline-offset-2" onClick={() => {
+                  if (emailInput.current) emailInput.current.value = suggestion.to;
+                  setSuggestion(null);
+                }}>{suggestion.to}</button>? Tap it to use it. If yours is right, press Create account again.
+              </p>
+            )}
           </div>
 
           {/* Password */}
@@ -308,6 +347,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
                   setMode("signup");
                   setConfirmationPending(false);
                   setMessage("");
+                  setSuggestion(null);
                   setShowPassword(false);
                 }}
               >
@@ -325,6 +365,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
                   setMode("signin");
                   setConfirmationPending(false);
                   setMessage("");
+                  setSuggestion(null);
                   setShowPassword(false);
                 }}
               >
