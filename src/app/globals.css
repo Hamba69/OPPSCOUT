@@ -794,11 +794,10 @@ body:has(.tone-seeker)::before { background: #fffcf3; }
 /* Organisation tiles in butter with amber letters. */
 .tone-seeker .org-mark { background: #fff6d6; border-color: #fbe7a1; color: #8a6400; }
 /* Top opportunities: each tile has its own soft colour, brightest at the top and white behind the text. */
-.tone-seeker .tile.new-tile { min-height: 11.5rem; gap: .25rem; padding: 1rem; background: linear-gradient(180deg, rgb(var(--tile-tint) / .42) 0%, rgb(var(--tile-tint) / .12) 48%, #fff 100%), #fff; border-color: rgb(var(--tile-tint) / .75); box-shadow: 0 8px 20px rgb(var(--tile-tint) / .2); }
+.tone-seeker .tile.new-tile { min-height: 10rem; gap: .25rem; padding: 1rem; background: linear-gradient(180deg, rgb(var(--tile-tint) / .42) 0%, rgb(var(--tile-tint) / .12) 48%, #fff 100%), #fff; border-color: rgb(var(--tile-tint) / .75); box-shadow: 0 8px 20px rgb(var(--tile-tint) / .2); }
 .tone-seeker .tile.new-tile::before { opacity: 0; }
-.tone-seeker .new-tile .org-mark { background: #fff; border-color: rgb(var(--tile-tint) / .8); color: #1e293b; }
+.tone-seeker .new-tile .org-mark { margin-bottom: auto; background: #fff; border-color: rgb(var(--tile-tint) / .8); color: #1e293b; }
 .new-tile-type { margin-top: .5rem; font-size: .6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #3f4d62; }
-.new-tile-closing { display: flex; align-items: center; gap: .3125rem; margin-top: auto; padding-top: .5rem; font-size: .75rem; font-weight: 700; color: #3f4d62; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tone-seeker .tile.new-tile:hover { box-shadow: 0 0 0 1px rgb(var(--tile-tint)), 0 16px 30px rgb(var(--tile-tint) / .36); } }
 .tone-seeker .tile.new-tile:focus-visible { box-shadow: 0 0 0 4px rgb(255 212 59 / .6); }
 /* Pills, search and icon buttons stay white; the selected or saved one gets a yellow highlight. */

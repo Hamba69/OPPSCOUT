@@ -3,7 +3,6 @@ import "server-only";
 import { formatDate } from "@/lib/dates";
 import type { FeedItem } from "@/components/feed-browser";
 import { getRepository } from "@/lib/repository";
-import { NO_DEADLINE_LABEL } from "@/lib/deadline-label";
 import { displayTitle, shortTitle } from "@/lib/opportunity-title";
 import { isUserVisibleOpportunity } from "@/services/trust/user-publication-policy";
 import { mostMatchedOpportunities } from "@/services/matching/most-matched";
@@ -14,7 +13,7 @@ export const CLOSING_WINDOW_DAYS = 14;
 const CLOSING_ROWS = 2;
 
 export interface ClosingItem { opportunityId: string; title: string; detail: string; daysLeft: number; savedId?: string | null }
-export interface MostMatchedRow { opportunityId: string; title: string; shortTitle: string; organization: string; closing: string; category: string; seekers: number }
+export interface MostMatchedRow { opportunityId: string; title: string; shortTitle: string; organization: string; category: string; seekers: number }
 
 const daysUntil = (deadline: Date, now: Date): number => Math.ceil((deadline.getTime() - now.getTime()) / 86_400_000);
 const closesOn = (deadline: Date | string): string => formatDate(deadline, { day: "numeric", month: "short" });
@@ -79,7 +78,6 @@ async function cachedMostMatched(now: Date): Promise<MostMatchedRow[]> {
         title: displayTitle(opportunity.title, organization),
         shortTitle: shortTitle(opportunity.title, organization),
         organization,
-        closing: opportunity.deadline ? `Closes ${closesOn(opportunity.deadline)}` : NO_DEADLINE_LABEL,
         category: opportunity.category,
         seekers,
       };

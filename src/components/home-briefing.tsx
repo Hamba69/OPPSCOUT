@@ -79,7 +79,6 @@ export function MostMatched({ rows }: { rows: MostMatchedRow[] }): React.JSX.Ele
         <span className="new-tile-type">{choiceLabel(row.category)}</span>
         <span className="clamp-3 text-[15px] font-extrabold leading-snug">{row.shortTitle}</span>
         <span className="clamp-1 text-xs font-semibold text-navy">{row.organization}</span>
-        <span className="new-tile-closing"><Icon name="clock" size={14} />{row.closing}</span>
       </Link>)}
     </nav>
   </section>;

@@ -60,17 +60,17 @@ describe("Matches home briefing", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("shows the most matched opportunities as coloured tiles with type, title, organisation and closing date", () => {
+  it("shows the most matched opportunities as coloured tiles with type, title and organisation", () => {
     render(createElement(MostMatched, { rows: [
-      { opportunityId: "a", title: "Data Analyst", shortTitle: "Data Analyst", organization: "UNICEF Uganda", closing: "Closes 4 Dec", category: "job", seekers: 124 },
-      { opportunityId: "b", title: "Research Fellow", shortTitle: "Research Fellow", organization: "Makerere University", closing: "Open until filled", category: "fellowship", seekers: 1 },
+      { opportunityId: "a", title: "Data Analyst", shortTitle: "Data Analyst", organization: "UNICEF Uganda", category: "job", seekers: 124 },
+      { opportunityId: "b", title: "Research Fellow", shortTitle: "Research Fellow", organization: "Makerere University", category: "fellowship", seekers: 1 },
     ] }));
 
     expect(screen.getByRole("heading", { name: "Top Opportunities" })).toBeTruthy();
-    const tile = screen.getByRole("link", { name: "Jobs Data Analyst UNICEF Uganda Closes 4 Dec" });
+    const tile = screen.getByRole("link", { name: "Jobs Data Analyst UNICEF Uganda" });
     expect(tile.getAttribute("href")).toBe("/opportunity/a");
     expect(tile.className).toContain("tint-job");
-    expect(screen.getByRole("link", { name: "Fellowships Research Fellow Makerere University Open until filled" }).className).toContain("tint-scholarship");
+    expect(screen.getByRole("link", { name: "Fellowships Research Fellow Makerere University" }).className).toContain("tint-scholarship");
     expect(screen.queryByText(/124/)).toBeNull();
     expect(screen.getByText("Makerere University")).toBeTruthy();
   });
