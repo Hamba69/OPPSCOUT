@@ -4,7 +4,6 @@ import { Icon } from "@/components/app-shell";
 import { SaveButton } from "@/components/save-button";
 import { organizationInitials } from "@/components/score-first-card";
 import type { ClosingItem, MostMatchedRow } from "@/lib/home-briefing";
-import { choiceLabel } from "@/services/profile/choices";
 import type { ProfileNudge } from "@/services/profile/nudge";
 
 /**
@@ -62,9 +61,6 @@ export function ClosingSoon({ items, fromSaved }: { items: ClosingItem[]; fromSa
   </section>;
 }
 
-/** One colour per position, so no two tiles look alike whatever their opportunity type. */
-const TILE_TINTS = ["tint-job", "tint-scholarship", "tint-internship", "tint-fellowship", "tint-training"];
-
 /** The opportunities matched to the most people across OppScout, the same for everyone. */
 export function MostMatched({ rows }: { rows: MostMatchedRow[] }): React.JSX.Element | null {
   if (!rows.length) return null;
@@ -73,14 +69,16 @@ export function MostMatched({ rows }: { rows: MostMatchedRow[] }): React.JSX.Ele
       <h2 id="most-matched-title" className="section-label">Top Opportunities</h2>
       <Link href="/opportunities" className="shrink-0 whitespace-nowrap text-[13px] font-bold text-[#6B4E00] hover:text-ink">Browse all</Link>
     </div>
-    <nav aria-label="Top opportunities" className="new-tiles">
-      {rows.map((row, index) => <Link key={row.opportunityId} href={`/opportunity/${row.opportunityId}`} title={`${row.title} · ${row.organization}`} className={`tile tile-tinted ${TILE_TINTS[index % TILE_TINTS.length]} new-tile`}>
+    <ul aria-label="Top opportunities" className="top-list">
+      {rows.map((row) => <li key={row.opportunityId}><Link href={`/opportunity/${row.opportunityId}`} title={`${row.title} · ${row.organization}`} className="top-row">
         <span className="org-mark" aria-hidden="true">{organizationInitials(row.organization)}</span>
-        <span className="new-tile-type">{choiceLabel(row.category)}</span>
-        <span className="clamp-3 text-[15px] font-extrabold leading-snug">{row.shortTitle}</span>
-        <span className="clamp-1 text-xs font-semibold text-navy">{row.organization}</span>
-      </Link>)}
-    </nav>
+        <span className="min-w-0 flex-1">
+          <span className="clamp-2 text-[15px] font-extrabold leading-snug text-ink">{row.shortTitle}</span>{" "}
+          <span className="clamp-1 mt-0.5 text-xs font-semibold text-navy">{row.organization}</span>
+        </span>
+        <Icon name="chevron" size={16} className="shrink-0 text-navy" />
+      </Link></li>)}
+    </ul>
   </section>;
 }
 

@@ -60,17 +60,16 @@ describe("Matches home briefing", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("shows the most matched opportunities as coloured tiles with type, title and organisation", () => {
+  it("shows the most matched opportunities as a list with title and organisation", () => {
     render(createElement(MostMatched, { rows: [
       { opportunityId: "a", title: "Data Analyst", shortTitle: "Data Analyst", organization: "UNICEF Uganda", category: "job", seekers: 124 },
       { opportunityId: "b", title: "Research Fellow", shortTitle: "Research Fellow", organization: "Makerere University", category: "fellowship", seekers: 1 },
     ] }));
 
     expect(screen.getByRole("heading", { name: "Top Opportunities" })).toBeTruthy();
-    const tile = screen.getByRole("link", { name: "Jobs Data Analyst UNICEF Uganda" });
+    const tile = screen.getByRole("link", { name: "Data Analyst UNICEF Uganda" });
     expect(tile.getAttribute("href")).toBe("/opportunity/a");
-    expect(tile.className).toContain("tint-job");
-    expect(screen.getByRole("link", { name: "Fellowships Research Fellow Makerere University" }).className).toContain("tint-scholarship");
+    expect(screen.getByRole("link", { name: "Research Fellow Makerere University" })).toBeTruthy();
     expect(screen.queryByText(/124/)).toBeNull();
     expect(screen.getByText("Makerere University")).toBeTruthy();
   });
