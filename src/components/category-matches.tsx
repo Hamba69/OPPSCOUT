@@ -50,7 +50,7 @@ export function CategoryMatches({ items, category }: { items: FeedItem[]; catego
     <section aria-label="Matches" className="flex flex-col gap-4">
       <p className="text-sm font-semibold text-navy" role="status">{visible.length} {visible.length === 1 ? "match" : "matches"}</p>
       {visible.length
-        ? <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">{visible.slice(0, limit).map((item) => <MatchCard key={item.opportunityId} {...item} />)}</div>
+        ? <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">{visible.slice(0, limit).map((item) => <MatchCard key={item.opportunityId} {...item} />)}</div>
         : !inCategory.length
           ? <div className="surface text-center"><h2 className="text-lg font-bold text-ink">No matches of this type today</h2><p className="mt-2 text-sm text-navy">Tap All or another type above.</p></div>
           : <div className="surface text-center"><h2 className="text-lg font-bold text-ink">Nothing matches that search</h2><p className="mt-2 text-sm text-navy">Try a different word.</p></div>}

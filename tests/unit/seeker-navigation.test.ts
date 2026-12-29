@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createElement, type ReactNode } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ pathname: "/feed" }));
@@ -14,28 +14,23 @@ vi.mock("next/link", () => ({
 
 import { SeekerFrame } from "@/components/app-shell";
 
-afterEach(() => {
-  cleanup();
-  document.body.style.overflow = "";
-});
+afterEach(cleanup);
 
-describe("mobile seeker navigation", () => {
-  it("opens the sidebar with all account actions and closes it with Escape", () => {
+describe("seeker navigation", () => {
+  it("keeps every option on show, with nothing to open first", () => {
     render(createElement(SeekerFrame, null, createElement("main", null, "Matches page")));
 
-    const menuButton = screen.getByRole("button", { name: "Menu" });
-    expect(menuButton.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(menuButton);
-
-    expect(screen.getByRole("dialog", { name: "Main navigation" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "My profile" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Feedback" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+    for (const [name, href] of [["Matches", "/feed"], ["Saved", "/saved"], ["Opportunities", "/opportunities"], ["My profile", "/profile"], ["Feedback", "/feedback"]]) {
+      expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+    }
     expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(screen.getByRole("link", { name: "Matches" }).getAttribute("aria-current")).toBe("page");
+  });
 
-    fireEvent.keyDown(document, { key: "Escape" });
-
-    expect(menuButton.getAttribute("aria-expanded")).toBe("false");
-    expect(document.body.style.overflow).toBe("");
+  it("uses a short label under the icon where the full name would not fit on a phone", () => {
+    render(createElement(SeekerFrame, null, createElement("main")));
+    expect(screen.getByText("Opportunities").dataset.short).toBe("Browse");
+    expect(screen.getByText("Saved").dataset.short).toBe("Saved");
   });
 });

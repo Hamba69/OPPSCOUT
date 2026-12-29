@@ -1,15 +1,15 @@
 "use client";
 
-import { DrawerFrame, type SideGroup } from "@/components/app-shell";
+import { SidebarFrame, type SideGroup } from "@/components/app-shell";
 
 /**
- * The publisher menu, in the same shape as the seeker menu: a sidebar on wide screens, a Menu drawer on
+ * The publisher menu, in the same shape as the seeker menu: a sidebar that narrows to icons on
  * phones. Switching to finding opportunities lives on the publisher profile page, not here. It wears the
  * publisher tone: a navy sidebar and navy main buttons, the same navy as the publishers band on the landing page.
  */
 const publisherGroups: SideGroup[] = [
   { title: "PUBLISH", links: [
-    { label: "Post an opportunity", href: "/dashboard/new", icon: "plus" },
+    { label: "Post an opportunity", short: "Post", href: "/dashboard/new", icon: "plus" },
     { label: "Postings", href: "/dashboard", icon: "opportunities" },
   ] },
   { title: "ACCOUNT", links: [
@@ -18,5 +18,5 @@ const publisherGroups: SideGroup[] = [
 ];
 
 export function PublisherFrame({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return <DrawerFrame id="publisher-sidebar" label="Publisher navigation" home="/dashboard" groups={publisherGroups} tone="publisher" badge={{ text: "PUBLISHER" }}>{children}</DrawerFrame>;
+  return <SidebarFrame label="Publisher navigation" home="/dashboard" groups={publisherGroups} tone="publisher" badge={{ text: "PUBLISHER" }}>{children}</SidebarFrame>;
 }

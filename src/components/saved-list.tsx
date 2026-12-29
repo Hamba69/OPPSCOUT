@@ -70,7 +70,7 @@ export function SavedList({ items: initial }: { items: SavedListItem[] }): React
     <section aria-label="Saved opportunities" className="flex flex-col gap-4">
       <p className="sr-only" role="status">{visible.length} shown</p>
       {visible.length
-        ? <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+        ? <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((item) => {
               const isApplied = item.status === "applied";
               return <article key={item.id} className="opp-card">

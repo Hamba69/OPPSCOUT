@@ -94,7 +94,7 @@ export function OpportunitiesBrowser({
       <section aria-label="Opportunities" className="flex flex-col gap-4">
         <p className="text-sm font-semibold text-navy" role="status">{visible.length} {visible.length === 1 ? "opportunity" : "opportunities"}</p>
         {visible.length ? (
-          <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {visible.slice(0, limit).map((item) => <OpportunityListCard key={item.id} item={item} now={now} />)}
           </div>
         ) : (
