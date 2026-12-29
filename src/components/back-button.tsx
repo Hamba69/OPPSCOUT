@@ -2,17 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
 import { Icon } from "@/components/custom-icon";
 
 /** Screens visited inside the app this session. Module state survives client-side navigation. */
 let inAppVisits = 0;
+/** The page the app opened on. */
+let openingPath: string | null = null;
 
 /** Mounted once in the root layout: counts in-app page changes so BackButton knows whether "back" stays inside OppScout. */
 export function NavigationTracker(): null {
   const pathname = usePathname();
   useEffect(() => { inAppVisits += 1; }, [pathname]);
+  // Before the next page paints, so its loading screen never flashes as the full-screen opening one.
+  useLayoutEffect(() => {
+    openingPath ??= pathname;
+    if (pathname !== openingPath) document.documentElement.dataset.opened = "";
+  }, [pathname]);
   return null;
 }
 

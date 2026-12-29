@@ -819,7 +819,7 @@ body:has(.tone-seeker)::before { background: #fffcf3; }
   .app-frame:has(.app-sidebar-rail) .new-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-frame:has(.app-sidebar-rail) .new-tile { padding: .75rem; }
   .app-frame:has(.app-sidebar-rail) .briefing-card { padding: 1.25rem 1rem; }
-  .app-frame:has(.app-sidebar-rail) .briefing-card .button { white-space: nowrap; }
+  .app-frame:has(.app-sidebar-rail) .briefing-card .button { padding-inline: 1rem !important; white-space: nowrap; }
   .app-frame:has(.app-sidebar-rail) .briefing-eyebrow { letter-spacing: .08em; }
   .app-frame:has(.app-sidebar-rail) :is(.surface, .card) { padding: 1.125rem; }
 }

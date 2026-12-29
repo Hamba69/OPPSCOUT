@@ -56,6 +56,13 @@
 
 .caption { margin: 0; font-size: 1.125rem; font-weight: 600; color: #3f4d62; }
 
+/* Opening the app: the orb and the name fill the screen. NavigationTracker sets data-opened on the first page change,
+   and loading between pages then stays inside the frame, without the name. */
+.name { display: none; margin: 0; font-size: 2.25rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: #1e293b; }
+:global(html:not([data-opened])) .page[data-section="matches"] { position: fixed; inset: 0; z-index: 100; min-height: 0; background: #fffcf3; }
+:global(html:not([data-opened])) .page[data-section="matches"] .card { border: 0; border-radius: 0; box-shadow: none; }
+:global(html:not([data-opened])) .page[data-section="matches"] .name { display: block; }
+
 /* One quiet motion: a short yellow bar slides along a butter track. */
 .track {
   position: relative;
