@@ -12,7 +12,7 @@ import type {
   TrustChecklist,
   UserProfile,
 } from "@/core/entities/domain";
-import { NotFoundError } from "@/core/errors/app-error";
+import { AppError, NotFoundError } from "@/core/errors/app-error";
 import { createUserProfile, deleteUserProfile, getUserProfile, listUserProfiles, updateUserProfile } from "@/lib/profile-store";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import type {
@@ -118,6 +118,12 @@ function matchFromRow(row: DbRow, opportunity?: Opportunity): StoredMatchResult 
 
 /** Postgres "invalid input syntax", e.g. a malformed UUID in a URL. Nothing can exist under that id. */
 const INVALID_TEXT_REPRESENTATION = "22P02";
+
+/** Carries the database's short error code (never its text), so a failure can be traced from the response. */
+function pushSaveError(error: { message: string; code?: string }): AppError {
+  console.error("Could not save push subscription.", { code: error.code, message: error.message });
+  return new AppError("We could not save this device. Please try again later.", 500, "PUSH_SAVE_FAILED", { databaseCode: error.code ?? null });
+}
 
 function checked<T>(data: T | null, error: { message: string; code?: string } | null, operation: string): T {
   if (error?.code === INVALID_TEXT_REPRESENTATION) throw new NotFoundError(operation);
@@ -434,12 +440,23 @@ export class SupabaseRepository extends AdminDataRepository implements Repositor
     return notificationFromRow(checked(data, error, "Notification"));
   }
 
+  /**
+   * Saves a device, or moves it to this person if it was already known. Written as update-then-insert with our own
+   * id: an upsert needs the live table to have a default id and a unique endpoint, and adding a device failed there.
+   */
   public async savePushSubscription(input: PushSubscriptionInput): Promise<StoredPushSubscription> {
-    const { data, error } = await this.client.from("PushSubscription")
-      .upsert(input, { onConflict: "endpoint", ignoreDuplicates: false })
-      .select("*")
-      .single();
-    return pushSubscriptionFromRow(checked(data, error, "Could not save push subscription"));
+    const update = () => this.client.from("PushSubscription").update(input).eq("endpoint", input.endpoint).select("*");
+    const known = await update();
+    if (known.error) throw pushSaveError(known.error);
+    if (known.data[0]) return pushSubscriptionFromRow(known.data[0]);
+    const added = await this.client.from("PushSubscription").insert({ ...input, id: randomUUID() }).select("*").single();
+    if (!added.error) return pushSubscriptionFromRow(added.data);
+    // Two taps at once: the other one added it first.
+    if (added.error.code === "23505") {
+      const again = await update();
+      if (again.data?.[0]) return pushSubscriptionFromRow(again.data[0]);
+    }
+    throw pushSaveError(added.error);
   }
 
   public async listPushSubscriptions(userId: string): Promise<StoredPushSubscription[]> {
