@@ -49,9 +49,8 @@ export default async function OpportunityPage({ params, searchParams }: Props): 
         <p className="text-[15px] font-semibold text-navy">{organizationName ?? "Source organization"}</p>
       </div>
       <p className={`mt-1 text-sm font-bold ${closing.urgent ? "text-[#9B1C1C]" : "text-[#6B4E00]"}`}>{[closing.label, opportunity.location, workModeLabel(opportunity)].filter(Boolean).join(" · ")}</p>
-      {match
-        ? <p className={`score-badge score-block score-${scoreTier(match.score)} mt-4 w-fit`}><span className="text-base font-extrabold">{match.score}%</span> match</p>
-        : <p className="mt-4 rounded-2xl glass-inset p-4 text-sm text-navy">This opportunity is not in your matches, so you may not meet every requirement. Check the details below and the official source before applying.</p>}
+      {/* Only a match is pointed out; other opportunities simply show no score. */}
+      {match && <p className={`score-badge score-block score-${scoreTier(match.score)} mt-4 w-fit`}><span className="text-base font-extrabold">{match.score}%</span> match</p>}
       <OpportunityActions opportunityId={id} sourceUrl={sourceHref} savedId={savedId} />
     </section>
     <WhoCanApply opportunity={opportunity} />
