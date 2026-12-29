@@ -66,6 +66,14 @@ describe("source tiers", () => {
   });
   it("accepts an employer's own board on a hiring system only when the URL names the employer", () => {
     expect(classifySource("https://job-boards.greenhouse.io/oneacrefund/jobs/123", "oneacrefund.org", "One Acre Fund")).toMatchObject({ tier: "A", basis: "employer-ats-board" });
+    // Shared hosts count only under the employer's own path, and only for that employer.
+    const aah = "https://jobs.dayforcehcm.com/en-US/aahunger/CANDIDATEPORTAL/jobs/1123";
+    expect(classifySource(aah, "actionagainsthunger.org", "Action Against Hunger")).toMatchObject({ tier: "A", basis: "employer-ats-board" });
+    expect(classifySource(aah.replace("aahunger", "someoneelse"), "actionagainsthunger.org", "Action Against Hunger").tier).toBe("B");
+    expect(classifySource(aah, "example.org", "Someone Else").tier).toBe("B");
+    // One hand-checked Zoho Recruit address is trusted; other Zoho boards are not.
+    expect(classifySource("https://finca.zohorecruit.com/jobs/Careers/1/Teller", "finca.ug", "FINCA Uganda").tier).toBe("A");
+    expect(classifySource("https://fincajobs.zohorecruit.com/jobs/Careers/1/Teller", "finca.ug", "FINCA Uganda").tier).toBe("B");
     expect(classifySource("https://oneacrefund.wd1.myworkdayjobs.com/en-US/careers/job/x", "oneacrefund.org", "One Acre Fund").tier).toBe("A");
     expect(classifySource("https://job-boards.greenhouse.io/someotherco/jobs/123", "oneacrefund.org", "One Acre Fund").tier).toBe("B");
     expect(classifySource("https://job-boards.greenhouse.io/oneacrefund/jobs/123", "oneacrefund.org").tier).toBe("B");

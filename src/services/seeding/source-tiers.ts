@@ -57,7 +57,24 @@ export const KNOWN_EMPLOYER_BOARDS: Record<string, string> = {
   "hcri.fa.em2.oraclecloud.com": "savethechildren.net", // Save the Children careers
   "ejwl.fa.us2.oraclecloud.com": "marriott.com", // Careers at Marriott (Kampala hotel roles)
   "acareerbyagl.talent-soft.com": "aglgroup.com", // AGL (Africa Global Logistics) careers
+  "msh.wd503.myworkdayjobs.com": "msh.org", // Management Sciences for Health careers
+  "finca.zohorecruit.com": "finca.ug", // FINCA Uganda careers (linked from job pages on finca.ug)
 };
+/**
+ * The same, for hosts shared by many employers: only addresses under this exact path belong to the employer.
+ * Each was checked by hand on 2026-12-29: the employer's own careers page links or forwards to the board.
+ */
+const KNOWN_EMPLOYER_BOARD_PATHS: { host: string; path: RegExp; domain: string }[] = [
+  { host: "jobs.dayforcehcm.com", path: /^\/(en-US\/)?aahunger\//i, domain: "actionagainsthunger.org" }, // Action Against Hunger
+  { host: "wd3.myworkdaysite.com", path: /^\/(en-US\/)?recruiting\/wfp\//i, domain: "wfp.org" }, // World Food Programme
+];
+
+function isKnownEmployerBoard(url: string, host: string, declared: string): boolean {
+  const owner = KNOWN_EMPLOYER_BOARDS[host];
+  if (owner !== undefined) return hostMatches(owner, declared);
+  const { pathname } = new URL(url);
+  return KNOWN_EMPLOYER_BOARD_PATHS.some((board) => board.host === host && board.path.test(pathname) && hostMatches(board.domain, declared));
+}
 const GENERIC_NAME_WORDS = new Set(["the", "and", "for", "foundation", "international", "organisation", "organization", "africa", "african", "uganda", "united", "global", "fund", "trust", "programme", "program", "commission", "secretariat", "centre", "center", "institute", "university"]);
 
 const compact = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -117,7 +134,7 @@ export function classifySource(url: string, declaredOfficialDomain?: string | nu
   if (declaredIsUsable && hostMatches(host, declared)) {
     return { tier: "A", host, basis: hasOfficialSuffix(host) ? "known-official-suffix" : "declared-official-domain", homepageOnly, reason: "Host matches the organisation's official domain." };
   }
-  if (declaredIsUsable && KNOWN_EMPLOYER_BOARDS[host] !== undefined && hostMatches(KNOWN_EMPLOYER_BOARDS[host]!, declared)) {
+  if (declaredIsUsable && isKnownEmployerBoard(url, host, declared)) {
     return { tier: "A", host, basis: "employer-ats-board", homepageOnly, reason: "Employer's own board on a hiring system (checked by hand)." };
   }
   if (matchesAny(host, ATS_HOSTS) && organizationName && urlNamesOrganization(url, organizationName)) {
