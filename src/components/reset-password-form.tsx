@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, validateSignupPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
 
-const expiredMessage = "Your reset session has expired or is invalid. Request a new reset email.";
+const expiredMessage = "Your reset session has expired or is invalid. Get a new code to try again.";
 
 export function ResetPasswordForm({ returnTo = "/feed" }: { returnTo?: "/feed" | "/settings" | "/dashboard/profile" }): React.JSX.Element {
   const router = useRouter();
@@ -75,7 +75,7 @@ export function ResetPasswordForm({ returnTo = "/feed" }: { returnTo?: "/feed" |
         <label><span className="label">New password</span><input className="field" type="password" name="password" minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" required disabled={busy || !sessionValid || complete} /></label>
         <button className="button w-full" disabled={busy || !sessionValid || complete}>{busy ? "Please wait…" : "Update password"}</button>
         {message && <p className="rounded-2xl glass-notice p-3 text-sm font-bold text-ink" role="status">{message}</p>}
-        {!complete && <Link href="/login" className="inline-block text-sm font-semibold text-navy underline underline-offset-4">Request a new reset email</Link>}
+        {!complete && <Link href="/forgot-password" className="inline-block text-sm font-semibold text-navy underline underline-offset-4">Get a new code</Link>}
       </form>
     </section>
   </main>;

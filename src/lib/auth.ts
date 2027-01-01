@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { AppError, ForbiddenError } from "@/core/errors/app-error";
 import { accountBirthDate, isConfirmedAdult } from "@/lib/adult";
+import { hasConfirmedEmail } from "@/lib/confirmed-email";
 import { findOrganizationIdForDashboardUser, getUserProfile } from "@/lib/profile-store";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireBrowserMutationOrigin } from "@/lib/request-origin";
@@ -46,9 +47,10 @@ async function contextFromUser(user: { id: string; app_metadata: Record<string, 
 /**
  * The signed-in caller of an API route. OppScout is adults only, so a caller without a confirmed 18+ date of
  * birth is refused, except on the few routes that let them confirm it or manage their account
- * (`allowUnconfirmedAge`): their profile, alert settings, data export and account deletion.
+ * (`allowUnconfirmed`): their profile, alert settings, data export and account deletion. The same goes for a
+ * caller who has not confirmed their email address.
  */
-export async function requireAuth(request: Request, { allowUnconfirmedAge = false }: { allowUnconfirmedAge?: boolean } = {}): Promise<AuthContext> {
+export async function requireAuth(request: Request, { allowUnconfirmed = false }: { allowUnconfirmed?: boolean } = {}): Promise<AuthContext> {
   const bearer = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   let authClient;
   try { authClient = bearer ? createBearerClient(bearer) : await createClient(); }
@@ -58,7 +60,8 @@ export async function requireAuth(request: Request, { allowUnconfirmedAge = fals
   if (!bearer) requireBrowserMutationOrigin(request);
   const context = await contextFromUser(data.user);
   await enforceRateLimit(context.role, context.userId);
-  if (!context.adult && !allowUnconfirmedAge) throw new AppError("OppScout is for adults aged 18 and over. Confirm your date of birth to continue.", 403, "AGE_NOT_CONFIRMED");
+  if (!context.adult && !allowUnconfirmed) throw new AppError("OppScout is for adults aged 18 and over. Confirm your date of birth to continue.", 403, "AGE_NOT_CONFIRMED");
+  if (!allowUnconfirmed && !hasConfirmedEmail(data.user)) throw new AppError("Confirm your email address to continue.", 403, "EMAIL_NOT_CONFIRMED");
   return context;
 }
 
@@ -102,6 +105,11 @@ const getPageContext = cache(async () => {
   if (!result.configured || !result.user) return { context: null, configured: result.configured } as const;
   return { context: await contextFromUser(result.user), configured: true } as const;
 });
+
+/** Whether the signed-in person has confirmed their email address (see confirmed-email.ts). */
+export async function pageEmailConfirmed(): Promise<boolean> {
+  return hasConfirmedEmail((await getPageUser()).user);
+}
 
 /** The signed-in person's account email, for prefilling forms. Null when signed out. */
 export async function getPageUserEmail(): Promise<string | null> {

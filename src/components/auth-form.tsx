@@ -40,28 +40,9 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
   const [busy, setBusy] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [recoverySent, setRecoverySent] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
   /** A likely correction for a mistyped address, and the address it was offered for. */
   const [suggestion, setSuggestion] = useState<{ from: string; to: string } | null>(null);
-
-  async function recoverPassword(): Promise<void> {
-    if (!emailInput.current?.reportValidity()) return;
-    setBusy(true);
-    setMessage("");
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(emailInput.current.value.trim(), {
-        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-      });
-      setMessage(error ? authErrorMessage(error) : "Check your email for a link to reset your password.");
-      setRecoverySent(true);
-    } catch {
-      setMessage("Unable to send a reset email. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -259,14 +240,7 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
               </button>
             </div>
             {isSignin && (
-              <button
-                type="button"
-                className="ml-auto mt-1.5 block text-sm font-semibold text-navy underline underline-offset-2 transition hover:text-ink"
-                disabled={busy}
-                onClick={recoverPassword}
-              >
-                Forgot password?
-              </button>
+              <Link href="/forgot-password" className="ml-auto mt-1.5 block w-fit text-sm font-semibold text-navy underline underline-offset-2 transition hover:text-ink">Forgot password?</Link>
             )}
             {!isSignin && (
               <p className="mt-1.5 text-xs text-navy/70">{PASSWORD_HINT}</p>
@@ -323,13 +297,6 @@ export function AuthForm({ nextPath, signupPath = nextPath, initialMode = "signi
               role="status"
             >
               {message}
-            </p>
-          )}
-          {recoverySent && isSignin && (
-            <p className="text-sm leading-6 text-navy">
-              No email after a few minutes? Check your spam folder. If it is not there, write to{" "}
-              <a className="font-semibold text-ink underline underline-offset-2" href={`mailto:${LEGAL.privacyEmail}?subject=OppScout%20password%20help`}>{LEGAL.privacyEmail}</a>{" "}
-              from the email address you signed up with, and we will help you back in.
             </p>
           )}
         </form>

@@ -16,14 +16,14 @@ async function syncAccountBirthDate(userId: string, dateOfBirth: Date | null | u
 
 export async function GET(request: Request): Promise<Response> {
   return apiHandler(request, async () => {
-    const auth = await requireAuth(request, { allowUnconfirmedAge: true });
+    const auth = await requireAuth(request, { allowUnconfirmed: true });
     return success(await getUserProfile(auth.userId));
   });
 }
 
 export async function POST(request: Request): Promise<Response> {
   return apiHandler(request, async () => {
-    const auth = await requireAuth(request, { allowUnconfirmedAge: true });
+    const auth = await requireAuth(request, { allowUnconfirmed: true });
     const input = await parseJson(request, newProfileSchema);
     const profileCompletenessScore = calculateProfileCompleteness(input);
     const profile = await createUserProfile(auth.userId, { ...input, profileCompletenessScore });
@@ -34,7 +34,7 @@ export async function POST(request: Request): Promise<Response> {
 
 export async function PATCH(request: Request): Promise<Response> {
   return apiHandler(request, async () => {
-    const auth = await requireAuth(request, { allowUnconfirmedAge: true });
+    const auth = await requireAuth(request, { allowUnconfirmed: true });
     const input = await parseJson(request, profileSchema);
     const current = await getUserProfile(auth.userId);
     const requested = { ...input };
@@ -60,7 +60,7 @@ export async function PATCH(request: Request): Promise<Response> {
 
 export async function DELETE(request: Request): Promise<Response> {
   return apiHandler(request, async () => {
-    const auth = await requireAuth(request, { allowUnconfirmedAge: true });
+    const auth = await requireAuth(request, { allowUnconfirmed: true });
     await deleteUserProfile(auth.userId);
     return noContent();
   });

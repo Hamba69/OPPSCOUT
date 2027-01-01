@@ -19,6 +19,7 @@
     "seed:publish": "tsx scripts/pipeline/publish.ts",
     "seed:check": "tsx scripts/pipeline/check.ts",
     "catalogue:reset": "tsx scripts/pipeline/reset-catalogue.ts",
+    "email:setup": "tsx --conditions=react-server scripts/email/setup.ts",
     "push:keys": "tsx scripts/push/generate-vapid-keys.ts",
     "worker:notifications": "tsx --conditions=react-server scripts/worker/notifications.ts",
     "admin:create": "tsx scripts/create-admin.ts",

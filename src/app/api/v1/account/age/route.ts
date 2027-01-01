@@ -16,7 +16,7 @@ const schema = z.object({ dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "
  */
 export async function POST(request: Request): Promise<Response> {
   return apiHandler(request, async () => {
-    const auth = await requireAuth(request, { allowUnconfirmedAge: true });
+    const auth = await requireAuth(request, { allowUnconfirmed: true });
     const { dateOfBirth } = await parseJson(request, schema);
     const problem = dateOfBirthProblem(dateOfBirth);
     if (problem) throw new ValidationError(problem);

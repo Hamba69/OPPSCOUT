@@ -3,10 +3,11 @@ import { createElement } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthForm } from "@/components/auth-form";
+import { ForgotPasswordForm } from "@/components/forgot-password-form";
 import { ResetPasswordForm } from "@/components/reset-password-form";
 
 const mocks = vi.hoisted(() => ({
-  resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), getUser: vi.fn(),
+  verifyOtp: vi.fn(), updateUser: vi.fn(), getUser: vi.fn(),
   push: vi.fn(), replace: vi.fn(), refresh: vi.fn(),
 }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth: mocks }) }));
@@ -15,7 +16,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => mocks }));
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.getUser.mockResolvedValue({ data: { user: { id: "test-user" } }, error: null });
-  mocks.resetPasswordForEmail.mockResolvedValue({ error: null });
   mocks.updateUser.mockResolvedValue({ error: null });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -28,28 +28,38 @@ describe("password recovery", () => {
     expect(screen.queryByText("Forgot password?")).toBeNull();
   });
 
-  it("requests recovery using only a valid email, without a password", async () => {
+  it("leads from login to the forgotten password page", () => {
     render(createElement(AuthForm, { nextPath: "/feed" }));
-    fireEvent.click(screen.getByText("Forgot password?"));
-    expect(mocks.resetPasswordForEmail).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } });
-    fireEvent.click(screen.getByText("Forgot password?"));
-    await screen.findByText("Check your email for a link to reset your password.");
-    expect(mocks.resetPasswordForEmail).toHaveBeenCalledWith("person@example.com", {
-      redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
-    expect(screen.queryByText("Forgot password?")).toBeNull();
+    expect(screen.getByText("Forgot password?").getAttribute("href")).toBe("/forgot-password");
   });
 
-  it("recovers from a request failure and allows retry", async () => {
-    mocks.resetPasswordForEmail.mockRejectedValueOnce(new Error("network"));
-    render(createElement(AuthForm, { nextPath: "/feed" }));
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } });
-    fireEvent.click(screen.getByText("Forgot password?"));
-    await screen.findByText("Unable to send a reset email. Please try again.");
-    fireEvent.click(screen.getByText("Forgot password?"));
-    await screen.findByText("Check your email for a link to reset your password.");
+  it("asks for the email, then the code, then a new password", async () => {
+    const request = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", request);
+    mocks.verifyOtp.mockResolvedValueOnce({ error: { message: "Token has expired or is invalid" } }).mockResolvedValue({ error: null });
+    render(createElement(ForgotPasswordForm));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "Person@company.com" } });
+    fireEvent.submit(screen.getByRole("button", { name: /Send me a code/ }).closest("form")!);
+    const code = await screen.findByLabelText("Code from the email");
+    expect(request.mock.calls[0]![0]).toBe("/api/v1/account/password-code");
+    fireEvent.change(code, { target: { value: "123 456" } });
+    fireEvent.submit(code.closest("form")!);
+    await screen.findByText(/isn't right, or it has expired/);
+    expect(mocks.push).not.toHaveBeenCalled();
+    fireEvent.submit(code.closest("form")!);
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/reset-password"));
+    expect(mocks.verifyOtp).toHaveBeenLastCalledWith({ email: "person@company.com", token: "123456", type: "recovery" });
+    vi.unstubAllGlobals();
+  });
+
+  it("says so when the email could not be sent, and stays on the first step", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: { message: "We can't send email right now." } }) }));
+    render(createElement(ForgotPasswordForm));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@company.com" } });
+    fireEvent.submit(screen.getByRole("button", { name: /Send me a code/ }).closest("form")!);
+    await screen.findByText("We can't send email right now.");
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 
   it("blocks password updates without a valid session and offers recovery", async () => {
@@ -57,7 +67,7 @@ describe("password recovery", () => {
     render(createElement(ResetPasswordForm, { returnTo: "/feed" }));
     await screen.findByText(/Your reset session has expired/);
     expect((screen.getByRole("button") as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/login");
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/forgot-password");
     expect(mocks.updateUser).not.toHaveBeenCalled();
   });
 

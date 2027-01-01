@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { CONFIRM_AGE_PATH, isConfirmedAdult } from "@/lib/adult";
+import { CONFIRM_EMAIL_PATH, hasConfirmedEmail } from "@/lib/confirmed-email";
 import { refreshSession } from "@/lib/supabase/proxy";
 
 /** Areas that need an account. Every other page passes through, only so that a sign-in due for renewal is renewed. */
@@ -33,6 +34,11 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
   // one-time age confirmation. This covers accounts made before sign-up asked for a date of birth.
   if (!isConfirmedAdult(session.user)) {
     const confirm = new URL(CONFIRM_AGE_PATH, request.url);
+    confirm.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+    return redirectWith(session.response, confirm);
+  }
+  if (!hasConfirmedEmail(session.user)) {
+    const confirm = new URL(CONFIRM_EMAIL_PATH, request.url);
     confirm.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
     return redirectWith(session.response, confirm);
   }
