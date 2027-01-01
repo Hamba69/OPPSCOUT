@@ -19,7 +19,7 @@ describe("auth proxy", () => {
   it("returns the response carrying refreshed cookies", async () => {
     const response = NextResponse.next();
     response.cookies.set("session-test", "refreshed");
-    mocks.refreshSession.mockResolvedValue({ configured: true, user: { id: "test-user", user_metadata: { dateOfBirth: "2000-03-01" } }, response });
+    mocks.refreshSession.mockResolvedValue({ configured: true, user: { id: "test-user", email: "a@company.com", app_metadata: { confirmedEmail: "a@company.com" }, user_metadata: { dateOfBirth: "2000-03-01" } }, response });
     expect(await proxy(new NextRequest("http://localhost:3000/feed"))).toBe(response);
   });
 

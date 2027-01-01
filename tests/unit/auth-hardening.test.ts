@@ -8,7 +8,7 @@ vi.mock("@/lib/profile-store", () => ({ findOrganizationIdForDashboardUser: asyn
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: mocks.limit }));
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.getUser.mockResolvedValue({ data: { user: { id: "user-a", app_metadata: {}, user_metadata: { dateOfBirth: "2000-01-01" } } }, error: null });
+  mocks.getUser.mockResolvedValue({ data: { user: { id: "user-a", email: "a@company.com", app_metadata: { confirmedEmail: "a@company.com" }, user_metadata: { dateOfBirth: "2000-01-01" } } }, error: null });
 });
 afterEach(() => vi.unstubAllEnvs());
 const request = (headers: Record<string, string>, method = "POST") => new Request("https://app.example/api/v1/profile", { method, headers });
@@ -28,6 +28,11 @@ describe("authenticated mutation boundaries", () => {
   it("retains cross-origin bearer authentication", async () => {
     await expect(requireAuth(request({ authorization: "Bearer synthetic-token", origin: "https://client.example" }))).resolves.toMatchObject({ userId: "user-a" });
     expect(mocks.getUser).toHaveBeenCalledWith("synthetic-token");
+  });
+  it("refuses people who have not confirmed their email, except where they can manage their account", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { id: "user-a", email: "a@company.com", app_metadata: {}, user_metadata: { dateOfBirth: "2000-01-01", confirmedEmail: "a@company.com" } } }, error: null });
+    await expect(requireAuth(request({}))).rejects.toMatchObject({ status: 403, code: "EMAIL_NOT_CONFIRMED" });
+    await expect(requireAuth(request({}), { allowUnconfirmed: true })).resolves.toMatchObject({ userId: "user-a" });
   });
   it("does not fall back to cookies after an invalid bearer", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: null }, error: new Error("Invalid") });

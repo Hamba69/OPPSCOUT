@@ -21,13 +21,25 @@ function ask(question: string, hidden = false): Promise<string> {
   });
 }
 
+/** Takes one key out of what was pasted: nothing shows on screen, so people often paste twice or catch extra text. */
+export function tidyKey(pasted: string): string {
+  const text = pasted.replace(/\s+/g, "");
+  const start = text.indexOf("xkeysib-");
+  if (start < 0) return "";
+  const next = text.indexOf("xkeysib-", start + 1);
+  return text.slice(start, next < 0 ? undefined : next).replace(/[^A-Za-z0-9-].*$/, "");
+}
+
 async function main(): Promise<void> {
   const fromEmail = await ask("Email address you verified as a sender in Brevo [twezitech@gmail.com]: ") || "twezitech@gmail.com";
-  const apiKey = await ask("Paste your Brevo API key, then press Enter (it stays hidden): ", true);
+  const apiKey = tidyKey(await ask("Paste your Brevo API key ONCE, then press Enter (nothing will show): ", true));
+  if (!apiKey) throw new Error("No API key found in what you pasted. It starts with xkeysib- (choose API keys in Brevo, not SMTP). Copy it again and rerun this command.");
+  console.log(`Got a key with ${apiKey.length} characters.${apiKey.length < 80 ? " That looks too short: a full key has about 89. Make a new one in Brevo and use its copy button." : ""}`);
   const sender = senderSchema.safeParse({ apiKey, fromEmail, fromName: "OppScout" });
-  if (!sender.success || !apiKey.startsWith("xkeysib-")) throw new Error("That does not look right. The key starts with xkeysib- (choose API keys in Brevo, not SMTP).");
+  if (!sender.success) throw new Error("That does not look right. Check the sender address and the key, then run this again.");
   const to = await ask("Send a test to which email address? Use a different one from the sender: ");
   const problem = await sendWithBrevo(sender.data, codeEmail(to, "123456", "confirm", 15));
+  if (problem?.includes("Key not found")) throw new Error("Brevo does not know this key, so nothing was saved. Make a new API key in Brevo, press its copy button, and run this again.");
   if (problem) throw new Error(`Brevo refused the test, so nothing was saved.\n${problem}`);
   const arrived = await ask(`Sent. Open ${to} (look in spam too). Did it arrive? Type yes or no: `);
   if (!/^y/i.test(arrived)) throw new Error("Nothing was saved. Wait a few minutes, check spam, then run this again.");
